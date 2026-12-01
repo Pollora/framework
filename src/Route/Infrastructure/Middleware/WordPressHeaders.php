@@ -114,11 +114,13 @@ class WordPressHeaders
      * Wins over the directives already set, including explicit ones. The headers
      * a CDN reads in preference to `Cache-Control` are removed, and so is a
      * `Cache-Control` sent with `header()`: Symfony appends to it instead of
-     * replacing it. A `no-store` response stays `no-store`.
+     * replacing it. A `no-store` response stays `no-store`, wherever the directive
+     * came from.
      */
     private function applyPrivateCacheHeaders(SymfonyResponse $response): void
     {
-        $noStore = $response->headers->hasCacheControlDirective('no-store');
+        $noStore = $response->headers->hasCacheControlDirective('no-store')
+            || preg_grep('/^Cache-Control:.*\bno-store\b/i', $this->sentHeaders()) !== [];
 
         foreach (['Cache-Control', 'Expires', 'CDN-Cache-Control', 'Surrogate-Control'] as $header) {
             $response->headers->remove($header);
@@ -238,6 +240,16 @@ class WordPressHeaders
     protected function isNocacheRequested(): bool
     {
         return defined('DONOTCACHEPAGE') && (bool) constant('DONOTCACHEPAGE');
+    }
+
+    /**
+     * The headers PHP holds outside the response, such as those WordPress sends with `header()`.
+     *
+     * @return array<int, string>
+     */
+    protected function sentHeaders(): array
+    {
+        return headers_list();
     }
 
     /**
