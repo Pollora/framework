@@ -29,6 +29,11 @@ function pollora_concrete_event_classes(): array
 
     $files = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($root, FilesystemIterator::SKIP_DOTS));
     foreach ($files as $file) {
+        // A hidden file is not a class: in the process of a mutant, the test bootstrap writes its copy next to the original
+        if (str_starts_with($file->getFilename(), '.')) {
+            continue;
+        }
+
         $name = substr($file->getPathname(), strlen($root) + 1, -4);
 
         if (str_ends_with($name, 'Dispatcher') || str_ends_with($name, 'Provider')) {
@@ -111,6 +116,20 @@ describe('WordPress event classes', function (): void {
         expect($event->term)->toBe($first)
             ->and($event->previousTerm)->toBe($second);
     });
+});
+
+it('lists no event class for the copy a mutant bootstrap writes next to a source file', function (): void {
+    $copy = dirname(__DIR__, 4).'/src/Events/WordPress/.mutant-'.getmypid().'-Probe.php';
+    file_put_contents($copy, '<?php');
+
+    try {
+        $classes = pollora_concrete_event_classes();
+    } finally {
+        unlink($copy);
+    }
+
+    expect($classes)->not->toBeEmpty()
+        ->and(implode(' ', array_keys($classes)))->not->toContain('.mutant');
 });
 
 describe('WordPress event classes with derived state', function (): void {
