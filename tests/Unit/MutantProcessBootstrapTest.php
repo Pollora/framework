@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Pest\Mutate\Support\StreamWrapper;
+use Pollora\Proxy\WordPressDatabase;
 use Symfony\Component\Process\Process;
 
 /**
@@ -61,4 +62,29 @@ it('takes `file` back from Pest and loads the mutant in the process Pest starts'
 
     expect($process->getErrorOutput())->toBe('')
         ->and($process->getOutput())->toBe('mutated');
+});
+
+it('loads the mutant of a class extending a WordPress class, before any test file is included', function (): void {
+    $original = dirname(__DIR__, 2).'/src/Proxy/WordPressDatabase.php';
+    $mutant = tempnam(sys_get_temp_dir(), 'pollora-mutant-');
+    copy($original, $mutant);
+
+    // No wrapper here: the bootstrap writes its copy next to the original and includes it, as in a mutant's process
+    $process = new Process(
+        [PHP_BINARY, '-d', 'display_errors=stderr', '-d', 'error_reporting='.(E_ALL & ~E_DEPRECATED), '-r',
+            'require '.var_export(dirname(__DIR__, 2).'/vendor/autoload.php', true).';'
+            .'require '.var_export(__DIR__.'/../bootstrap.php', true).';'
+            .'var_export(class_exists('.var_export(WordPressDatabase::class, true).', false));',
+        ],
+        env: ['PEST_MUTATION_TESTING' => $original, 'PEST_MUTATION_FILE' => $mutant],
+    );
+
+    try {
+        $process->run();
+    } finally {
+        unlink($mutant);
+    }
+
+    expect($process->getErrorOutput())->toBe('')
+        ->and($process->getOutput())->toBe('true');
 });
