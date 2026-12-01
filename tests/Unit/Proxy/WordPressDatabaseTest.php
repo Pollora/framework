@@ -9,22 +9,6 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Facade;
 use Pollora\Proxy\WordPressDatabase;
 
-/*
-|--------------------------------------------------------------------------
-| Minimal wpdb stub for unit testing
-|--------------------------------------------------------------------------
-*/
-if (! class_exists('wpdb')) {
-    class wpdb
-    {
-        public $dbh;
-
-        public string $prefix = 'wp_';
-
-        public function __construct(public string $dbuser, public string $dbpassword, public string $dbname, public string $dbhost) {}
-    }
-}
-
 describe('WordPressDatabase', function (): void {
     beforeEach(function (): void {
         $this->connection = Mockery::mock(Connection::class);
