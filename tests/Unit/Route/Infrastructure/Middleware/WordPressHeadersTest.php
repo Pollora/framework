@@ -565,4 +565,20 @@ describe('responses marked private', function (): void {
         expect($headers->hasCacheControlDirective('no-store'))->toBeTrue()
             ->and($headers->hasCacheControlDirective('private'))->toBeTrue();
     });
+
+    it('keeps the no-store that WordPress sent with header()', function (): void {
+        Brain\Monkey\Functions\when('apply_filters')->justReturn(true);
+        $this->middleware = new class extends WordPressHeaders
+        {
+            protected function sentHeaders(): array
+            {
+                return ['Cache-Control: no-cache, must-revalidate, max-age=0, no-store, private'];
+            }
+        };
+
+        $headers = ($this->handle)()->headers;
+
+        expect($headers->hasCacheControlDirective('no-store'))->toBeTrue()
+            ->and($headers->hasCacheControlDirective('private'))->toBeTrue();
+    });
 });
