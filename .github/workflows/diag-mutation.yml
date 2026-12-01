@@ -1,0 +1,112 @@
+# THROWAWAY (never merged): how long does mutation.scope "changed-relative" (harness 0.1.41) take on the framework?
+# Same pinned actions, PHP, extensions, pcov and Composer install as the harness 0.1.41 quality job. `.harness.json` is
+# not edited: the driver builds the settings, the "cli" job overrides the scope with the command line option.
+name: Diagnostic relative mutation
+
+on:
+  pull_request:
+    types: [opened, synchronize]
+
+permissions: {}
+
+concurrency:
+  group: diag-relative-mutation-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  measure:
+    if: github.head_ref == 'measure/changed-relative-0141'
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    timeout-minutes: ${{ matrix.timeout }}
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # One source file per job: a pull request of N modified files is the sum of N of them.
+          - name: small file (25 mutants)
+            kind: driver
+            timeout: 90
+            files: src/Proxy/WordPressDatabase.php
+          - name: median file (46 mutants)
+            kind: driver
+            timeout: 120
+            files: src/Providers/PolloraServiceProvider.php
+          - name: p75 file (125 mutants)
+            kind: driver
+            timeout: 240
+            files: src/Theme/Infrastructure/Providers/ThemeServiceProvider.php
+          # What a real pull request would get: the real command, its default budget (3 files, 15 minutes) and the
+          # default timeout of the quality job (30 minutes). A "cancelled" job is a result.
+          - name: real command, 3-file pull request
+            kind: cli
+            timeout: 30
+            files: src/Proxy/WordPressDatabase.php src/Providers/PolloraServiceProvider.php src/Theme/Infrastructure/Providers/ThemeServiceProvider.php
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: '8.4'
+          extensions: dom, curl, libxml, mbstring, zip, pdo, sqlite, pdo_sqlite
+          coverage: pcov
+
+      - name: Install Composer dependencies with the harness 0.1.41
+        env:
+          COMPOSER_AUTH: '{"github-oauth": {"github.com": "${{ github.token }}"}}'
+        run: |
+          composer update --with=pollora/harness:0.1.41 --prefer-dist --no-interaction --no-progress
+          composer show pollora/harness | grep -E '^versions'
+          composer show pestphp/pest-plugin-mutate | grep -E '^versions'
+          nproc
+
+      # A comment appended to each file, committed in the job only: the mutants are those of the whole file, whatever
+      # the size of the change, so this costs what a real edit of these files costs.
+      - name: Make the change
+        env:
+          FILES: ${{ matrix.files }}
+        run: |
+          cp .github/diag/relative.php "$RUNNER_TEMP/relative.php"
+          echo "BASE=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
+          for file in $FILES; do
+            [ -f "$file" ] || { echo "::error::$file does not exist"; exit 1; }
+            printf '\n// diag: neutral change\n' >> "$file"
+            git add "$file"
+          done
+          git -c user.name=diag -c user.email=diag@pollora.invalid commit --quiet -m 'diag: neutral change'
+          git diff --stat HEAD^1 HEAD
+
+      # The fixed cost harness 0.1.41 adds to every pass (suite alone, unchanged mutant, loading probe).
+      - name: Time the canary alone
+        if: matrix.kind == 'driver'
+        env:
+          FILES: ${{ matrix.files }}
+        run: |
+          set +e
+          started=$(date +%s)
+          vendor/bin/pollora-qa check --mutation-canary="$FILES"
+          rc=$?
+          echo "RESULT canary $FILES: exit $rc, $(( $(date +%s) - started )) s" | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Measure (driver)
+        if: matrix.kind == 'driver'
+        env:
+          LABEL: ${{ matrix.name }}
+        run: php "$RUNNER_TEMP/relative.php" "$BASE" "$LABEL"
+
+      - name: Install Semgrep
+        if: matrix.kind == 'cli'
+        run: pipx install semgrep==1.186.0
+
+      # The command of the harness 0.1.41 quality job; only the scope and the base are added, .harness.json saying "added".
+      - name: The real command (default budget)
+        if: matrix.kind == 'cli'
+        env:
+          HARNESS_SURFACE_ALLOW: none
+        run: |
+          vendor/bin/pollora-qa check --coverage=.harness/coverage.xml --mutation --mutation-scope=changed-relative --mutation-base="$BASE"
