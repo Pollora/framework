@@ -273,10 +273,10 @@ describe('ModuleDownloader without a checksum to compare with', function (): voi
             ->toThrow(ModuleException::class, 'Checksum mismatch');
     });
 
-    it('asks for no checksum for a branch, and says why it was downloaded', function (int $status, string $reason): void {
+    it('asks for no checksum for a branch, and says why it was downloaded', function (int $status, mixed $body): void {
         Http::preventStrayRequests();
         Http::fake([
-            'api.github.com/repos/Pollora/theme-default/tags*' => Http::response([], $status),
+            'api.github.com/repos/Pollora/theme-default/tags*' => Http::response($body, $status),
             'api.github.com/repos/Pollora/theme-default' => Http::response(['default_branch' => 'main']),
             'github.com/Pollora/theme-default/archive/refs/heads/main.zip' => Http::response($this->archive),
         ]);
@@ -284,17 +284,18 @@ describe('ModuleDownloader without a checksum to compare with', function (): voi
 
         $downloader->downloadAndExtract($this->tmp.'/themes');
 
-        expect($downloader->integrityWarning())->toBe('The archive of Pollora/theme-default is not the one of a tag ('.$reason.'), so no release publishes a checksum for it: its integrity was not verified.');
+        expect($downloader->integrityWarning())->toBe('The archive of Pollora/theme-default is not the one of a tag (no usable tag), so no release publishes a checksum for it: its integrity was not verified.');
         Http::assertNotSent(fn (Request $request): bool => str_contains($request->url(), '/releases/'));
     })->with([
-        'no tag' => [200, 'no usable tag'],
-        'tag list refused' => [403, 'the list of tags could not be read, HTTP 403'],
+        'no tag' => [200, []],
+        'no tag with a usable name' => [200, [['name' => '1.0/../x'], ['name' => 42]]],
+        'not found' => [404, ['message' => 'Not Found']],
     ]);
 
     it('forgets the previous download', function (): void {
         Http::preventStrayRequests();
         Http::fake([
-            'api.github.com/repos/Pollora/theme-default/tags*' => Http::sequence()->push([], 500)->push([['name' => 'v1.2.0']])->push([]),
+            'api.github.com/repos/Pollora/theme-default/tags*' => Http::sequence()->push([])->push([['name' => 'v1.2.0']])->push([]),
             'api.github.com/repos/Pollora/theme-default' => Http::response(['default_branch' => 'main']),
             // A response per call: a body is read once
             'github.com/Pollora/theme-default/archive/refs/heads/main.zip' => fn () => Http::response($this->archive),
@@ -305,13 +306,99 @@ describe('ModuleDownloader without a checksum to compare with', function (): voi
 
         $downloader->downloadAndExtract($this->tmp.'/first');
 
-        expect($downloader->integrityWarning())->toContain('HTTP 500');
+        expect($downloader->integrityWarning())->toContain('(no usable tag)');
 
         $downloader->downloadAndExtract($this->tmp.'/second');
         expect($downloader->integrityWarning())->toBeNull();
 
         $downloader->downloadAndExtract($this->tmp.'/third');
         expect($downloader->integrityWarning())->toContain('(no usable tag)');
+    });
+});
+
+describe('ModuleDownloader when the tag list cannot be read', function (): void {
+    /**
+     * Fake a tag list that cannot be used, next to a default branch that could be downloaded.
+     */
+    function fakeTagList(string $archive, mixed $tags): void
+    {
+        Http::preventStrayRequests();
+        Http::fake([
+            'api.github.com/repos/Pollora/theme-default/tags*' => $tags,
+            'api.github.com/repos/Pollora/theme-default' => Http::response(['default_branch' => 'main']),
+            'github.com/Pollora/theme-default/archive/refs/heads/main.zip' => Http::response($archive),
+        ]);
+    }
+
+    function expectNoBranch(string $tmp, string $reason): void
+    {
+        expect(fn (): string => checksumDownloader($tmp)->downloadAndExtract($tmp.'/themes'))
+            ->toThrow(ModuleException::class, 'Unable to read the list of tags of Pollora/theme-default ('.$reason.')');
+
+        expect(glob($tmp.'/scratch/*'))->toBe([])
+            ->and(file_exists($tmp.'/themes'))->toBeFalse();
+        // The tag list, and nothing after it
+        Http::assertSentCount(1);
+    }
+
+    it('downloads nothing when GitHub refuses or fails', function (int $status): void {
+        fakeTagList($this->archive, Http::response([], $status));
+
+        expectNoBranch($this->tmp, 'HTTP '.$status);
+    })->with([204, 401, 403, 410, 422, 429, 500, 502, 503]);
+
+    it('downloads nothing when the answer is not a list of tags', function (string $body): void {
+        fakeTagList($this->archive, Http::response($body));
+
+        expectNoBranch($this->tmp, 'the answer is not a list of tags');
+    })->with([
+        'empty' => [''],
+        'a web page' => ['<!DOCTYPE html><html></html>'],
+        'cut short' => ['[{"name":"v1.2.0"'],
+        'null' => ['null'],
+        'a string' => ['"v1.2.0"'],
+        'an empty object' => ['{}'],
+        'an error object' => ['{"message":"API rate limit exceeded"}'],
+        'names without objects' => ['["v1.2.0"]'],
+        'an entry without a name' => ['[{"ref":"v1.2.0"}]'],
+        'one bad entry among good ones' => ['[{"name":"v1.2.0"},null]'],
+    ]);
+
+    it('downloads nothing when the request fails', function (): void {
+        // A failed request is not recorded as sent, so the count is not asserted here
+        fakeTagList($this->archive, fn (): never => throw new ConnectionException('timeout'));
+
+        expect(fn (): string => checksumDownloader($this->tmp)->downloadAndExtract($this->tmp.'/themes'))
+            ->toThrow(ModuleException::class, 'Unable to read the list of tags of Pollora/theme-default (the request failed)');
+
+        expect(glob($this->tmp.'/scratch/*'))->toBe([])
+            ->and(file_exists($this->tmp.'/themes'))->toBeFalse();
+        Http::assertNotSent(fn (Request $request): bool => str_contains($request->url(), '/archive/'));
+    });
+
+    it('still installs an explicit version, without asking for the list', function (): void {
+        fakeRelease($this->archive, [
+            'api.github.com/*' => Http::response([], 403),
+            CHECKSUM_URL => Http::response($this->digest),
+        ]);
+        $downloader = checksumDownloader($this->tmp)->setVersion('v1.2.0');
+
+        $path = $downloader->downloadAndExtract($this->tmp.'/themes');
+
+        expect(file_exists($path.'/style.css'))->toBeTrue()
+            ->and($downloader->integrityWarning())->toBeNull();
+        Http::assertNotSent(fn (Request $request): bool => str_contains($request->url(), 'api.github.com'));
+    });
+
+    it('writes nothing through the scaffolder, and says what to do', function (): void {
+        fakeTagList($this->archive, Http::response([], 429));
+        $output = new BufferedOutput;
+
+        $ok = (new ModuleScaffolderService)->downloadAndScaffold('Pollora/theme-default', $this->tmp.'/themes', $this->tmp.'/themes/demo', [], null, $output);
+
+        expect($ok)->toBeFalse()
+            ->and($output->fetch())->toContain('Failed to download: Unable to read the list of tags', 'Retry later')
+            ->and(file_exists($this->tmp.'/themes'))->toBeFalse();
     });
 });
 

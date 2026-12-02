@@ -99,6 +99,20 @@ describe('pollora:make:module from the template repository', function (): void {
     });
 });
 
+describe('pollora:make:module when the tag list cannot be read', function (): void {
+    it('writes the bundled template, and no default branch', function (): void {
+        Http::preventStrayRequests();
+        Http::fake(['api.github.com/repos/Pollora/module-default/tags*' => Http::response([], 403)]);
+
+        $status = Artisan::call('pollora:make:module', ['name' => 'Crm', '--no-npm' => true, '--no-enable' => true]);
+
+        expect($status)->toBe(0)
+            ->and(Artisan::output())->toContain('Using the template bundled with the framework')
+            ->and($this->modulesPath.'/Crm/module.json')->toBeFile();
+        Http::assertSentCount(1);
+    });
+});
+
 describe('pollora:make:module overwriting and enabling', function (): void {
     it('replaces an existing module with --force', function (): void {
         File::ensureDirectoryExists($this->modulesPath.'/Crm');

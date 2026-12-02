@@ -126,6 +126,8 @@ describe('ModuleDownloader over HTTP', function (): void {
         $archive = githubZip($this->tmp.'/source.zip');
         Http::fake([
             ...noChecksum(),
+            // The tag list has to answer: when it cannot be read, nothing is downloaded
+            'api.github.com/repos/Pollora/theme-default/tags*' => Http::response([]),
             'api.github.com/*' => Http::response('', 500),
             'github.com/Pollora/theme-default/archive/refs/heads/main.zip' => Http::response($archive),
         ]);

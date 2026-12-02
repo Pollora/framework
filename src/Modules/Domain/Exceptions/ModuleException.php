@@ -61,6 +61,15 @@ final class ModuleException extends Exception
         return new self(sprintf('The archive at %s is larger than the %d MiB ceiling: download refused.', $url, intdiv($maxBytes, 1024 * 1024)));
     }
 
+    /**
+     * @param  string  $repository  The GitHub repository whose tags could not be listed
+     * @param  string  $reason  What kept the list from being read
+     */
+    public static function tagListUnavailable(string $repository, string $reason): self
+    {
+        return new self(sprintf('Unable to read the list of tags of %s (%s), so the version to install is unknown. Nothing was downloaded: the default branch has no checksum and is not installed instead. Retry later, or ask for an explicit version (--repo-version), whose checksum is checked as usual.', $repository, $reason));
+    }
+
     public static function checksumMismatch(string $url, string $expected, string $actual): self
     {
         return new self(sprintf('Checksum mismatch for %s: the release publishes SHA-256 %s, the downloaded archive has %s. Nothing was extracted. Do not install it unless the module author explains the difference.', $url, $expected, $actual));

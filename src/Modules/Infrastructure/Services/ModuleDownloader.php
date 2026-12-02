@@ -25,6 +25,7 @@ use ZipArchive;
  * - Handles ZIP archive extraction and cleanup
  * - Verifies the archive of a tag against the SHA-256 published with its release
  *   (asset `module.sha256`, see {@see ReleaseChecksum}), and warns when there is none
+ * - Refuses to pick a version when the list of tags cannot be read
  * - Generic implementation for both themes and plugins
  *
  * Example usage:
@@ -54,11 +55,6 @@ class ModuleDownloader
      * Tag of the archive being downloaded, null when it is not the archive of a tag.
      */
     private ?string $resolvedTag = null;
-
-    /**
-     * HTTP status of the tag list when GitHub refused it.
-     */
-    private ?int $tagListFailure = null;
 
     /**
      * Why the last archive was not verified.
@@ -156,6 +152,10 @@ class ModuleDownloader
      * extracted only if its SHA-256 matches. When there is no checksum to compare
      * with, the archive is extracted and {@see integrityWarning()} says why.
      *
+     * Without a version asked for, the default branch is downloaded only when GitHub
+     * says there is no usable tag. When the list of tags cannot be read, nothing is
+     * downloaded.
+     *
      * @param  string  $destination  The base path where the module should be extracted.
      * @return string Path to the extracted module folder.
      *
@@ -164,7 +164,6 @@ class ModuleDownloader
     public function downloadAndExtract(string $destination): string
     {
         $this->resolvedTag = null;
-        $this->tagListFailure = null;
         $this->integrityWarning = null;
 
         $url = $this->getDownloadUrl();
@@ -266,26 +265,63 @@ class ModuleDownloader
      * A tag that is not a version at all — "latest", "nightly" — is left out of
      * the comparison; when none of the tags parse, the first one is returned as
      * before, so a repository using some other scheme keeps working.
+     *
+     * Null means that GitHub answered and there is no usable tag: an empty list, a
+     * list of names that cannot be used, or a 404. Anything else that is not a list
+     * of tags is a failure, not an absence: the caller would otherwise download the
+     * default branch, which no checksum covers.
+     *
+     * @throws ModuleException When the list of tags cannot be read
      */
     protected function getLatestTag(): ?string
     {
-        // 100 rather than the default 30: a repository with more tags than that
-        // could have its highest version on the second page, unreachable here.
-        $response = Http::get(sprintf('https://api.github.com/repos/%s/tags?per_page=100', $this->repository));
-
-        if (! $response->successful()) {
-            $this->tagListFailure = $response->status();
-
-            return null;
-        }
-
         // The names come from the API, not from the caller: keep only those setVersion() would accept
         $names = array_filter(
-            array_column((array) $response->json(), 'name'),
+            $this->listTagNames(),
             fn ($name): bool => is_string($name) && $this->isPlainTagName($name)
         );
 
         return $this->selectLatestVersion(array_values($names));
+    }
+
+    /**
+     * The name of every tag GitHub lists, as it lists them.
+     *
+     * @return list<mixed> Empty when GitHub answers 404
+     *
+     * @throws ModuleException When the request fails, is refused, or does not answer a list of tags
+     */
+    private function listTagNames(): array
+    {
+        try {
+            // 100 rather than the default 30: a repository with more tags than that
+            // could have its highest version on the second page, unreachable here.
+            $response = Http::get(sprintf('https://api.github.com/repos/%s/tags?per_page=100', $this->repository));
+        } catch (Throwable) {
+            throw ModuleException::tagListUnavailable($this->repository, 'the request failed');
+        }
+
+        if ($response->status() === 404) {
+            return [];
+        }
+
+        if ($response->status() !== 200) {
+            throw ModuleException::tagListUnavailable($this->repository, 'HTTP '.$response->status());
+        }
+
+        // Objects are kept as objects: `{}` must not pass for the empty list
+        $tags = json_decode($response->body());
+
+        if (! is_array($tags)) {
+            throw ModuleException::tagListUnavailable($this->repository, 'the answer is not a list of tags');
+        }
+
+        return array_map(
+            fn (mixed $tag): mixed => is_object($tag) && property_exists($tag, 'name')
+                ? $tag->name
+                : throw ModuleException::tagListUnavailable($this->repository, 'the answer is not a list of tags'),
+            $tags
+        );
     }
 
     /**
@@ -460,9 +496,8 @@ class ModuleDownloader
     {
         if ($this->resolvedTag === null) {
             $this->warnUnverified(sprintf(
-                'The archive of %s is not the one of a tag (%s), so no release publishes a checksum for it: its integrity was not verified.',
-                $this->repository,
-                $this->tagListFailure === null ? 'no usable tag' : 'the list of tags could not be read, HTTP '.$this->tagListFailure
+                'The archive of %s is not the one of a tag (no usable tag), so no release publishes a checksum for it: its integrity was not verified.',
+                $this->repository
             ));
 
             return;
