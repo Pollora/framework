@@ -18,6 +18,7 @@ use Pollora\Taxonomy\Infrastructure\Repositories\TaxonomyRepository;
 use Pollora\Taxonomy\Infrastructure\Services\TaxonomyDiscovery;
 use Pollora\Taxonomy\Infrastructure\Services\WordPressLabelTranslator;
 use Pollora\Taxonomy\UI\Console\TaxonomyMakeCommand;
+use Psr\Log\LoggerInterface;
 
 /**
  * Service provider for taxonomy functionality.
@@ -57,7 +58,8 @@ class TaxonomyServiceProvider extends ServiceProvider
 
         // Register Taxonomy Discovery
         $this->app->singleton(TaxonomyDiscovery::class, fn ($app): TaxonomyDiscovery => new TaxonomyDiscovery(
-            $app->make(TaxonomyServiceInterface::class)
+            $app->make(TaxonomyServiceInterface::class),
+            $app->bound(LoggerInterface::class) ? $app->make(LoggerInterface::class) : null,
         ));
 
         // Register commands

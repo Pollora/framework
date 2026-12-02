@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased](https://github.com/Pollora/framework/compare/v13.45.0...develop)
 
+### Fixed
+
+- **What the `#[Ability]`, `#[PostType]`, `#[Taxonomy]`, `#[WpCli]` and `#[Schedule]` discoveries cannot register is now written to the application log.** Their service providers built them without a logger, so the errors they catch were dropped without a trace, as were the WP-CLI commands `WP_CLI::add_command()` refuses. What gets registered does not change: a project may simply start seeing errors that were already happening.
+
 ## [v13.45.0](https://github.com/Pollora/framework/compare/v13.44.2...v13.45.0) - 2026-12-02
 
 ### Added

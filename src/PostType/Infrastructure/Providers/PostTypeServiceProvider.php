@@ -15,6 +15,7 @@ use Pollora\PostType\Infrastructure\Factories\PostTypeFactory;
 use Pollora\PostType\Infrastructure\Repositories\PostTypeRepository;
 use Pollora\PostType\Infrastructure\Services\PostTypeDiscovery;
 use Pollora\PostType\UI\Console\PostTypeMakeCommand;
+use Psr\Log\LoggerInterface;
 
 /**
  * Service provider for post type functionality.
@@ -49,7 +50,8 @@ class PostTypeServiceProvider extends ServiceProvider
 
         // Register PostType Discovery
         $this->app->singleton(PostTypeDiscovery::class, fn ($app): PostTypeDiscovery => new PostTypeDiscovery(
-            $app->make(PostTypeServiceInterface::class)
+            $app->make(PostTypeServiceInterface::class),
+            $app->bound(LoggerInterface::class) ? $app->make(LoggerInterface::class) : null,
         ));
 
         // Register commands
