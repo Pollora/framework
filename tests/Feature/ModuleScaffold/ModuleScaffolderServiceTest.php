@@ -182,7 +182,7 @@ describe('ModuleScaffolderService downloadAndScaffold', function (): void {
     }
 
     it('downloads, scaffolds with replacements and cleans up the extraction', function (): void {
-        Http::fake(['github.com/*' => Http::response(scaffoldArchive($this->tmp.'/a.zip'))]);
+        Http::fake(['github.com/*/releases/download/*' => Http::response('Not Found', 404), 'github.com/*' => Http::response(scaffoldArchive($this->tmp.'/a.zip'))]);
         $output = new BufferedOutput;
         $base = $this->tmp.'/plugins';
 
@@ -206,7 +206,7 @@ describe('ModuleScaffolderService downloadAndScaffold', function (): void {
     });
 
     it('keeps the generated module when it is named like the template repository', function (): void {
-        Http::fake(['github.com/*' => Http::response(scaffoldArchive($this->tmp.'/a.zip'))]);
+        Http::fake(['github.com/*/releases/download/*' => Http::response('Not Found', 404), 'github.com/*' => Http::response(scaffoldArchive($this->tmp.'/a.zip'))]);
         $output = new BufferedOutput;
         $base = $this->tmp.'/plugins';
 
@@ -218,7 +218,7 @@ describe('ModuleScaffolderService downloadAndScaffold', function (): void {
     });
 
     it('leaves nothing behind after a success', function (): void {
-        Http::fake(['github.com/*' => Http::response(scaffoldArchive($this->tmp.'/a.zip'))]);
+        Http::fake(['github.com/*/releases/download/*' => Http::response('Not Found', 404), 'github.com/*' => Http::response(scaffoldArchive($this->tmp.'/a.zip'))]);
         $before = glob(sys_get_temp_dir().'/.pollora-scaffold-*');
         $base = $this->tmp.'/plugins';
 
@@ -244,21 +244,24 @@ describe('ModuleScaffolderService downloadAndScaffold', function (): void {
     });
 
     it('leaves nothing behind when the archive is not a valid zip', function (): void {
-        Http::fake(['github.com/*' => Http::response('this is not a zip')]);
+        Http::fake(['github.com/*/releases/download/*' => Http::response('Not Found', 404), 'github.com/*' => Http::response('this is not a zip')]);
         $before = glob(sys_get_temp_dir().'/.pollora-scaffold-*');
         $base = $this->tmp.'/plugins';
         File::ensureDirectoryExists($base);
 
-        $ok = $this->service->downloadAndScaffold('Pollora/plugin-default', $base, $base.'/plugin-default', [], 'v1', new BufferedOutput);
+        $output = new BufferedOutput;
+
+        $ok = $this->service->downloadAndScaffold('Pollora/plugin-default', $base, $base.'/plugin-default', [], 'v1', $output);
 
         expect($ok)->toBeFalse()
+            ->and($output->fetch())->toContain('Unable to open ZIP archive')
             ->and(scandir($base))->toBe(['.', '..'])
             ->and(glob(sys_get_temp_dir().'/.pollora-scaffold-*'))->toBe($before)
             ->and(glob($this->tmp.'/storage/app/tmp/*'))->toBe([]);
     });
 
     it('never deletes a neighbouring directory', function (): void {
-        Http::fake(['github.com/*' => Http::response(scaffoldArchive($this->tmp.'/a.zip'))]);
+        Http::fake(['github.com/*/releases/download/*' => Http::response('Not Found', 404), 'github.com/*' => Http::response(scaffoldArchive($this->tmp.'/a.zip'))]);
         $base = $this->tmp.'/plugins';
         scaffoldSource($base.'/other-plugin', ['keep.txt' => 'mine']);
         scaffoldSource($base.'/plugin-default-old', ['keep.txt' => 'mine too']);

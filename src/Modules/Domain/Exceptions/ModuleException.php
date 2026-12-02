@@ -61,6 +61,25 @@ final class ModuleException extends Exception
         return new self(sprintf('The archive at %s is larger than the %d MiB ceiling: download refused.', $url, intdiv($maxBytes, 1024 * 1024)));
     }
 
+    public static function checksumMismatch(string $url, string $expected, string $actual): self
+    {
+        return new self(sprintf('Checksum mismatch for %s: the release publishes SHA-256 %s, the downloaded archive has %s. Nothing was extracted. Do not install it unless the module author explains the difference.', $url, $expected, $actual));
+    }
+
+    /**
+     * @param  string  $url  Address of the checksum asset
+     * @param  string  $reason  What kept it from being read
+     */
+    public static function checksumUnavailable(string $url, string $reason): self
+    {
+        return new self(sprintf('Unable to read the checksum at %s (%s), so it cannot be ruled out that one is published. Nothing was extracted: try again.', $url, $reason));
+    }
+
+    public static function checksumMalformed(string $url): self
+    {
+        return new self('The checksum at '.$url.' is not one line of sha256sum output. Nothing was extracted: the module author has to republish it.');
+    }
+
     public static function archiveNotReadable(string $path): self
     {
         return new self('Unable to open ZIP archive: '.$path.'. The download may be incomplete: try again.');

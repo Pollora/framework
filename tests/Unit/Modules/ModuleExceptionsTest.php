@@ -42,6 +42,9 @@ it('names the component and the module of an initialisation failure', function (
 it('says what failed in a module download, and what to check', function (): void {
     expect(ModuleException::repositoryUnreachable('acme/demo')->getMessage())->toStartWith('Unable to fetch repository information for acme/demo.')
         ->and(ModuleException::archiveNotDownloaded('https://x/y.zip')->getMessage())->toStartWith('Unable to download archive from https://x/y.zip.')
+        ->and(ModuleException::checksumMismatch('https://x/y.zip', 'aaa', 'bbb')->getMessage())->toStartWith('Checksum mismatch for https://x/y.zip: the release publishes SHA-256 aaa, the downloaded archive has bbb.')
+        ->and(ModuleException::checksumUnavailable('https://x/module.sha256', 'HTTP 500')->getMessage())->toStartWith('Unable to read the checksum at https://x/module.sha256 (HTTP 500)')
+        ->and(ModuleException::checksumMalformed('https://x/module.sha256')->getMessage())->toStartWith('The checksum at https://x/module.sha256 is not one line of sha256sum output.')
         ->and(ModuleException::archiveNotReadable('/tmp/a.zip')->getMessage())->toStartWith('Unable to open ZIP archive: /tmp/a.zip.')
         ->and(ModuleException::archiveEmpty('/tmp/x')->getMessage())->toStartWith('No extracted folder found in /tmp/x.');
 });

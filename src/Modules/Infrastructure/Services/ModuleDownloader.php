@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Pollora\Modules\Infrastructure\Services;
 
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 use InvalidArgumentException;
 use Pollora\Modules\Domain\Contracts\ModuleInterface;
 use Pollora\Modules\Domain\Exceptions\ModuleException;
@@ -22,6 +23,8 @@ use ZipArchive;
  * - Supports specific version tags or latest release
  * - Extracts to the appropriate module directory
  * - Handles ZIP archive extraction and cleanup
+ * - Verifies the archive of a tag against the SHA-256 published with its release
+ *   (asset `module.sha256`, see {@see ReleaseChecksum}), and warns when there is none
  * - Generic implementation for both themes and plugins
  *
  * Example usage:
@@ -46,6 +49,21 @@ class ModuleDownloader
      * Specific version/tag to download (optional).
      */
     protected ?string $version = null;
+
+    /**
+     * Tag of the archive being downloaded, null when it is not the archive of a tag.
+     */
+    private ?string $resolvedTag = null;
+
+    /**
+     * HTTP status of the tag list when GitHub refused it.
+     */
+    private ?int $tagListFailure = null;
+
+    /**
+     * Why the last archive was not verified.
+     */
+    private ?string $integrityWarning = null;
 
     /**
      * Create a new ModuleDownloader instance.
@@ -122,7 +140,21 @@ class ModuleDownloader
     }
 
     /**
+     * Why the archive of the last download was installed without being verified.
+     *
+     * @return string|null Null when the archive matched the published checksum, or before any download
+     */
+    public function integrityWarning(): ?string
+    {
+        return $this->integrityWarning;
+    }
+
+    /**
      * Downloads the module and extracts it into the destination directory.
+     *
+     * The archive of a tag whose release publishes a `module.sha256` asset is
+     * extracted only if its SHA-256 matches. When there is no checksum to compare
+     * with, the archive is extracted and {@see integrityWarning()} says why.
      *
      * @param  string  $destination  The base path where the module should be extracted.
      * @return string Path to the extracted module folder.
@@ -131,6 +163,10 @@ class ModuleDownloader
      */
     public function downloadAndExtract(string $destination): string
     {
+        $this->resolvedTag = null;
+        $this->tagListFailure = null;
+        $this->integrityWarning = null;
+
         $url = $this->getDownloadUrl();
         $filename = $this->generateTempFilename();
         $tempPath = $this->getTempPath($filename);
@@ -139,6 +175,7 @@ class ModuleDownloader
 
         try {
             $this->downloadFile($url, $tempPath);
+            $this->verifyArchive($url, $tempPath);
 
             $extractPath = $this->prepareExtractionPath($destination);
 
@@ -194,12 +231,16 @@ class ModuleDownloader
     protected function getDownloadUrl(): string
     {
         if (! in_array($this->version, [null, '', '0'], true)) {
+            $this->resolvedTag = $this->version;
+
             return sprintf('https://github.com/%s/archive/refs/tags/%s.zip', $this->repository, $this->version);
         }
 
         $tag = $this->getLatestTag();
 
         if (! in_array($tag, [null, '', '0'], true)) {
+            $this->resolvedTag = $tag;
+
             return sprintf('https://github.com/%s/archive/refs/tags/%s.zip', $this->repository, $tag);
         }
 
@@ -233,6 +274,8 @@ class ModuleDownloader
         $response = Http::get(sprintf('https://api.github.com/repos/%s/tags?per_page=100', $this->repository));
 
         if (! $response->successful()) {
+            $this->tagListFailure = $response->status();
+
             return null;
         }
 
@@ -404,6 +447,55 @@ class ModuleDownloader
 
             throw ModuleException::archiveTooLarge($url, $max);
         }
+    }
+
+    /**
+     * Compare the written archive with the checksum its author published.
+     *
+     * Only the archive of a tag can have one: a branch has no release.
+     *
+     * @throws ModuleException When the checksum does not match, or cannot be read
+     */
+    private function verifyArchive(string $url, string $tempPath): void
+    {
+        if ($this->resolvedTag === null) {
+            $this->warnUnverified(sprintf(
+                'The archive of %s is not the one of a tag (%s), so no release publishes a checksum for it: its integrity was not verified.',
+                $this->repository,
+                $this->tagListFailure === null ? 'no usable tag' : 'the list of tags could not be read, HTTP '.$this->tagListFailure
+            ));
+
+            return;
+        }
+
+        $expected = (new ReleaseChecksum)->publishedFor($this->repository, $this->resolvedTag);
+
+        if ($expected === null) {
+            $this->warnUnverified(sprintf(
+                'No %s asset is published with the release of %s %s: the integrity of the archive was not verified.',
+                ReleaseChecksum::ASSET,
+                $this->repository,
+                $this->resolvedTag
+            ));
+
+            return;
+        }
+
+        $actual = (string) hash_file('sha256', $tempPath);
+
+        if (! hash_equals($expected, $actual)) {
+            throw ModuleException::checksumMismatch($url, $expected, $actual);
+        }
+    }
+
+    /**
+     * Keep the warning for the caller and write it to the application log.
+     */
+    private function warnUnverified(string $message): void
+    {
+        $this->integrityWarning = $message;
+
+        Log::warning($message);
     }
 
     /**

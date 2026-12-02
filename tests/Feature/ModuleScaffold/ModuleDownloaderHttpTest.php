@@ -37,6 +37,17 @@ function githubZip(string $path, string $rootFolder = 'theme-default-1.0.0'): st
     return (string) file_get_contents($path);
 }
 
+/**
+ * What GitHub answers for the checksum of a release that publishes none. To be
+ * listed before any `github.com/*` fake, which would otherwise answer for it.
+ *
+ * @return array<string, mixed>
+ */
+function noChecksum(): array
+{
+    return ['github.com/*/releases/download/*' => Http::response('Not Found', 404)];
+}
+
 beforeEach(function (): void {
     $this->tmp = sys_get_temp_dir().'/pollora-downloader-'.uniqid();
     File::ensureDirectoryExists($this->tmp);
@@ -73,7 +84,7 @@ describe('ModuleDownloader over HTTP', function (): void {
 
     it('downloads the requested tag and returns the folder nested in the archive', function (): void {
         $archive = githubZip($this->tmp.'/source.zip');
-        Http::fake(['github.com/Pollora/theme-default/archive/refs/tags/v1.2.0.zip' => Http::response($archive)]);
+        Http::fake([...noChecksum(), 'github.com/Pollora/theme-default/archive/refs/tags/v1.2.0.zip' => Http::response($archive)]);
         $destination = $this->tmp.'/themes';
 
         $path = downloaderIn($this->tmp)->setVersion('v1.2.0')->downloadAndExtract($destination);
@@ -87,6 +98,7 @@ describe('ModuleDownloader over HTTP', function (): void {
     it('picks the highest stable tag when no version is requested', function (): void {
         $archive = githubZip($this->tmp.'/source.zip');
         Http::fake([
+            ...noChecksum(),
             'api.github.com/repos/Pollora/theme-default/tags*' => Http::response([['name' => 'v1.2.1'], ['name' => 'v1.4.0'], ['name' => 'v2.0.0-beta.1']]),
             'github.com/Pollora/theme-default/archive/refs/tags/v1.4.0.zip' => Http::response($archive),
         ]);
@@ -99,6 +111,7 @@ describe('ModuleDownloader over HTTP', function (): void {
     it('falls back to the default branch when the repository has no tag', function (): void {
         $archive = githubZip($this->tmp.'/source.zip');
         Http::fake([
+            ...noChecksum(),
             'api.github.com/repos/Pollora/theme-default/tags*' => Http::response([]),
             'api.github.com/repos/Pollora/theme-default' => Http::response(['default_branch' => 'trunk']),
             'github.com/Pollora/theme-default/archive/refs/heads/trunk.zip' => Http::response($archive),
@@ -112,6 +125,7 @@ describe('ModuleDownloader over HTTP', function (): void {
     it('uses main when GitHub cannot say what the default branch is', function (): void {
         $archive = githubZip($this->tmp.'/source.zip');
         Http::fake([
+            ...noChecksum(),
             'api.github.com/*' => Http::response('', 500),
             'github.com/Pollora/theme-default/archive/refs/heads/main.zip' => Http::response($archive),
         ]);
@@ -125,15 +139,15 @@ describe('ModuleDownloader over HTTP', function (): void {
         Http::fake(['github.com/*' => Http::response('', 404)]);
 
         expect(fn (): string => downloaderIn($this->tmp)->setVersion('v9')->downloadAndExtract($this->tmp.'/themes'))
-            ->toThrow(ModuleException::class);
+            ->toThrow(ModuleException::class, 'Unable to download archive');
         expect(glob($this->tmp.'/scratch/*'))->toBe([]);
     });
 
     it('throws when the downloaded file is not a readable archive', function (): void {
-        Http::fake(['github.com/*' => Http::response('this is not a zip')]);
+        Http::fake([...noChecksum(), 'github.com/*' => Http::response('this is not a zip')]);
 
         expect(fn (): string => downloaderIn($this->tmp)->setVersion('v1')->downloadAndExtract($this->tmp.'/themes'))
-            ->toThrow(ModuleException::class);
+            ->toThrow(ModuleException::class, 'Unable to open ZIP archive');
         expect(glob($this->tmp.'/scratch/*'))->toBe([]);
     });
 
@@ -142,15 +156,15 @@ describe('ModuleDownloader over HTTP', function (): void {
         $zip->open($this->tmp.'/flat.zip', ZipArchive::CREATE);
         $zip->addFromString('readme.txt', 'x');
         $zip->close();
-        Http::fake(['github.com/*' => Http::response((string) file_get_contents($this->tmp.'/flat.zip'))]);
+        Http::fake([...noChecksum(), 'github.com/*' => Http::response((string) file_get_contents($this->tmp.'/flat.zip'))]);
 
         expect(fn (): string => downloaderIn($this->tmp)->setVersion('v1')->downloadAndExtract($this->tmp.'/themes'))
-            ->toThrow(ModuleException::class);
+            ->toThrow(ModuleException::class, 'No extracted folder found');
     });
 
     it('extracts a module into a folder named after it', function (): void {
         $archive = githubZip($this->tmp.'/source.zip');
-        Http::fake(['github.com/*' => Http::response($archive)]);
+        Http::fake([...noChecksum(), 'github.com/*' => Http::response($archive)]);
         $module = Mockery::mock(ModuleInterface::class);
         $module->shouldReceive('getName')->andReturn('Crm');
 
@@ -192,7 +206,7 @@ function capDownloaderIn(string $tmp, int $max): ModuleDownloader
 
 describe('ModuleDownloader archive size ceiling', function (): void {
     it('refuses an archive whose Content-Length is over the ceiling and leaves nothing behind', function (): void {
-        Http::fake(['github.com/*' => Http::response('x', 200, ['Content-Length' => '5000'])]);
+        Http::fake([...noChecksum(), 'github.com/*' => Http::response('x', 200, ['Content-Length' => '5000'])]);
 
         expect(fn (): string => capDownloaderIn($this->tmp, 1000)->setVersion('v1')->downloadAndExtract($this->tmp.'/themes'))
             ->toThrow(ModuleException::class, 'ceiling');
@@ -200,7 +214,7 @@ describe('ModuleDownloader archive size ceiling', function (): void {
     });
 
     it('refuses an archive larger than the ceiling whatever the headers say', function (): void {
-        Http::fake(['github.com/*' => Http::response(str_repeat('x', 2000))]);
+        Http::fake([...noChecksum(), 'github.com/*' => Http::response(str_repeat('x', 2000))]);
 
         expect(fn (): string => capDownloaderIn($this->tmp, 1000)->setVersion('v1')->downloadAndExtract($this->tmp.'/themes'))
             ->toThrow(ModuleException::class, 'ceiling');
@@ -209,7 +223,7 @@ describe('ModuleDownloader archive size ceiling', function (): void {
 
     it('accepts an archive exactly at the ceiling', function (): void {
         $archive = githubZip($this->tmp.'/source.zip');
-        Http::fake(['github.com/*' => Http::response($archive, 200, ['Content-Length' => (string) strlen($archive)])]);
+        Http::fake([...noChecksum(), 'github.com/*' => Http::response($archive, 200, ['Content-Length' => (string) strlen($archive)])]);
 
         $path = capDownloaderIn($this->tmp, strlen($archive))->setVersion('v1')->downloadAndExtract($this->tmp.'/themes');
 
@@ -242,6 +256,7 @@ describe('ModuleDownloader tags returned by GitHub', function (): void {
     it('ignores a tag name that setVersion() would refuse', function (): void {
         $archive = githubZip($this->tmp.'/source.zip');
         Http::fake([
+            ...noChecksum(),
             'api.github.com/repos/Pollora/theme-default/tags*' => Http::response([['name' => '9.9.9/../../evil'], ['name' => "9.0.0\nx"], ['name' => 'v1.0.0']]),
             'github.com/Pollora/theme-default/archive/refs/tags/v1.0.0.zip' => Http::response($archive),
         ]);
@@ -254,6 +269,7 @@ describe('ModuleDownloader tags returned by GitHub', function (): void {
     it('falls back to the default branch when no returned tag is acceptable', function (): void {
         $archive = githubZip($this->tmp.'/source.zip');
         Http::fake([
+            ...noChecksum(),
             'api.github.com/repos/Pollora/theme-default/tags*' => Http::response([['name' => '1.0/../x'], ['name' => 42]]),
             'api.github.com/repos/Pollora/theme-default' => Http::response(['default_branch' => 'main']),
             'github.com/Pollora/theme-default/archive/refs/heads/main.zip' => Http::response($archive),
@@ -267,6 +283,7 @@ describe('ModuleDownloader tags returned by GitHub', function (): void {
     it('uses main when the default branch GitHub returns is not a plain branch name', function (): void {
         $archive = githubZip($this->tmp.'/source.zip');
         Http::fake([
+            ...noChecksum(),
             'api.github.com/repos/Pollora/theme-default/tags*' => Http::response([]),
             'api.github.com/repos/Pollora/theme-default' => Http::response(['default_branch' => '../../other/repo/archive']),
             'github.com/Pollora/theme-default/archive/refs/heads/main.zip' => Http::response($archive),
@@ -280,6 +297,7 @@ describe('ModuleDownloader tags returned by GitHub', function (): void {
     it('keeps a branch name with a slash', function (): void {
         $archive = githubZip($this->tmp.'/source.zip');
         Http::fake([
+            ...noChecksum(),
             'api.github.com/repos/Pollora/theme-default/tags*' => Http::response([]),
             'api.github.com/repos/Pollora/theme-default' => Http::response(['default_branch' => 'release/2.x']),
             'github.com/Pollora/theme-default/archive/refs/heads/release/2.x.zip' => Http::response($archive),
