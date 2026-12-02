@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace Pollora\Schedule;
 
+use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Support\ServiceProvider;
 use Pollora\Schedule\Infrastructure\Services\ScheduleDiscovery;
+use Psr\Log\LoggerInterface;
 
 /**
  * Service provider for schedule discovery functionality only.
@@ -21,7 +23,9 @@ class SchedulerDiscoveryServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        $this->app->singleton(ScheduleDiscovery::class, fn (): ScheduleDiscovery => new ScheduleDiscovery);
+        $this->app->singleton(ScheduleDiscovery::class, fn (Application $app): ScheduleDiscovery => new ScheduleDiscovery(
+            $app->bound(LoggerInterface::class) ? $app->make(LoggerInterface::class) : null,
+        ));
 
         Schedule::useContainer($this->app);
     }

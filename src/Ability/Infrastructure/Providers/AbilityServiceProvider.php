@@ -15,6 +15,7 @@ use Pollora\Abilities\Port\Out\AbilityRegistrarPort;
 use Pollora\Ability\Infrastructure\Services\AbilityDiscovery;
 use Pollora\Attributes\Ability;
 use Pollora\Hook\Domain\Contract\Action;
+use Psr\Log\LoggerInterface;
 
 /**
  * Laravel service provider that bridges the `pollora/abilities` package into the framework.
@@ -53,7 +54,8 @@ class AbilityServiceProvider extends ServiceProvider
         ));
 
         $this->app->singleton(AbilityDiscovery::class, fn (Application $app): AbilityDiscovery => new AbilityDiscovery(
-            $app->make('wp.abilities')
+            $app->make('wp.abilities'),
+            $app->bound(LoggerInterface::class) ? $app->make(LoggerInterface::class) : null,
         ));
     }
 
