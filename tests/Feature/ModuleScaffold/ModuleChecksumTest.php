@@ -129,14 +129,13 @@ describe('ModuleDownloader with a published checksum', function (): void {
     it('refuses when the request for the checksum fails, without repeating what the client said', function (): void {
         fakeRelease($this->archive, [CHECKSUM_URL => fn (): never => throw new ConnectionException('timeout on https://storage/?sig=signed')]);
 
-        try {
-            checksumDownloader($this->tmp)->setVersion('v1.2.0')->downloadAndExtract($this->tmp.'/themes');
-        } catch (ModuleException $exception) {
-        }
+        expect(fn (): string => checksumDownloader($this->tmp)->setVersion('v1.2.0')->downloadAndExtract($this->tmp.'/themes'))
+            ->toThrow(function (ModuleException $exception): void {
+                expect($exception->getMessage())->toContain('(the request failed)')->not->toContain('signed')
+                    ->and($exception->getPrevious())->toBeNull();
+            });
 
-        expect($exception->getMessage())->toContain('(the request failed)')->not->toContain('signed')
-            ->and($exception->getPrevious())->toBeNull()
-            ->and(glob($this->tmp.'/scratch/*'))->toBe([])
+        expect(glob($this->tmp.'/scratch/*'))->toBe([])
             ->and(file_exists($this->tmp.'/themes'))->toBeFalse();
     });
 
@@ -305,6 +304,7 @@ describe('ModuleDownloader without a checksum to compare with', function (): voi
         $downloader = checksumDownloader($this->tmp);
 
         $downloader->downloadAndExtract($this->tmp.'/first');
+
         expect($downloader->integrityWarning())->toContain('HTTP 500');
 
         $downloader->downloadAndExtract($this->tmp.'/second');
