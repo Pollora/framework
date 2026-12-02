@@ -56,7 +56,7 @@ beforeEach(function (): void {
             $ran = true;
         });
 
-        if ($choose !== null) {
+        if ($choose instanceof Closure) {
             $choose($action);
         }
 
@@ -86,11 +86,11 @@ it('reads a setting that says no as off', function (mixed $setting): void {
 })->with([false, '0', 'false', null]);
 
 it('keeps what an action says about its own nonce, whatever the setting', function (): void {
-    expect(($this->request)('verified', fn (AjaxAction $action) => $action->requireNonce()))->toBeFalse();
+    expect(($this->request)('verified', fn (AjaxAction $action): AjaxAction => $action->requireNonce()))->toBeFalse();
 
     config()->set('pollora.ajax.nonce_by_default', true);
 
-    expect(($this->request)('open', fn (AjaxAction $action) => $action->withoutNonce()))->toBeTrue();
+    expect(($this->request)('open', fn (AjaxAction $action): AjaxAction => $action->withoutNonce()))->toBeTrue();
 });
 
 it('leaves the last word to a filter of the project', function (): void {
