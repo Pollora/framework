@@ -13,7 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- **When no version is asked for and the list of tags cannot be read, nothing is downloaded any more** ([#707](https://github.com/Pollora/framework/issues/707)). A refusal or failure of GitHub (`403` and `429` of the rate limit, `5xx`, any other status than `200` and `404`) or an answer that is not a list of tags used to install the default branch, which no checksum covers. It, and a network error, now throw a `ModuleException` that says to retry later or to pass `--repo-version`. **This can change what you see under the unauthenticated rate limit of the GitHub API**: `pollora:make:plugin` and `pollora:make:module` then write their bundled template, and `pollora:make:theme` fails. A repository GitHub says has no usable tag (none listed, or a `404`) is still installed from its default branch, with a warning.
+- **When no version is asked for and the list of tags cannot be read, nothing is downloaded any more** ([#707](https://github.com/Pollora/framework/issues/707)). A refusal or failure of GitHub (`403` and `429` of the rate limit, `5xx`, any other status than `200` and `404`) or an answer that is not a list of tags used to install the default branch, which no checksum covers. It, and a network error, now throw a `ModuleException` that says to retry later or to pass `--repo-version`. **This can change what you see under the unauthenticated rate limit of the GitHub API**: `pollora:make:plugin` and `pollora:make:module` then write their bundled template, and `pollora:make:theme` fails. A repository GitHub says has no usable tag (none listed, no name usable as a tag, or a `404`) is still installed from its default branch, with a warning.
 
 ### Fixed
 

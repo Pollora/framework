@@ -276,10 +276,7 @@ class ModuleDownloader
     protected function getLatestTag(): ?string
     {
         // The names come from the API, not from the caller: keep only those setVersion() would accept
-        $names = array_filter(
-            $this->listTagNames(),
-            fn ($name): bool => is_string($name) && $this->isPlainTagName($name)
-        );
+        $names = array_filter($this->listTagNames(), $this->isPlainTagName(...));
 
         return $this->selectLatestVersion(array_values($names));
     }
@@ -287,7 +284,7 @@ class ModuleDownloader
     /**
      * The name of every tag GitHub lists, as it lists them.
      *
-     * @return list<mixed> Empty when GitHub answers 404
+     * @return list<string> Empty when GitHub answers 404
      *
      * @throws ModuleException When the request fails, is refused, or does not answer a list of tags
      */
@@ -317,7 +314,7 @@ class ModuleDownloader
         }
 
         return array_map(
-            fn (mixed $tag): mixed => is_object($tag) && property_exists($tag, 'name')
+            fn (mixed $tag): string => is_object($tag) && is_string($tag->name ?? null)
                 ? $tag->name
                 : throw ModuleException::tagListUnavailable($this->repository, 'the answer is not a list of tags'),
             $tags

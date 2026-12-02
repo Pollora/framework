@@ -272,7 +272,7 @@ describe('ModuleDownloader tags returned by GitHub', function (): void {
         $archive = githubZip($this->tmp.'/source.zip');
         Http::fake([
             ...noChecksum(),
-            'api.github.com/repos/Pollora/theme-default/tags*' => Http::response([['name' => '1.0/../x'], ['name' => 42]]),
+            'api.github.com/repos/Pollora/theme-default/tags*' => Http::response([['name' => '1.0/../x'], ['name' => 'release/1.0']]),
             'api.github.com/repos/Pollora/theme-default' => Http::response(['default_branch' => 'main']),
             'github.com/Pollora/theme-default/archive/refs/heads/main.zip' => Http::response($archive),
         ]);

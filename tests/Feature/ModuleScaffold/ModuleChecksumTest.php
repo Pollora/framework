@@ -288,7 +288,7 @@ describe('ModuleDownloader without a checksum to compare with', function (): voi
         Http::assertNotSent(fn (Request $request): bool => str_contains($request->url(), '/releases/'));
     })->with([
         'no tag' => [200, []],
-        'no tag with a usable name' => [200, [['name' => '1.0/../x'], ['name' => 42]]],
+        'no tag with a usable name' => [200, [['name' => '1.0/../x'], ['name' => 'release/1.0']]],
         'not found' => [404, ['message' => 'Not Found']],
     ]);
 
@@ -361,6 +361,8 @@ describe('ModuleDownloader when the tag list cannot be read', function (): void 
         'an error object' => ['{"message":"API rate limit exceeded"}'],
         'names without objects' => ['["v1.2.0"]'],
         'an entry without a name' => ['[{"ref":"v1.2.0"}]'],
+        'a name that is a number' => ['[{"name":42}]'],
+        'a name that is null' => ['[{"name":null}]'],
         'one bad entry among good ones' => ['[{"name":"v1.2.0"},null]'],
     ]);
 
