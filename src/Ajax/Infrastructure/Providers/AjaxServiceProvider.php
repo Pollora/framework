@@ -13,6 +13,7 @@ use Pollora\Ajax\Infrastructure\Services\AjaxDiscovery;
 use Pollora\Ajax\Infrastructure\Services\ConfiguredNonceRegistrar;
 use Pollora\Ajax\Port\Out\AjaxActionRegistrarPort;
 use Pollora\Attributes\Ajax;
+use Psr\Log\LoggerInterface;
 
 /**
  * Laravel service provider that bridges the `pollora/ajax` package into the framework.
@@ -42,7 +43,8 @@ class AjaxServiceProvider extends ServiceProvider
         $this->app->singleton('wp.ajax', fn (Application $app): AjaxFactory => new AjaxFactory($app->make(RegisterAjaxActionService::class)));
 
         $this->app->singleton(AjaxDiscovery::class, fn (Application $app): AjaxDiscovery => new AjaxDiscovery(
-            $app->make('wp.ajax')
+            $app->make('wp.ajax'),
+            $app->bound(LoggerInterface::class) ? $app->make(LoggerInterface::class) : null,
         ));
     }
 

@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased](https://github.com/Pollora/framework/compare/v13.45.0...develop)
 
+### Fixed
+
+- **An `#[Ajax]` action that fails to register no longer affects the others.** Its error surfaced while the next action was being set up, which could then be hooked without its declared access, nonce or capability, and the last action's error stopped discovery; each action is now registered inside its own error boundary, and failures are written to the application log.
+
 ## [v13.45.0](https://github.com/Pollora/framework/compare/v13.44.2...v13.45.0) - 2026-12-02
 
 ### Added
