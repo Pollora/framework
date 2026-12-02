@@ -7,9 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased](https://github.com/Pollora/framework/compare/v13.44.2...develop)
 
+### Added
+
+- **`pollora.ajax.nonce_by_default` turns the nonce check on for the actions that did not choose.** Off unless set. In `config/pollora/ajax.php`, `return ['nonce_by_default' => true];` refuses a request without a valid nonce for the action name (403, `pollora_ajax_invalid_nonce`), guests included: send the nonce (`wp_create_nonce('action_name')` in `_ajax_nonce`), or declare `nonce: false` where none makes sense. New projects created from the skeleton turn it on. A `pollora/ajax/nonce_by_default` filter added by the project at a priority above 1 keeps the last word.
+
 ### Changed
 
-- **BREAKING**: **`pollora/ajax` 2.0 is accepted (`^1.3 || ^2.0`), and with it a nonce is verified by default: check your AJAX actions before updating.** A `composer update` may now install 2.0, where an action that says neither `nonce:` / `->requireNonce()` nor `nonce: false` / `->withoutNonce()` refuses a request without a valid nonce for its name (403, `pollora_ajax_invalid_nonce`), guests included. In 1.x it ran without a check. Send the nonce (`wp_create_nonce('action_name')` in `_ajax_nonce`), or declare `nonce: false` where none makes sense; both can be done before updating. To stay on 1.x for now, require `pollora/ajax:^1.3` in the project. `pollora/attributes` 0.1.5 or later is now required.
+- **`pollora/ajax` 2.0 is accepted (`^1.3 || ^2.0`), and your AJAX actions keep running as before.** On its own, 2.0 verifies a nonce for an action that says neither `nonce:` / `->requireNonce()` nor `nonce: false` / `->withoutNonce()`; the framework turns that default off, so a `composer update` that installs it refuses no request. With `WP_DEBUG` on, each such action is reported (`_doing_it_wrong()`, outside AJAX requests): it is open to cross-site request forgery, as it was in 1.x. `pollora/attributes` 0.1.5 or later is now required.
 - Accepts `pollora/wp-cli` 0.2. **Check your project if it extends or mocks `Pollora\WpCli\Application\Services\WpCliService`**: the class is `final` from 0.2.0, so a class that extends it no longer loads and Mockery cannot mock it. Use `Pollora\WpCli\Domain\Contracts\WpCliServiceInterface` instead.
 - Internal quality only, nothing to do on a project: the mutation canary of the harness no longer refuses `src/Proxy/WordPressDatabase.php`, nor the event classes of `src/Events/WordPress`. The `wpdb` stub of the tests is declared by the test bootstrap, so a mutant of the class can be loaded before the test files are, and the test that lists the event classes skips the hidden copy the bootstrap writes next to a mutated source.
 
