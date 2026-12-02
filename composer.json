@@ -24,11 +24,11 @@
     "require": {
         "php": "^8.3",
         "pollora/helper-overrider": "^1.2",
-        "illuminate/auth": "^13.44",
-        "illuminate/support": "^13.44",
-        "illuminate/database": "^13.44",
-        "illuminate/routing": "^13.44",
-        "illuminate/console": "^13.44",
+        "illuminate/auth": "^13.45",
+        "illuminate/support": "^13.45",
+        "illuminate/database": "^13.45",
+        "illuminate/routing": "^13.45",
+        "illuminate/console": "^13.45",
         "pollora/abilities": "^1.0",
         "pollora/ajax": "^1.3 || ^2.0",
         "pollora/assets": "^0.2",
@@ -56,7 +56,7 @@
         "coduo/php-humanizer": "5.0.3",
         "nwidart/laravel-modules": "^13.4",
         "symfony/process": "^7.4 || ^8.0",
-        "illuminate/config": "^13.44",
+        "illuminate/config": "^13.45",
         "laravel/prompts": "^0.3.28"
     },
     "autoload": {
