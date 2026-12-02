@@ -38,6 +38,11 @@ final class AjaxDiscovery implements DiscoveryInterface
     use IsDiscovery;
 
     /**
+     * A user type that is none of the {@see AjaxAction} ones: the action targets neither logged-in users nor guests.
+     */
+    private const string NO_AUDIENCE = 'none';
+
+    /**
      * @param  AjaxFactory  $ajaxFactory  The factory that creates and auto-registers AJAX actions.
      * @param  LoggerInterface|null  $logger  Optional logger for error reporting during apply phase.
      */
@@ -86,12 +91,8 @@ final class AjaxDiscovery implements DiscoveryInterface
     /**
      * Apply all discovered `#[Ajax]` methods by registering them as WordPress AJAX actions.
      *
-     * For each discovered item:
-     *  1. Instantiates the `#[Ajax]` attribute to read action name and access level.
-     *  2. Resolves the class instance from the shared instance pool (with DI).
-     *  3. Calls {@see AjaxFactory::listen()} to create the action.
-     *  4. Applies the access level via {@see AjaxAccess::applyTo()}, the nonce, and the capability the attribute
-     *     requires (an empty capability is an error: the action is not registered, rather than registered open).
+     * Each action is configured and registered inside its own error boundary: a failure is logged against that
+     * action, and the others are registered all the same.
      */
     public function apply(): void
     {
@@ -102,34 +103,61 @@ final class AjaxDiscovery implements DiscoveryInterface
                 'attribute' => $ajaxAttribute,
             ] = $discoveredItem;
 
+            $ajax = null;
+
             try {
                 /** @var Ajax $ajax */
                 $ajax = $ajaxAttribute->newInstance();
 
-                if ($ajax->capability !== null && trim($ajax->capability) === '') {
-                    // Fail closed: an empty capability is a mistake, and the action must not run open to everyone.
-                    throw new \InvalidArgumentException('the capability of the #[Ajax] attribute must not be empty');
-                }
-
-                $instance = $this->getInstanceFromPool($className);
-
-                $action = $this->ajaxFactory->listen(
-                    $ajax->action,
-                    [$instance, $methodName],
-                );
-
-                $ajax->access->applyTo($action);
-                $this->applyNonce($action, $ajax->nonce);
-
-                if ($ajax->capability !== null) {
-                    $action->requireCapability($ajax->capability);
-                }
+                $this->register($ajax, $className, $methodName);
             } catch (\Throwable $e) {
                 $this->logger?->error(
-                    sprintf('Failed to register Ajax action "%s" from %s::%s', $className, $methodName, $e->getMessage()),
+                    sprintf('Failed to register Ajax action "%s" from %s::%s: %s', $ajax->action ?? 'unknown', $className, $methodName, $e->getMessage()),
                     ['exception' => $e]
                 );
             }
+        }
+    }
+
+    /**
+     * Registers one discovered method:
+     *  1. Resolves the class instance from the shared instance pool (with DI).
+     *  2. Calls {@see AjaxFactory::listen()} to create the action.
+     *  3. Applies the access level via {@see AjaxAccess::applyTo()}, the nonce, and the capability the attribute
+     *     requires (an empty capability is an error: the action is not registered, rather than registered open).
+     *
+     * The action registers itself when it is destroyed, that is when this method is left: it must stay local, so
+     * that whatever the registration throws reaches the caller while it is still dealing with this action.
+     *
+     * @throws \Throwable When the action cannot be configured or registered.
+     */
+    private function register(Ajax $ajax, string $className, string $methodName): void
+    {
+        if ($ajax->capability !== null && trim($ajax->capability) === '') {
+            // Fail closed: an empty capability is a mistake, and the action must not run open to everyone.
+            throw new \InvalidArgumentException('the capability of the #[Ajax] attribute must not be empty');
+        }
+
+        $instance = $this->getInstanceFromPool($className);
+
+        $action = $this->ajaxFactory->listen(
+            $ajax->action,
+            [$instance, $methodName],
+        );
+
+        try {
+            $ajax->access->applyTo($action);
+            $this->applyNonce($action, $ajax->nonce);
+
+            if ($ajax->capability !== null) {
+                $action->requireCapability($ajax->capability);
+            }
+        } catch (\Throwable $throwable) {
+            // It will still register itself: leave it no audience, so that no hook is added for it, and keep a
+            // nonce required in case a registrar of the project hooks it all the same.
+            $action->setUserType(self::NO_AUDIENCE)->requireNonce();
+
+            throw $throwable;
         }
     }
 

@@ -7,12 +7,13 @@ namespace Pollora\Ajax\Infrastructure\Providers;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Support\ServiceProvider;
 use Pollora\Ajax\Adapter\Out\WordPress\ScriptInjectionAdapter;
-use Pollora\Ajax\Adapter\Out\WordPress\WordPressAjaxActionRegistrar;
 use Pollora\Ajax\Application\Service\RegisterAjaxActionService;
 use Pollora\Ajax\Factory\AjaxFactory;
 use Pollora\Ajax\Infrastructure\Services\AjaxDiscovery;
+use Pollora\Ajax\Infrastructure\Services\ConfiguredNonceRegistrar;
 use Pollora\Ajax\Port\Out\AjaxActionRegistrarPort;
 use Pollora\Attributes\Ajax;
+use Psr\Log\LoggerInterface;
 
 /**
  * Laravel service provider that bridges the `pollora/ajax` package into the framework.
@@ -22,7 +23,7 @@ use Pollora\Attributes\Ajax;
  * and boots the frontend AJAX URL script injection.
  *
  * Bindings:
- *  - {@see AjaxActionRegistrarPort} → {@see WordPressAjaxActionRegistrar} (singleton)
+ *  - {@see AjaxActionRegistrarPort} → {@see ConfiguredNonceRegistrar} (singleton)
  *  - {@see RegisterAjaxActionService} (singleton)
  *  - `wp.ajax` → {@see AjaxFactory} (singleton, used by the Ajax facade)
  *  - {@see AjaxDiscovery} (singleton, plugged into the discovery engine)
@@ -37,12 +38,13 @@ class AjaxServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        $this->app->singleton(AjaxActionRegistrarPort::class, WordPressAjaxActionRegistrar::class);
+        $this->app->singleton(AjaxActionRegistrarPort::class, ConfiguredNonceRegistrar::class);
         $this->app->singleton(RegisterAjaxActionService::class, fn (Application $app): RegisterAjaxActionService => new RegisterAjaxActionService($app->make(AjaxActionRegistrarPort::class)));
         $this->app->singleton('wp.ajax', fn (Application $app): AjaxFactory => new AjaxFactory($app->make(RegisterAjaxActionService::class)));
 
         $this->app->singleton(AjaxDiscovery::class, fn (Application $app): AjaxDiscovery => new AjaxDiscovery(
-            $app->make('wp.ajax')
+            $app->make('wp.ajax'),
+            $app->bound(LoggerInterface::class) ? $app->make(LoggerInterface::class) : null,
         ));
     }
 

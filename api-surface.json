@@ -138,6 +138,7 @@
         "config:wordpress.plugin_conditions.woocommerce.is_shop": "key",
         "config:wordpress.plugin_conditions.woocommerce.is_wc_endpoint_url": "key",
         "config:wordpress.sessions": "key",
+        "hook:pollora/ajax/nonce_by_default": "hook",
         "hook:pollora/async/recover": "hook",
         "hook:pollora/login/credit": "hook",
         "hook:pollora/login/logo": "hook",
@@ -145,6 +146,7 @@
         "hook:pollora/login/styles": "hook",
         "hook:pollora/media/deleted": "hook",
         "hook:pollora/media/stored": "hook",
-        "hook:pollora/media/visibility_changed": "hook"
+        "hook:pollora/media/visibility_changed": "hook",
+        "hook:pollora/route/private_response": "filter"
     }
 }

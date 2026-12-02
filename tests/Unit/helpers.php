@@ -271,6 +271,19 @@ if (! class_exists('WP_Screen')) {
     }
 }
 
+// Declared here, not in the test that uses it: the bootstrap of a mutant of src/Proxy/WordPressDatabase.php loads that
+// class, which extends wpdb, before PHPUnit includes any test file.
+if (! class_exists('wpdb')) {
+    class wpdb
+    {
+        public $dbh;
+
+        public string $prefix = 'wp_';
+
+        public function __construct(public string $dbuser, public string $dbpassword, public string $dbname, public string $dbhost) {}
+    }
+}
+
 /*
 |--------------------------------------------------------------------------
 | Test Helper Classes

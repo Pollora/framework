@@ -5,7 +5,25 @@ All notable changes to the Pollora framework will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased](https://github.com/Pollora/framework/compare/v13.44.2...develop)
+## [Unreleased](https://github.com/Pollora/framework/compare/v13.45.0...develop)
+
+## [v13.45.0](https://github.com/Pollora/framework/compare/v13.44.2...v13.45.0) - 2026-12-02
+
+### Added
+
+- **A response can be kept out of shared caches: the `pollora/route/private_response` filter.** On WordPress routes the framework sends `Cache-Control: public` to every visitor who is not logged in, and so did it to a guest carrying a cart or any other content of their own, which a CDN could then serve to someone else. A callback now returns `true` to mark a response: it is sent `private, no-cache, must-revalidate` (`no-store` is kept), even when the application had set public directives, and `Expires`, `CDN-Cache-Control` and `Surrogate-Control` are removed. The filter receives the current value, the request and the response; it defaults to `false`, so nothing changes for a project that adds no callback. A `no-store` already sent with `header()`, as WordPress and WooCommerce do on pages they forbid to store, is kept too.
+- **`pollora.ajax.nonce_by_default` turns the nonce check on for the actions that did not choose.** Off unless set. In `config/pollora/ajax.php`, `return ['nonce_by_default' => true];` refuses a request without a valid nonce for the action name (403, `pollora_ajax_invalid_nonce`), guests included: send the nonce (`wp_create_nonce('action_name')` in `_ajax_nonce`), or declare `nonce: false` where none makes sense. New projects created from the skeleton turn it on. A `pollora/ajax/nonce_by_default` filter added by the project at a priority above 1 keeps the last word.
+
+### Changed
+
+- **Built on Laravel 13.45.** The `illuminate/*` packages are required at `^13.45` (they were `^13.44`), and the framework follows Laravel's line. The test suite and static analysis pass against Laravel 13.45.0.
+- **`pollora/ajax` 2.0 is accepted (`^1.3.1 || ^2.0.1`), and your AJAX actions keep running as before.** On its own, 2.0 verifies a nonce for an action that says neither `nonce:` / `->requireNonce()` nor `nonce: false` / `->withoutNonce()`; the framework turns that default off, so a `composer update` that installs it refuses no request. With `WP_DEBUG` on, each such action is reported (`_doing_it_wrong()`, outside AJAX requests): it is open to cross-site request forgery, as it was in 1.x. `pollora/attributes` 0.1.5 or later is now required.
+- Accepts `pollora/wp-cli` 0.2. **Check your project if it extends or mocks `Pollora\WpCli\Application\Services\WpCliService`**: the class is `final` from 0.2.0, so a class that extends it no longer loads and Mockery cannot mock it. Use `Pollora\WpCli\Domain\Contracts\WpCliServiceInterface` instead.
+- Internal quality only, nothing to do on a project: the mutation canary of the harness no longer refuses `src/Proxy/WordPressDatabase.php`, nor the event classes of `src/Events/WordPress`. The `wpdb` stub of the tests is declared by the test bootstrap, so a mutant of the class can be loaded before the test files are, and the test that lists the event classes skips the hidden copy the bootstrap writes next to a mutated source.
+
+### Fixed
+
+- **An `#[Ajax]` action that fails to register no longer affects the others.** Its error surfaced while the next action was being set up, which could then be hooked without its declared access, nonce or capability, and the last action's error stopped discovery; each action is now registered inside its own error boundary, and failures are written to the application log. `pollora/ajax` 1.3.1 or 2.0.1 is now required: earlier versions fail to register some of these actions on `admin-ajax.php`.
 
 ## [v13.44.2](https://github.com/Pollora/framework/compare/v13.44.1...v13.44.2) - 2026-11-26
 
