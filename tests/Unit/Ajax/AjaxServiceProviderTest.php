@@ -11,6 +11,18 @@ use Pollora\Ajax\Factory\AjaxFactory;
 use Pollora\Ajax\Infrastructure\Providers\AjaxServiceProvider;
 use Pollora\Ajax\Infrastructure\Services\AjaxDiscovery;
 use Pollora\Ajax\Port\Out\AjaxActionRegistrarPort;
+use Pollora\Attributes\Ajax;
+use Pollora\Discovery\Domain\Models\DiscoveryLocation;
+use Psr\Log\LoggerInterface;
+
+final class AjaxProviderLoggerFixture
+{
+    #[Ajax('provider_logger')]
+    public function run(): string
+    {
+        return 'run';
+    }
+}
 
 // Building an Application replaces the global container: put the previous one back.
 beforeEach(function (): void {
@@ -46,6 +58,22 @@ it('builds the discovery on the wp.ajax factory', function (): void {
 
     expect($app->make(AjaxDiscovery::class))->toBeInstanceOf(AjaxDiscovery::class)
         ->and($app->make(AjaxDiscovery::class))->toBe($app->make(AjaxDiscovery::class));
+});
+
+it('hands the discovery the logger of the application, so that an action it cannot register is reported', function (): void {
+    $app = ajaxProviderApp();
+    $logger = Mockery::mock(LoggerInterface::class);
+    $logger->shouldReceive('error')->once()->withArgs(fn (string $message): bool => str_contains($message, 'Not\\Existing\\Handler'));
+    $app->instance(LoggerInterface::class, $logger);
+
+    $discovery = $app->make(AjaxDiscovery::class);
+    $discovery->getItems()->add(new DiscoveryLocation('Tests\\', __DIR__), [
+        'class' => 'Not\\Existing\\Handler',
+        'method' => 'run',
+        'attribute' => (new ReflectionMethod(AjaxProviderLoggerFixture::class, 'run'))->getAttributes(Ajax::class)[0],
+    ]);
+
+    $discovery->apply();
 });
 
 it('prints the Pollora.ajaxurl global in the head, before other scripts', function (): void {
