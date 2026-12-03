@@ -435,7 +435,8 @@ describe('a folder named like the template repository', function (): void {
         $zip->open($archive, ZipArchive::CREATE);
         $zip->addFromString('theme-default-1.0.0/style.css', '/* new */');
         $zip->close();
-        Http::fake(['github.com/pollora/theme-default/archive/*' => Http::response(file_get_contents($archive)), 'api.github.com/*' => Http::response([['name' => 'v1.0.0']])]);
+        Http::preventStrayRequests();
+        Http::fake(['github.com/pollora/theme-default/releases/download/*' => Http::response('Not Found', 404), 'github.com/pollora/theme-default/archive/*' => Http::response(file_get_contents($archive)), 'api.github.com/*' => Http::response([['name' => 'v1.0.0']])]);
         unlink($archive);
         $themes = $this->root.'/themes';
         mkdir($themes.'/theme-default', 0777, true);

@@ -242,9 +242,13 @@ class LaunchPadInstallCommand extends Command
 
         $this->runMigrations();
 
-        $this->installTheme();
+        $themeGenerated = $this->installTheme();
 
         $this->displaySuccessMessage();
+
+        if (! $themeGenerated) {
+            $this->reportMissingTheme();
+        }
     }
 
     /**
@@ -265,7 +269,7 @@ class LaunchPadInstallCommand extends Command
         return basename(base_path());
     }
 
-    private function installTheme(): void
+    private function installTheme(): bool
     {
         $arguments = [];
         $theme = $this->option('theme');
@@ -284,7 +288,24 @@ class LaunchPadInstallCommand extends Command
         // Installing a site is the intent to use the theme it generates.
         $arguments['--activate'] = true;
 
-        $this->call('pollora:make:theme', $arguments);
+        return $this->call('pollora:make:theme', $arguments) === self::SUCCESS;
+    }
+
+    /**
+     * WordPress is installed even when pollora:make:theme failed, so the install
+     * still succeeds; said last, because the front end cannot render without a theme.
+     */
+    private function reportMissingTheme(): void
+    {
+        $theme = $this->option('theme');
+
+        if (! is_string($theme) || $theme === '') {
+            // A name typed at the prompt of pollora:make:theme is not known here
+            $theme = $this->input->isInteractive() ? 'my-theme' : self::DEFAULT_THEME;
+        }
+
+        warning('No theme was generated: the reason is shown above. Once it is fixed, run:');
+        $this->line('  php artisan pollora:make:theme '.$theme.' --activate');
     }
 
     public function runMigrations(): void

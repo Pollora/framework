@@ -10,6 +10,7 @@ use Pollora\WpCli\Application\Services\WpCliService;
 use Pollora\WpCli\Infrastructure\Adapters\WpCliAdapter;
 use Pollora\WpCli\Infrastructure\Services\WpCliDiscovery;
 use Pollora\WpCli\UI\Console\WpCliMakeCommand;
+use Psr\Log\LoggerInterface;
 
 /**
  * Service provider for WP CLI functionality.
@@ -41,12 +42,14 @@ class WpCliServiceProvider extends ServiceProvider
 
         // Register the WP CLI service (Application layer)
         $this->app->singleton(WpCliService::class, fn ($app): WpCliService => new WpCliService(
-            $app->make(WpCliAdapter::class)
+            $app->make(WpCliAdapter::class),
+            $app->bound(LoggerInterface::class) ? $app->make(LoggerInterface::class) : null,
         ));
 
         // Register WP CLI Discovery (Infrastructure layer)
         $this->app->singleton(WpCliDiscovery::class, fn ($app): WpCliDiscovery => new WpCliDiscovery(
-            $app->make(WpCliService::class)
+            $app->make(WpCliService::class),
+            $app->bound(LoggerInterface::class) ? $app->make(LoggerInterface::class) : null,
         ));
 
         // Register console commands

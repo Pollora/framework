@@ -18,6 +18,7 @@ use Pollora\Schedule\Schedule as ScheduleApi;
 use Pollora\Schedule\UI\Console\ScheduleListCommand;
 use Pollora\Schedule\UI\Console\ScheduleMigrateCommand;
 use Pollora\Schedule\UI\Console\ScheduleRecoverCommand;
+use Psr\Log\LoggerInterface;
 
 /**
  * Service provider for scheduled events: the driver of the site, the commands
@@ -87,7 +88,9 @@ class SchedulerServiceProvider extends ServiceProvider
      */
     private function registerDomainContracts(): void
     {
-        $this->app->singleton(ScheduleDiscovery::class, fn (): ScheduleDiscovery => new ScheduleDiscovery);
+        $this->app->singleton(ScheduleDiscovery::class, fn (Application $app): ScheduleDiscovery => new ScheduleDiscovery(
+            $app->bound(LoggerInterface::class) ? $app->make(LoggerInterface::class) : null,
+        ));
         $this->app->singleton(LaravelQueueDriver::class);
         $this->app->singleton(LateEventRecovery::class);
     }
