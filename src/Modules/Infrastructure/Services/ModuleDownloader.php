@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Pollora\Modules\Infrastructure\Services;
 
+use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Http\Client\Response;
+use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use InvalidArgumentException;
@@ -26,6 +29,8 @@ use ZipArchive;
  * - Verifies the archive of a tag against the SHA-256 published with its release
  *   (asset `module.sha256`, see {@see ReleaseChecksum}), and warns when there is none
  * - Refuses to pick a version when the list of tags cannot be read
+ * - Authenticates its requests to api.github.com, and those only, with the token of
+ *   `modules.versions.github_token` when one is configured
  * - Generic implementation for both themes and plugins
  *
  * Example usage:
@@ -36,6 +41,16 @@ use ZipArchive;
  */
 class ModuleDownloader
 {
+    /**
+     * Root of the GitHub API, the only address the token is sent to.
+     */
+    private const string API_ROOT = 'https://api.github.com/';
+
+    /**
+     * Redirects of the API followed with the token: a renamed repository answers one.
+     */
+    private const int MAX_API_REDIRECTS = 5;
+
     /**
      * GitHub repository full name (e.g. 'owner/repo').
      */
@@ -199,7 +214,7 @@ class ModuleDownloader
      */
     public function getAvailableVersions(): array
     {
-        $response = Http::get(sprintf('https://api.github.com/repos/%s/tags', $this->repository));
+        $response = $this->requestApi(sprintf('repos/%s/tags', $this->repository), $this->gitHubToken());
 
         if (! $response->successful()) {
             return [];
@@ -215,7 +230,7 @@ class ModuleDownloader
      */
     public function getRepositoryInfo(): array
     {
-        $response = Http::get('https://api.github.com/repos/'.$this->repository);
+        $response = $this->requestApi('repos/'.$this->repository, $this->gitHubToken());
 
         if (! $response->successful()) {
             throw ModuleException::repositoryUnreachable($this->repository);
@@ -290,10 +305,13 @@ class ModuleDownloader
      */
     private function listTagNames(): array
     {
+        // Read outside the try: a token that cannot be used is not a failed request
+        $token = $this->gitHubToken();
+
         try {
             // 100 rather than the default 30: a repository with more tags than that
             // could have its highest version on the second page, unreachable here.
-            $response = Http::get(sprintf('https://api.github.com/repos/%s/tags?per_page=100', $this->repository));
+            $response = $this->requestApi(sprintf('repos/%s/tags?per_page=100', $this->repository), $token);
         } catch (Throwable) {
             throw ModuleException::tagListUnavailable($this->repository, 'the request failed');
         }
@@ -303,7 +321,7 @@ class ModuleDownloader
         }
 
         if ($response->status() !== 200) {
-            throw ModuleException::tagListUnavailable($this->repository, 'HTTP '.$response->status());
+            throw ModuleException::tagListRefused($this->repository, $response->status(), $token !== null);
         }
 
         // Objects are kept as objects: `{}` must not pass for the empty list
@@ -319,6 +337,67 @@ class ModuleDownloader
                 : throw ModuleException::tagListUnavailable($this->repository, 'the answer is not a list of tags'),
             $tags
         );
+    }
+
+    /**
+     * The token that authenticates the requests to the API, from `modules.versions.github_token`.
+     *
+     * @return string|null Null when none is configured: the requests are then anonymous
+     *
+     * @throws ModuleException When the value holds characters no token has. The HTTP
+     *                         client would quote it in its own error message.
+     */
+    private function gitHubToken(): ?string
+    {
+        $configured = Config::get('modules.versions.github_token');
+        $token = is_string($configured) ? trim($configured) : '';
+
+        if ($token === '') {
+            return null;
+        }
+
+        if (preg_match('/^[\x21-\x7E]+$/D', $token) !== 1) {
+            throw ModuleException::gitHubTokenMalformed();
+        }
+
+        return $token;
+    }
+
+    /**
+     * GET on the GitHub API.
+     *
+     * With a token, redirects are followed here rather than by the HTTP client, and
+     * only to the API itself: any other one is returned as the answer, so the token
+     * never leaves api.github.com whatever the client does with its headers.
+     *
+     * @param  string  $path  Path below the root of the API
+     *
+     * @throws ConnectionException When GitHub cannot be reached
+     */
+    private function requestApi(string $path, #[\SensitiveParameter] ?string $token): Response
+    {
+        $url = self::API_ROOT.$path;
+
+        if ($token === null) {
+            return Http::get($url);
+        }
+
+        $redirects = 0;
+
+        do {
+            try {
+                $response = Http::withToken($token)->withoutRedirecting()->get($url);
+            } catch (ConnectionException) {
+                // Not chained: the original holds the request, and with it the token
+                throw new ConnectionException(sprintf('Unable to reach %s.', $url));
+            }
+
+            $url = $response->header('Location');
+        } while (in_array($response->status(), [301, 302, 303, 307, 308], true)
+            && str_starts_with($url, self::API_ROOT)
+            && $redirects++ < self::MAX_API_REDIRECTS);
+
+        return $response;
     }
 
     /**
@@ -386,7 +465,7 @@ class ModuleDownloader
      */
     protected function getDefaultBranch(): string
     {
-        $response = Http::get('https://api.github.com/repos/'.$this->repository);
+        $response = $this->requestApi('repos/'.$this->repository, $this->gitHubToken());
 
         if (! $response->successful()) {
             return 'main';
