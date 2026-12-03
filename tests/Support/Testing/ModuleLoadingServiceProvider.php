@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Support\Testing;
 
+use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Support\ServiceProvider;
 use Mockery;
 use Pollora\Modules\Domain\Enums\ModuleType;
@@ -25,7 +26,15 @@ final class ModuleLoadingServiceProvider extends ServiceProvider
 
     public function register(): void
     {
-        $this->app->instance(ThemeRegistrarInterface::class, new ProbeThemeRegistrar($this->app));
+        self::bindRegistrars($this->app);
+    }
+
+    /**
+     * Binds registrars that log what they are asked to register.
+     */
+    public static function bindRegistrars(Application $app): void
+    {
+        $app->instance(ThemeRegistrarInterface::class, new ProbeThemeRegistrar($app));
 
         $plugins = Mockery::mock(PluginRegistrar::class);
         $plugins->shouldReceive('register')->andReturnUsing(function (string $name, string $path): PluginModuleInterface {
@@ -37,7 +46,7 @@ final class ModuleLoadingServiceProvider extends ServiceProvider
 
             return Mockery::mock(PluginModuleInterface::class);
         });
-        $this->app->instance(PluginRegistrar::class, $plugins);
+        $app->instance(PluginRegistrar::class, $plugins);
     }
 
     public function boot(): void
