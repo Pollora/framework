@@ -22,7 +22,8 @@
 #   down  remove all of it, and give modules_statuses.json back as it was
 set -euo pipefail
 
-FIXTURES="$(cd "$(dirname "$0")/../fixtures" && pwd)"
+BIN="$(cd "$(dirname "$0")" && pwd)"
+FIXTURES="$(cd "$BIN/../fixtures" && pwd)"
 
 PLUGIN=e2e-blocks
 PLUGIN_DIR=public/content/plugins/$PLUGIN
@@ -48,7 +49,10 @@ case "${1:-}" in
     up)
         # Plugin
         if [ ! -d "$PLUGIN_DIR" ]; then
-            php artisan pollora:make:plugin "$PLUGIN" --asset=true --no-interaction
+            # The tag is read over the git protocol: the command would ask api.github.com,
+            # whose anonymous limit CI runners share
+            tag=$(php "$BIN/latest-template-tag.php" pollora/plugin-default)
+            php artisan pollora:make:plugin "$PLUGIN" --repo-version="$tag" --asset=true --no-interaction
         fi
 
         php artisan pollora:make:block dynamic-card --plugin="$PLUGIN" --title="Dynamic Card" --force --no-interaction
