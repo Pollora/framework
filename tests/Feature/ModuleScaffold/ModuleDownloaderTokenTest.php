@@ -240,6 +240,24 @@ describe('ModuleDownloader with a GitHub token', function (): void {
     });
 });
 
+describe('ModuleDownloader failing in an unforeseen way with a token', function (): void {
+    it('lets nothing of the original failure through', function (): void {
+        // Stands for any failure the client does not turn into a connection error
+        Http::fake(fn (Request $request): never => throw new LogicException('Sent '.$request->header('Authorization')[0]));
+
+        try {
+            tokenDownloader($this->tmp)->getRepositoryInfo();
+        } catch (ConnectionException $connectionException) {
+            expect($connectionException->getMessage())->not->toContain(API_TOKEN)
+                ->and($connectionException->getPrevious())->toBeNull();
+
+            return;
+        }
+
+        $this->fail('The failure was swallowed.');
+    });
+});
+
 describe('ModuleDownloader refused without a token', function (): void {
     beforeEach(function (): void {
         config(['modules.versions.github_token' => null]);

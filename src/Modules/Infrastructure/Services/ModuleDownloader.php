@@ -387,8 +387,8 @@ class ModuleDownloader
         do {
             try {
                 $response = Http::withToken($token)->withoutRedirecting()->get($url);
-            } catch (ConnectionException) {
-                // Not chained: the original holds the request, and with it the token
+            } catch (Throwable) {
+                // Whatever failed, not chained: the original may hold the request, and with it the token
                 throw new ConnectionException(sprintf('Unable to reach %s.', $url));
             }
 
