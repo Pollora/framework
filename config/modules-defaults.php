@@ -15,7 +15,9 @@ return [
         'capability' => 'activate_plugins',
     ],
 
-    // Update checks of the modules installed by Composer from a private GitHub repository
+    // Token of the requests to api.github.com: update checks of the modules installed by Composer
+    // from a private GitHub repository, and the tag lists read by pollora:make:theme, make:plugin
+    // and make:module, which GitHub otherwise limits to 60 an hour for each IP address
     'versions' => [
         'github_token' => env('MODULES_GITHUB_TOKEN'),
     ],
