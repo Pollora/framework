@@ -11,6 +11,8 @@ namespace Pollora\Testing;
  * must-use plugins, the theme's `functions.php`) is never added again, so it has to outlive every test; what an
  * application hooked before or after the load has not.
  *
+ * The modules registered during that load are registered again in each later application ({@see ModuleRegistrations}).
+ *
  * It only brackets the load: the caller includes `wp-settings.php` itself, so the variables of that file keep the
  * scope they had.
  *
@@ -28,10 +30,12 @@ final class WordPressLoadRecorder
     public static function start(): void
     {
         self::$before = WordPressHookState::capture();
+        ModuleRegistrations::startRecording();
     }
 
     /**
-     * Call right after the load. Only the first load of the process counts.
+     * Call right after the load. Only the first load of the process counts; a later one, which included nothing,
+     * registers the modules of the first again.
      *
      * @param  bool  $alreadyLoaded  WordPress was loaded before start(): all that was hooked then is kept
      */
@@ -39,8 +43,17 @@ final class WordPressLoadRecorder
     {
         $before = self::$before;
         self::$before = null;
+        ModuleRegistrations::stopRecording();
 
-        if (! $before instanceof WordPressHookState || self::$loaded instanceof WordPressHookState) {
+        if (! $before instanceof WordPressHookState) {
+            return;
+        }
+
+        if ($alreadyLoaded) {
+            ModuleRegistrations::replay();
+        }
+
+        if (self::$loaded instanceof WordPressHookState) {
             return;
         }
 
@@ -52,9 +65,10 @@ final class WordPressLoadRecorder
 
         // The theme and the plugins register with Pollora from files the load includes: what the framework hooks
         // then belongs to this application, like the hooks it adds before or after the load
-        self::$loaded = WordPressHookState::capture()
-            ->addedSince($before)
-            ->withoutObjectCallbacksFrom(\dirname(__DIR__));
+        $added = WordPressHookState::capture()->addedSince($before);
+        ModuleRegistrations::keepHooksOfLoad($added);
+
+        self::$loaded = $added->withoutObjectCallbacksFrom(\dirname(__DIR__));
     }
 
     /**
@@ -69,5 +83,6 @@ final class WordPressLoadRecorder
     {
         self::$before = null;
         self::$loaded = null;
+        ModuleRegistrations::forget();
     }
 }

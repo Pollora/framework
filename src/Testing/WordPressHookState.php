@@ -107,6 +107,78 @@ final readonly class WordPressHookState
     }
 
     /**
+     * Runs the callbacks an action gained since this state, and those only, in the order of their priorities.
+     * The others stay hooked, and the action is not counted as fired once more.
+     */
+    public function runCallbacksAddedTo(string $action): void
+    {
+        $hook = $GLOBALS['wp_filter'][$action] ?? null;
+
+        if (! $hook instanceof \WP_Hook) {
+            return;
+        }
+
+        $added = clone $hook;
+
+        foreach (isset($this->hooks[$action]) ? $this->hooks[$action]->callbacks : [] as $priority => $callbacks) {
+            foreach ($callbacks as $callback) {
+                $added->remove_filter($action, $callback['function'], $priority);
+            }
+        }
+
+        if ($added->callbacks === []) {
+            return;
+        }
+
+        $GLOBALS['wp_filter'][$action] = $added;
+        $GLOBALS['wp_current_filter'][] = $action;
+
+        try {
+            $added->do_action(['']);
+        } finally {
+            array_pop($GLOBALS['wp_current_filter']);
+
+            // What the callbacks hooked into the action they were running in
+            foreach ($added->callbacks as $priority => $callbacks) {
+                foreach ($callbacks as $id => $callback) {
+                    if (! isset($hook->callbacks[$priority][$id])) {
+                        $hook->add_filter($action, $callback['function'], $priority, $callback['accepted_args']);
+                    }
+                }
+            }
+
+            $GLOBALS['wp_filter'][$action] = $hook;
+        }
+    }
+
+    /**
+     * Unhooks the callbacks of this state that WordPress was given again since another one: the same code, at the same
+     * priority, from a new object. A theme class hooked during the load would otherwise run once for the application
+     * that loaded WordPress and once for the current one.
+     */
+    public function removeRegisteredAgain(self $since): void
+    {
+        foreach ($this->hooks as $name => $hook) {
+            $current = $GLOBALS['wp_filter'][$name] ?? null;
+
+            if (! $current instanceof \WP_Hook) {
+                continue;
+            }
+
+            foreach ($hook->callbacks as $priority => $callbacks) {
+                $added = array_diff_key($current->callbacks[$priority] ?? [], ($since->hooks[$name] ?? null)?->callbacks[$priority] ?? []);
+                $code = array_filter(array_map(fn (array $callback): ?string => $this->code($callback['function']), $added));
+
+                foreach (array_diff_key($callbacks, $added) as $callback) {
+                    if (\in_array($this->code($callback['function']), $code, true)) {
+                        $current->remove_filter($name, $callback['function'], $priority);
+                    }
+                }
+            }
+        }
+    }
+
+    /**
      * Put WordPress back in this state. Callbacks removed since are back, in their order; the others are gone.
      */
     public function restore(): void
@@ -136,6 +208,31 @@ final readonly class WordPressHookState
         }
 
         return (new \ReflectionMethod($callback[0], $callback[1]))->getFileName() ?: null;
+    }
+
+    /**
+     * What tells that two callbacks of different objects are the same code, null for a callback without an object:
+     * WordPress already keys those by name.
+     */
+    private function code(mixed $callback): ?string
+    {
+        if ($callback instanceof \Closure) {
+            $function = new \ReflectionFunction($callback);
+            $object = $function->getClosureThis();
+
+            return implode(':', [
+                $object === null ? '' : $object::class,
+                (string) $function->getFileName(),
+                (string) $function->getStartLine(),
+                $function->getName(),
+            ]);
+        }
+
+        if (\is_object($callback)) {
+            return $callback::class.'::__invoke';
+        }
+
+        return \is_array($callback) && \is_object($callback[0] ?? null) ? $callback[0]::class.'::'.$callback[1] : null;
     }
 
     /**

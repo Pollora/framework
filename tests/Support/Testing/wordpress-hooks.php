@@ -36,6 +36,16 @@ if (! class_exists('WP_Hook')) {
             return true;
         }
 
+        /** @param  array<int, mixed>  $args */
+        public function do_action(array $args): void
+        {
+            foreach ($this->callbacks as $callbacks) {
+                foreach ($callbacks as $callback) {
+                    ($callback['function'])(...$args);
+                }
+            }
+        }
+
         public static function id(mixed $callback): string
         {
             if (is_string($callback)) {

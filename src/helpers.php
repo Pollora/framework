@@ -7,6 +7,7 @@ use Illuminate\Support\Str;
 use Pollora\Modules\Domain\Enums\ModuleType;
 use Pollora\Plugin\Application\Services\PluginRegistrar;
 use Pollora\Support\RecursiveMenuIterator;
+use Pollora\Testing\ModuleRegistrations;
 use Pollora\Theme\Domain\Contracts\ThemeRegistrarInterface;
 
 if (! function_exists('pollora_register')) {
@@ -44,6 +45,9 @@ if (! function_exists('pollora_register')) {
         if (! function_exists('app')) {
             return;
         }
+
+        // Only records while a test process loads WordPress, which includes the calling file once
+        ModuleRegistrations::record($type, $name, $path);
 
         try {
             match ($type) {
