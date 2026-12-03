@@ -14,6 +14,7 @@ use Pollora\Application\Domain\Contracts\DebugDetectorInterface;
 use Pollora\Hook\Domain\Contract\Action;
 use Pollora\Support\Facades\Constant;
 use Pollora\Support\WordPress;
+use Pollora\Testing\WordPressLoadRecorder;
 use Pollora\WordPress\Events\WordPressBooting;
 
 class Bootstrap
@@ -184,7 +185,19 @@ class Bootstrap
         event(new WordPressBooting($lightweight));
 
         if (! $this->consoleDetectionService->isWpCli()) {
+            // Tests using IsolatesWordPressHooks need to know which hooks the load added
+            $record = app()->runningUnitTests();
+            $alreadyLoaded = $record && in_array(realpath(ABSPATH.'wp-settings.php'), get_included_files(), true);
+
+            if ($record) {
+                WordPressLoadRecorder::start();
+            }
+
             require_once ABSPATH.'wp-settings.php';
+
+            if ($record) {
+                WordPressLoadRecorder::finish($alreadyLoaded);
+            }
         }
     }
 
