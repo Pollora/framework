@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased](https://github.com/Pollora/framework/compare/v13.45.1...develop)
 
+### Changed
+
+- **The module template bundled with the framework is level with `pollora/module-default` v1.0.0**: its `package.json` asks for the current `@wordpress/*` packages (`block-editor` ^20, `blocks` ^17.1, `components` ^44, `element` ^10.1, `i18n` ^7.1), so that `npm install` in a module written from this copy, when the download fails, prints no peer or deprecation warning. Existing modules are not changed.
+
 ## [v13.45.1](https://github.com/Pollora/framework/compare/v13.45.0...v13.45.1) - 2026-12-03
 
 ### Added
