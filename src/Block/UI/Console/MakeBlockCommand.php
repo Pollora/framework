@@ -42,11 +42,11 @@ class MakeBlockCommand extends Command
     private const array NPM_DEPENDENCIES = [
         '@roots/vite-plugin' => '^2.0.0',
         'glob' => '^11.0.0',
-        '@wordpress/blocks' => '^14.0.0',
-        '@wordpress/block-editor' => '^14.0.0',
-        '@wordpress/components' => '^29.0.0',
-        '@wordpress/element' => '^6.0.0',
-        '@wordpress/i18n' => '^5.0.0',
+        '@wordpress/blocks' => '^17.1.0',
+        '@wordpress/block-editor' => '^20.0.0',
+        '@wordpress/components' => '^44.0.0',
+        '@wordpress/element' => '^10.1.0',
+        '@wordpress/i18n' => '^7.1.0',
     ];
 
     /**
