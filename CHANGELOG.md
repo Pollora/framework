@@ -7,8 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased](https://github.com/Pollora/framework/compare/v13.45.0...develop)
 
+### Added
+
+- **A downloaded theme, plugin or module is checked against the SHA-256 its author publishes with the release** ([#707](https://github.com/Pollora/framework/issues/707)). Attach an asset named `module.sha256` to the GitHub release of a tag, holding the digest of `archive/refs/tags/<tag>.zip` as one line of `sha256sum` output (or the digest alone). When it does not match, nothing is extracted, the temporary file is deleted and a `ModuleException` is thrown; the same applies when it cannot be read (network error, any answer other than a 404 from github.com, content that is not one digest). **A release without that asset, and a branch download, are installed as before, with a warning** printed by `pollora:make:theme`, `pollora:make:plugin` and `pollora:make:module` and written to the log; none of the default templates publishes one yet. As after any failed download, a refused archive leaves the plugin and module commands writing their bundled template, and `pollora:make:theme` failing. This detects an archive that differs from what the author hashed. It is no signature: whoever controls the repository can publish a matching checksum, or remove it. GitHub does not guarantee that the bytes of its tag archives never change; if they do, the install is refused until the author publishes the new digest.
+
+### Changed
+
+- **When no version is asked for and the list of tags cannot be read, nothing is downloaded any more** ([#707](https://github.com/Pollora/framework/issues/707)). A refusal or failure of GitHub (`403` and `429` of the rate limit, `5xx`, any other status than `200` and `404`) or an answer that is not a list of tags used to install the default branch, which no checksum covers. It, and a network error, now throw a `ModuleException` that says to retry later or to pass `--repo-version`. **This can change what you see under the unauthenticated rate limit of the GitHub API**: `pollora:make:plugin` and `pollora:make:module` then write their bundled template, and `pollora:make:theme` fails. A repository GitHub says has no usable tag (none listed, no name usable as a tag, or a `404`) is still installed from its default branch, with a warning.
+
 ### Fixed
 
+- **`pollora:install` says when no theme was generated.** It ignored a failing `pollora:make:theme` and ended on its success message, leaving a site whose front end cannot render. It now ends with a warning and the command to run, also with `--install`. The exit code stays `0`: WordPress is installed.
 - **What the `#[Ability]`, `#[PostType]`, `#[Taxonomy]`, `#[WpCli]` and `#[Schedule]` discoveries cannot register is now written to the application log.** Their service providers built them without a logger, so the errors they catch were dropped without a trace, as were the WP-CLI commands `WP_CLI::add_command()` refuses. What gets registered does not change: a project may simply start seeing errors that were already happening.
 
 ## [v13.45.0](https://github.com/Pollora/framework/compare/v13.44.2...v13.45.0) - 2026-12-02

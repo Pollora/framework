@@ -66,7 +66,7 @@ function generatedFiles(string $modulePath): array
 
 describe('pollora:make:module from the template repository', function (): void {
     it('downloads the template, leaves out LICENSE, bin and .github, and keeps the blocks directory', function (): void {
-        Http::fake(['github.com/*' => Http::response(templateArchive($this->root.'/t.zip'))]);
+        Http::fake(['github.com/*/releases/download/*' => Http::response('Not Found', 404), 'github.com/*' => Http::response(templateArchive($this->root.'/t.zip'))]);
 
         $status = Artisan::call('pollora:make:module', ['name' => 'Crm', '--repo-version' => 'v1.0.0', '--no-npm' => true, '--no-enable' => true]);
         $module = $this->modulesPath.'/Crm';
@@ -80,7 +80,7 @@ describe('pollora:make:module from the template repository', function (): void {
     });
 
     it('leaves the Vite build files of the template out with --no-assets', function (): void {
-        Http::fake(['github.com/*' => Http::response(templateArchive($this->root.'/t.zip'))]);
+        Http::fake(['github.com/*/releases/download/*' => Http::response('Not Found', 404), 'github.com/*' => Http::response(templateArchive($this->root.'/t.zip'))]);
 
         Artisan::call('pollora:make:module', ['name' => 'Crm', '--repo-version' => 'v1', '--no-assets' => true, '--no-enable' => true]);
 
@@ -96,6 +96,20 @@ describe('pollora:make:module from the template repository', function (): void {
             ->and(Artisan::output())->toContain('Using the template bundled with the framework')
             ->and($this->modulesPath.'/Crm/module.json')->toBeFile()
             ->and($this->modulesPath.'/Crm/app/Cms/Hooks/CrmHooks.php')->toBeFile();
+    });
+});
+
+describe('pollora:make:module when the tag list cannot be read', function (): void {
+    it('writes the bundled template, and no default branch', function (): void {
+        Http::preventStrayRequests();
+        Http::fake(['api.github.com/repos/Pollora/module-default/tags*' => Http::response([], 403)]);
+
+        $status = Artisan::call('pollora:make:module', ['name' => 'Crm', '--no-npm' => true, '--no-enable' => true]);
+
+        expect($status)->toBe(0)
+            ->and(Artisan::output())->toContain('Using the template bundled with the framework')
+            ->and($this->modulesPath.'/Crm/module.json')->toBeFile();
+        Http::assertSentCount(1);
     });
 });
 

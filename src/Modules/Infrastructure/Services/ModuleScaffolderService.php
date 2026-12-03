@@ -81,6 +81,11 @@ class ModuleScaffolderService
             $workDir = $this->createWorkDirectory();
             $extractedPath = $downloader->downloadAndExtract($workDir);
 
+            $warning = $downloader->integrityWarning();
+            $output->writeln($warning === null
+                ? '<info>SHA-256 checksum verified.</info>'
+                : '<comment>Warning: '.$warning.'</comment>');
+
             $this->ensureDirectoryExists($targetPath);
             $this->copyDirectoryWithReplacements($extractedPath, $targetPath, $replacements, $fileFilter);
 
