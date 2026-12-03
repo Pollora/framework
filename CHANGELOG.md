@@ -17,6 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **`pollora:install` says when no theme was generated.** It ignored a failing `pollora:make:theme` and ended on its success message, leaving a site whose front end cannot render. It now ends with a warning and the command to run, also with `--install`. The exit code stays `0`: WordPress is installed.
 - **What the `#[Ability]`, `#[PostType]`, `#[Taxonomy]`, `#[WpCli]` and `#[Schedule]` discoveries cannot register is now written to the application log.** Their service providers built them without a logger, so the errors they catch were dropped without a trace, as were the WP-CLI commands `WP_CLI::add_command()` refuses. What gets registered does not change: a project may simply start seeing errors that were already happening.
 
 ## [v13.45.0](https://github.com/Pollora/framework/compare/v13.44.2...v13.45.0) - 2026-12-02

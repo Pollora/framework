@@ -32,7 +32,7 @@ function noSaltsToWrite(): SaltsService
  * @param  array<string, mixed>  $parameters
  * @return array{exit: int, theme: array<string, mixed>|null, migrate: array<string, mixed>|null, config: InstallationConfig|null, output: string}
  */
-function runInstallCommand(array $parameters, bool $interactive, int $migrateExit = 0): array
+function runInstallCommand(array $parameters, bool $interactive, int $migrateExit = 0, int $themeExit = 0): array
 {
     $config = null;
     $installation = Mockery::mock(InstallationService::class);
@@ -46,6 +46,8 @@ function runInstallCommand(array $parameters, bool $interactive, int $migrateExi
 
     $recorder = new #[Signature('pollora:make:theme {name?} {--theme-author=} {--activate}')] class extends Command
     {
+        public int $exit = self::SUCCESS;
+
         /** @var array<string, mixed>|null */
         public ?array $received = null;
 
@@ -57,9 +59,10 @@ function runInstallCommand(array $parameters, bool $interactive, int $migrateExi
                 'activate' => $this->option('activate'),
             ];
 
-            return self::SUCCESS;
+            return $this->exit;
         }
     };
+    $recorder->exit = $themeExit;
 
     $migrate = new #[Signature('migrate {--force}')] class extends Command
     {
@@ -154,6 +157,35 @@ describe('pollora:install theme generation', function (): void {
         $result = runInstallCommand($this->installOptions, interactive: true);
 
         expect($result['theme']['name'])->toBeNull();
+    });
+});
+
+describe('pollora:install when the theme cannot be generated', function (): void {
+    beforeEach(function (): void {
+        Brain\Monkey\Functions\when('admin_url')->justReturn('https://example.test/wp-admin/');
+
+        $this->installOptions = ['--install' => true, '--admin-password' => 'secret123'];
+    });
+
+    it('still succeeds, and ends by saying so with the command to run', function (bool $interactive, array $options, string $theme): void {
+        $result = runInstallCommand([...$this->installOptions, ...$options], interactive: $interactive, themeExit: 1);
+
+        expect($result['exit'])->toBe(0)
+            ->and($result['output'])->toContain('No theme was generated')
+            ->and(rtrim($result['output']))->toEndWith('php artisan pollora:make:theme '.$theme.' --activate')
+            ->and(strpos($result['output'], 'No theme was generated'))->toBeGreaterThan(strpos($result['output'], 'Enjoy Pollora'));
+    })->with([
+        'without prompts' => [false, [], 'default'],
+        'with --theme' => [false, ['--theme' => 'acme'], 'acme'],
+        'with an empty --theme' => [false, ['--theme' => ''], 'default'],
+        'interactive, the typed name being unknown' => [true, ['--title' => 'Pollora', '--description' => 'Test', '--admin-user' => 'admin', '--admin-email' => 'admin@example.com', '--locale' => 'en_US', '--public' => 'false'], 'my-theme'],
+        'interactive with --theme' => [true, ['--title' => 'Pollora', '--description' => 'Test', '--admin-user' => 'admin', '--admin-email' => 'admin@example.com', '--locale' => 'en_US', '--public' => 'false', '--theme' => 'acme'], 'acme'],
+    ]);
+
+    it('says nothing of it when the theme was generated', function (): void {
+        $result = runInstallCommand($this->installOptions, interactive: false);
+
+        expect($result['output'])->not->toContain('No theme was generated');
     });
 });
 
