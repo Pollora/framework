@@ -36,11 +36,12 @@ if (! class_exists('WP_Hook')) {
             return true;
         }
 
-        public function do_action(): void
+        /** @param  array<int, mixed>  $args */
+        public function do_action(array $args): void
         {
             foreach ($this->callbacks as $callbacks) {
                 foreach ($callbacks as $callback) {
-                    ($callback['function'])();
+                    ($callback['function'])(...$args);
                 }
             }
         }
