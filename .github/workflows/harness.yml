@@ -17,3 +17,6 @@ jobs:
     uses: Pollora/harness/.github/workflows/php-package.yml@v0.1.41
     permissions:
       contents: read
+    with:
+      # The pull request into main scores every file new since the previous release, which can outlast the default of 30
+      quality-timeout-minutes: 90
