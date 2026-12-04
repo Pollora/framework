@@ -124,6 +124,18 @@ describe('HttpGet with credentials', function (): void {
             ->and($calls)->toBe(2);
     });
 
+    it('follows the redirect GitHub answers for a renamed repository', function (): void {
+        $requests = [];
+        $listed = 'https://api.github.com/repos/acme/crm/tags?per_page=100';
+        // The shape GitHub answers: a 301 to the numeric id of the repository, as an absolute URL
+        $moved = 'https://api.github.com/repositories/123456789/tags?per_page=100';
+        redirectingHttp([$listed => [301, $moved], $moved => [200, '', '[{"name":"v3.1.0"}]']], $requests);
+
+        expect((new HttpGet)->json($listed, GET_TOKEN))->toBe([['name' => 'v3.1.0']])
+            ->and(array_column($requests, 'url'))->toBe([$listed, $moved])
+            ->and($requests[1]['arguments']['headers']['Authorization'])->toBe('Bearer fake-token');
+    });
+
     it('reads the tags of a renamed private repository, and keeps the token on the API', function (): void {
         $requests = [];
         redirectingHttp([
