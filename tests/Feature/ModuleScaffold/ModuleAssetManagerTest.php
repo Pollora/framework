@@ -136,6 +136,17 @@ describe('ModuleAssetManager includes and directives', function (): void {
         unset($GLOBALS['pollora_inc_order']);
     });
 
+    it('includes a file once, however often its module is registered', function (): void {
+        File::ensureDirectoryExists($this->module.'/app/inc');
+        $function = 'pollora_inc_'.str_replace('.', '', uniqid('', true));
+        file_put_contents($this->module.'/app/inc/helpers.php', "<?php function {$function}(): string { return 'declared'; }");
+
+        (new ModuleAssetManager($this->app))->loadModuleIncludes($this->module);
+        (new ModuleAssetManager($this->app))->loadModuleIncludes($this->module);
+
+        expect($function())->toBe('declared');
+    });
+
     it('has no include to load when app/inc does not exist', function (): void {
         (new ModuleAssetManager($this->app))->loadModuleIncludes($this->module);
 

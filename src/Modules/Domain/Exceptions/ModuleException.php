@@ -70,6 +70,31 @@ final class ModuleException extends Exception
         return new self(sprintf('Unable to read the list of tags of %s (%s), so the version to install is unknown. Nothing was downloaded: the default branch has no checksum and is not installed instead. Retry later, or ask for an explicit version (--repo-version), whose checksum is checked as usual.', $repository, $reason));
     }
 
+    /**
+     * The list of tags was answered with another status than 200 and 404.
+     *
+     * @param  string  $repository  The GitHub repository whose tags could not be listed
+     * @param  int  $status  HTTP status of the answer
+     * @param  bool  $authenticated  Whether a token was sent
+     */
+    public static function tagListRefused(string $repository, int $status, bool $authenticated): self
+    {
+        $message = self::tagListUnavailable($repository, 'HTTP '.$status)->getMessage();
+
+        if ($authenticated && in_array($status, [401, 403, 429], true)) {
+            $message .= ' The request was sent with the token of MODULES_GITHUB_TOKEN (modules.versions.github_token): check that it is still valid, has not reached its rate limit and may read this repository.';
+        } elseif (! $authenticated && in_array($status, [403, 429], true)) {
+            $message .= ' GitHub allows 60 anonymous requests an hour for each IP address: to authenticate them, set MODULES_GITHUB_TOKEN in the environment (modules.versions.github_token) to a GitHub token, and run php artisan config:clear if the configuration is cached.';
+        }
+
+        return new self($message);
+    }
+
+    public static function gitHubTokenMalformed(): self
+    {
+        return new self('The GitHub token of MODULES_GITHUB_TOKEN (modules.versions.github_token) holds a space, a line break or a character outside ASCII, which no token has. Nothing was sent: fix or remove the value.');
+    }
+
     public static function checksumMismatch(string $url, string $expected, string $actual): self
     {
         return new self(sprintf('Checksum mismatch for %s: the release publishes SHA-256 %s, the downloaded archive has %s. Nothing was extracted. Do not install it unless the module author explains the difference.', $url, $expected, $actual));

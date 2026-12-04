@@ -66,6 +66,7 @@ return [
      * Set to false to leave the session, error-sharing and CSRF middleware off
      * Route::wp() routes; Laravel-native routes are not affected.
      * csrf_token(), old() and flash data then have nothing to read from.
+     * While a route has a session, shared caches are told not to store its pages.
      */
     'sessions' => true,
 

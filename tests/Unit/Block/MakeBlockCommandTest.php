@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use Pollora\Block\UI\Console\MakeBlockCommand;
+
 /**
  * Path to the framework stubs directory (relative to framework root).
  */
@@ -118,6 +120,22 @@ describe('MakeBlockCommand scaffolding', function (): void {
 
 describe('MakeBlockCommand npm dependencies', function (): void {
 
+    it('adds the versions the bundled module template asks for', function (): void {
+        $added = (new ReflectionClassConstant(MakeBlockCommand::class, 'NPM_DEPENDENCIES'))->getValue();
+        $template = json_decode(
+            (string) file_get_contents(dirname(__DIR__, 3).'/src/Modules/stubs/module-default/package.json'),
+            true,
+        )['devDependencies'];
+
+        $shared = array_intersect_key($added, $template);
+
+        expect($shared)->toHaveKeys(['@wordpress/blocks', '@wordpress/block-editor', '@wordpress/components', '@wordpress/element', '@wordpress/i18n']);
+
+        foreach ($shared as $dependency => $version) {
+            expect([$dependency => $version])->toBe([$dependency => $template[$dependency]]);
+        }
+    });
+
     it('adds missing npm dependencies to package.json', function (): void {
         $packageJson = json_decode(file_get_contents($this->tempDir.'/package.json'), true);
         $devDeps = $packageJson['devDependencies'] ?? [];
@@ -125,11 +143,11 @@ describe('MakeBlockCommand npm dependencies', function (): void {
         $npmDeps = [
             '@roots/vite-plugin' => '^2.0.0',
             'glob' => '^11.0.0',
-            '@wordpress/blocks' => '^14.0.0',
-            '@wordpress/block-editor' => '^14.0.0',
-            '@wordpress/components' => '^29.0.0',
-            '@wordpress/element' => '^6.0.0',
-            '@wordpress/i18n' => '^5.0.0',
+            '@wordpress/blocks' => '^17.1.0',
+            '@wordpress/block-editor' => '^20.0.0',
+            '@wordpress/components' => '^44.0.0',
+            '@wordpress/element' => '^10.1.0',
+            '@wordpress/i18n' => '^7.1.0',
         ];
 
         $added = [];
