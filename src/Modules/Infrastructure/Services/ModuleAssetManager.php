@@ -12,6 +12,7 @@ use Illuminate\View\ViewFinderInterface;
 use Pollora\Asset\Application\Services\AssetManager;
 use Pollora\Foundation\Support\IncludesFiles;
 use Psr\Log\LoggerInterface;
+use Symfony\Component\Finder\Finder;
 
 /**
  * Generic module asset manager.
@@ -144,8 +145,14 @@ class ModuleAssetManager
     {
         $includeDirectory = $modulePath.'/app/inc';
 
-        if (is_dir($includeDirectory)) {
-            $this->includes($includeDirectory);
+        if (! is_dir($includeDirectory)) {
+            return;
+        }
+
+        // Once per process: a module registered again (a later application of a test process, a parent and a child
+        // theme) must not declare its functions twice
+        foreach (Finder::create()->files()->name('*.php')->in($includeDirectory)->sortByName() as $file) {
+            @include_once $file->getRealPath();
         }
     }
 

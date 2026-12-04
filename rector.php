@@ -3,8 +3,7 @@
 declare(strict_types=1);
 
 use Rector\Config\RectorConfig;
-use Rector\Php83\Rector\ClassMethod\AddOverrideAttributeToOverriddenMethodsRector;
-use Rector\TypeDeclaration\Rector\ClassMethod\ScalarParamTypeByMethodCallTypeRector;
+use Rector\DeadCode\Rector\ClassMethod\RemoveEmptyClassMethodRector;
 use RectorLaravel\Rector\ArrayDimFetch\ServerVariableToRequestFacadeRector;
 use RectorLaravel\Rector\FuncCall\UnlinkFuncCallToFileFacadeDeleteRector;
 use RectorLaravel\Rector\MethodCall\ContainerBindConcreteWithClosureOnlyRector;
@@ -17,11 +16,10 @@ return RectorConfig::configure()
         __DIR__.'/tests',
     ])
     ->withSkip([
-        AddOverrideAttributeToOverriddenMethodsRector::class,
-        // getAttribute($key) and setAttribute($key) override Eloquent's untyped
-        // signatures: typing $key would be a fatal incompatible declaration.
-        ScalarParamTypeByMethodCallTypeRector::class => [
-            __DIR__.'/src/Models/Concerns/HasTypedMeta.php',
+        // An empty method of a test double is there to be called or reflected:
+        // Rector 2.9.2 removes them.
+        RemoveEmptyClassMethodRector::class => [
+            __DIR__.'/tests',
         ],
         // rector-laravel 2.7 turns every unlink() into File::delete(). The
         // cleanup of temp files, caches and test fixtures runs where the
