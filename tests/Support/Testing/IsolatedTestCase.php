@@ -9,6 +9,7 @@ use Pollora\Testing\IsolatesWordPressHooks;
 
 abstract class IsolatedTestCase extends TestCase
 {
+    use BootsNextApplication;
     use IsolatesWordPressHooks;
 
     protected function getPackageProviders($app): array

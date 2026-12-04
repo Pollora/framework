@@ -10,7 +10,7 @@ require_once __DIR__.'/../../Support/Testing/wordpress-hooks.php';
 
 uses(IsolatedTestCase::class);
 
-// The tests of this file are one process seen from the inside: they run in order, one application each
+// One process seen from the inside. A single test: what each application finds depends on those before it
 beforeAll(function (): void {
     $GLOBALS['probe_globals'] = [$GLOBALS['wp_filter'] ?? null, $GLOBALS['wp_actions'] ?? null, $GLOBALS['wp_filters'] ?? null];
     $GLOBALS['wp_filter'] = $GLOBALS['wp_actions'] = $GLOBALS['wp_filters'] = [];
@@ -25,7 +25,8 @@ afterAll(function (): void {
     WordPressLoadRecorder::forget();
 });
 
-it('runs the first application with its hooks and those of the load', function (): void {
+it('keeps what loading WordPress added, and nothing of a flushed application or test, application after application', function (): void {
+    // The application that loads WordPress runs with its hooks and those of the load
     hookInto('probe_added_by_a_test', static fn (): null => null);
 
     fireHook('probe_footer');
@@ -33,9 +34,10 @@ it('runs the first application with its hooks and those of the load', function (
 
     expect(HookingServiceProvider::$handled)->toHaveCount(2)
         ->and(HookingServiceProvider::$mustUseRuns)->toBe(1);
-});
 
-it('leaves nothing of a flushed application or of a test to the next one', function (): void {
+    // The next one finds nothing of that application, nor of what the test added
+    $this->bootNextApplication();
+
     HookingServiceProvider::$handled = [];
 
     fireHook('probe_footer');
@@ -45,9 +47,10 @@ it('leaves nothing of a flushed application or of a test to the next one', funct
     expect(HookingServiceProvider::$handled)->toBe([$current, $current])
         ->and(hookedCallbacks())->toBe(['probe_must_use' => 1, 'probe_footer' => 2])
         ->and($GLOBALS['wp_actions'])->toBe(['probe_footer' => 1]);
-});
 
-it('keeps what loading WordPress added, and as many callbacks, application after application', function (): void {
+    // The one after keeps what loading WordPress added, and as many callbacks
+    $this->bootNextApplication();
+
     fireHook('probe_must_use');
 
     expect(HookingServiceProvider::$mustUseRuns)->toBe(2)
