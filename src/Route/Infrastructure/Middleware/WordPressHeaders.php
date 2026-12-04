@@ -22,6 +22,9 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  * 3. Sets public cache directives for cacheable HTML responses served
  *    to non-authenticated visitors, unless the response is marked private
  *    through the `pollora/route/private_response` filter
+ * 4. Marks private instead a response it would have made public that is bound
+ *    to its visitor: it sets a cookie, its request has a session, or a
+ *    `Cache-Control` already sent forbids shared storage
  *
  * Cache TTL is resolved from configuration in this order:
  * - `wordpress.cache.ttl.<condition>` — per WordPress condition (e.g. `is_front_page`, `is_single`)
@@ -87,7 +90,11 @@ class WordPressHeaders
         if ($this->isMarkedPrivate($request, $response)) {
             $this->applyPrivateCacheHeaders($response);
         } elseif (! $hasExplicitCacheConfig && $this->shouldApplyPublicCache($response)) {
-            $this->applyPublicCacheHeaders($response);
+            if ($this->isBoundToVisitor($request, $response)) {
+                $this->applyPrivateCacheHeaders($response);
+            } else {
+                $this->applyPublicCacheHeaders($response);
+            }
         }
 
         return $response;
@@ -106,6 +113,25 @@ class WordPressHeaders
     {
         return function_exists('apply_filters')
             && (bool) apply_filters('pollora/route/private_response', false, $request, $response);
+    }
+
+    /**
+     * Whether the response belongs to this visitor, whoever is logged in.
+     *
+     * A cookie may be set by `setcookie()` or `session_start()`, which only PHP
+     * knows of, or sit on the response. A session of the request, and a cookie
+     * queued with Laravel, get theirs from middleware that runs after this one
+     * (the `web` group around a route of routes/web.php): the response has no
+     * cookie yet. A `Cache-Control` sent with `header()` that forbids shared
+     * storage, as WordPress sends for a password protected post, stays in the
+     * answer beside the one of the response, and so has the last word.
+     */
+    private function isBoundToVisitor(Request $request, SymfonyResponse $response): bool
+    {
+        return $request->hasSession()
+            || $response->headers->getCookies() !== []
+            || (app()->bound('cookie') && resolve('cookie')->getQueuedCookies() !== [])
+            || preg_grep('/^(?:Set-Cookie:|Cache-Control:.*\b(?:private|no-store|no-cache)\b)/i', $this->sentHeaders()) !== [];
     }
 
     /**
