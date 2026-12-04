@@ -4,9 +4,13 @@ declare(strict_types=1);
 
 use Illuminate\Config\Repository;
 use Illuminate\Container\Container;
+use Illuminate\Cookie\CookieJar;
 use Illuminate\Http\Request;
+use Illuminate\Session\ArraySessionHandler;
+use Illuminate\Session\Store;
 use Pollora\Route\Infrastructure\Middleware\WordPressHeaders;
 use Pollora\Route\Infrastructure\Models\Route;
+use Symfony\Component\HttpFoundation\Cookie;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -580,5 +584,108 @@ describe('responses marked private', function (): void {
 
         expect($headers->hasCacheControlDirective('no-store'))->toBeTrue()
             ->and($headers->hasCacheControlDirective('private'))->toBeTrue();
+    });
+});
+
+describe('responses bound to their visitor', function (): void {
+    beforeEach(function (): void {
+        Brain\Monkey\Functions\when('is_user_logged_in')->justReturn(false);
+
+        $this->request = Request::create('/page');
+        $this->request->setRouteResolver(fn (): null => null);
+
+        $this->page = fn (): Response => new SymfonyResponse('content', 200, ['Content-Type' => 'text/html']);
+
+        $this->sending = fn (string ...$headers): WordPressHeaders => new class($headers) extends WordPressHeaders
+        {
+            public function __construct(private readonly array $headers) {}
+
+            protected function sentHeaders(): array
+            {
+                return $this->headers;
+            }
+        };
+    });
+
+    afterEach(function (): void {
+        Container::getInstance()->forgetInstance('cookie');
+    });
+
+    it('keeps out of shared caches a page for which PHP already holds a cookie', function (string $header): void {
+        $response = ($this->sending)($header)->handle($this->request, $this->page);
+
+        expect($response->headers->hasCacheControlDirective('public'))->toBeFalse()
+            ->and($response->headers->hasCacheControlDirective('private'))->toBeTrue()
+            ->and($response->headers->hasCacheControlDirective('max-age'))->toBeFalse();
+    })->with([
+        'setcookie()' => ['Set-Cookie: visitor=fake; path=/'],
+        'any casing' => ['set-cookie: visitor=fake'],
+    ]);
+
+    it('keeps out of shared caches a page that carries a cookie', function (): void {
+        $response = $this->middleware->handle($this->request, function (): Response {
+            $inner = ($this->page)();
+            $inner->headers->setCookie(new Cookie('visitor', 'fake'));
+
+            return $inner;
+        });
+
+        expect($response->headers->hasCacheControlDirective('private'))->toBeTrue()
+            ->and($response->headers->hasCacheControlDirective('public'))->toBeFalse()
+            ->and($response->headers->getCookies())->toHaveCount(1);
+    });
+
+    it('keeps out of shared caches a page whose request has a session, before its cookie is added', function (): void {
+        $this->request->setLaravelSession(new Store('session', new ArraySessionHandler(1)));
+
+        $response = $this->middleware->handle($this->request, $this->page);
+
+        expect($response->headers->hasCacheControlDirective('private'))->toBeTrue()
+            ->and($response->headers->hasCacheControlDirective('public'))->toBeFalse();
+    });
+
+    it('keeps out of shared caches a page with a cookie queued for later', function (): void {
+        $jar = new CookieJar;
+        $jar->queue('visitor', 'fake');
+        Container::getInstance()->instance('cookie', $jar);
+
+        $response = $this->middleware->handle($this->request, $this->page);
+
+        expect($response->headers->hasCacheControlDirective('private'))->toBeTrue()
+            ->and($response->headers->hasCacheControlDirective('public'))->toBeFalse();
+    });
+
+    it('adds no public directive beside a sent Cache-Control that forbids shared storage', function (string $header, bool $noStore): void {
+        $response = ($this->sending)($header)->handle($this->request, $this->page);
+
+        expect($response->headers->hasCacheControlDirective('public'))->toBeFalse()
+            ->and($response->headers->hasCacheControlDirective('private'))->toBeTrue()
+            ->and($response->headers->hasCacheControlDirective('no-store'))->toBe($noStore);
+    })->with([
+        'the no-cache headers of WordPress' => ['Cache-Control: no-cache, must-revalidate, max-age=0, no-store, private', true],
+        'a PHP session' => ['Cache-Control: no-store, no-cache, must-revalidate', true],
+        'private' => ['Cache-Control: private, max-age=60', false],
+        'no-cache' => ['Cache-Control: no-cache', false],
+    ]);
+
+    it('stays public without a cookie, a session or such a header', function (): void {
+        Container::getInstance()->instance('cookie', new CookieJar);
+
+        $response = ($this->sending)('Cache-Control: max-age=600, must-revalidate', 'X-Pingback: https://example.test/xmlrpc.php')
+            ->handle($this->request, $this->page);
+
+        expect($response->headers->hasCacheControlDirective('public'))->toBeTrue();
+    });
+
+    it('leaves the directives the application set on its response', function (): void {
+        $response = ($this->sending)('Set-Cookie: visitor=fake')->handle($this->request, function (): Response {
+            $inner = ($this->page)();
+            $inner->setPublic()->setMaxAge(60);
+
+            return $inner;
+        });
+
+        expect($response->headers->hasCacheControlDirective('public'))->toBeTrue()
+            ->and($response->headers->getCacheControlDirective('max-age'))->toBe('60');
     });
 });
