@@ -8,7 +8,7 @@ require_once __DIR__.'/../../Support/Testing/module-loading.php';
 
 uses(ModuleLoadingTestCase::class);
 
-// The tests of this file are one process seen from the inside: they run in order, one application each
+// One process seen from the inside. A single test: what each application finds depends on those before it
 beforeAll(function (): void {
     beforeLoadingModules();
 });
@@ -16,27 +16,28 @@ afterAll(function (): void {
     afterLoadingModules();
 });
 
-it('registers the theme in the application that loads WordPress', function (): void {
+it('replaces the callbacks of the earlier registration without the isolation trait, and does not pile them up', function (): void {
+    // The application that loads WordPress
     expect(takeModuleLog())->toContain('theme registered');
-});
 
-it('replaces the callbacks of the earlier registration without the isolation trait', function (): void {
+    // The next one replaces the callbacks of the earlier registration
+    $this->bootNextApplication();
+
     expect(takeModuleLog())->toContain('theme registered', 'theme init')->not->toContain('core init');
 
-    $GLOBALS['probe_counts'] = hookedCallbacks();
-});
+    $counts = hookedCallbacks();
 
-it('does not pile them up application after application', function (): void {
+    // Application after application, they do not pile up
+    $this->bootNextApplication();
+
     takeModuleLog();
 
     // Each earlier `init` callback of the theme hooked one more into `init` and `wp_loaded`, and none came back twice
-    expect(hookedCallbacks()['probe_content'])->toBe($GLOBALS['probe_counts']['probe_content'])
-        ->and(hookedCallbacks()['after_setup_theme'])->toBe($GLOBALS['probe_counts']['after_setup_theme'])
-        ->and(hookedCallbacks()['init'])->toBe($GLOBALS['probe_counts']['init']);
+    expect(hookedCallbacks()['probe_content'])->toBe($counts['probe_content'])
+        ->and(hookedCallbacks()['after_setup_theme'])->toBe($counts['after_setup_theme'])
+        ->and(hookedCallbacks()['init'])->toBe($counts['init']);
 
     fireHook('probe_content');
 
     expect(takeModuleLog())->toBe(['content of application '.spl_object_id(app())]);
-
-    unset($GLOBALS['probe_counts']);
 });
