@@ -2,7 +2,6 @@
 
 declare(strict_types=1);
 
-use Coduo\PHPHumanizer\StringHumanizer;
 use Illuminate\Support\Str;
 use Pollora\Modules\Domain\Enums\ModuleType;
 use Pollora\Plugin\Application\Services\PluginRegistrar;
@@ -116,12 +115,10 @@ if (! function_exists('humanize_class_name')) {
         // Get the class name without namespace
         $className = class_basename($className);
 
-        // Convert from camelCase or PascalCase to words with spaces
-        $humanized = StringHumanizer::humanize(
-            Str::snake($className)
-        );
+        // Convert from camelCase or PascalCase to words with spaces, first letter in capital
+        $words = preg_replace(['/([A-Z])/', '/[_\s]+/'], ['_$1', ' '], Str::snake($className));
 
-        return $humanized;
+        return ucfirst(trim(strtolower((string) $words)));
     }
 }
 
