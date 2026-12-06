@@ -10,6 +10,8 @@ use Pollora\Schedule\Support\CronInterceptor;
 use Pollora\Testing\OncePerProcessHooks;
 use Pollora\Testing\WordPressHookState;
 use Pollora\Testing\WordPressLoadRecorder;
+use Tests\Support\Testing\ProbeHookCallbacksA;
+use Tests\Support\Testing\ProbeHookCallbacksB;
 
 require_once __DIR__.'/../../Support/Testing/wordpress-hooks.php';
 
@@ -62,7 +64,11 @@ function attachedBy(ScheduleEngine $engine, string|Closure $handler): Closure
 
     $engine->attach('probe_schedule', $handler);
 
-    return $hooked;
+    // The stub must not keep the callback, or a test of what frees it learns nothing
+    $callback = $hooked;
+    $hooked = null;
+
+    return $callback;
 }
 
 it('puts the hooks and their counts back, with what was removed since', function (): void {
@@ -217,4 +223,190 @@ it('lets go of a closure given to the scheduling engine, without freeing its id'
     unset($handler, $callback);
 
     expect($reference->get())->toBeInstanceOf(Closure::class);
+});
+
+/**
+ * Hooks a callback, then the same registration again from a new one, and tells whether the first survives
+ * `removeRegisteredAgain()`.
+ */
+function survivesBeingRegisteredAgain(mixed $old, mixed $new): bool
+{
+    $GLOBALS['wp_filter'] = [];
+    hookInto('probe', $old);
+    $state = WordPressHookState::capture();
+    hookInto('probe', $new);
+
+    $state->removeRegisteredAgain($state);
+
+    return in_array($old, callbacksOf('probe'), true);
+}
+
+it('knows a callback registered again by its object class and method', function (): void {
+    $a = new ProbeHookCallbacksA;
+
+    expect(survivesBeingRegisteredAgain([$a, 'run'], [new ProbeHookCallbacksA, 'run']))->toBeFalse()
+        // Another class running the same method name, or the same class running another method, is other code
+        ->and(survivesBeingRegisteredAgain([$a, 'run'], [new ProbeHookCallbacksB, 'run']))->toBeTrue()
+        ->and(survivesBeingRegisteredAgain([$a, 'run'], [new ProbeHookCallbacksA, 'other']))->toBeTrue();
+});
+
+it('knows a closure registered again by the code it runs and the object it is bound to', function (): void {
+    $a = new ProbeHookCallbacksA;
+
+    expect(survivesBeingRegisteredAgain($a->closure(), (new ProbeHookCallbacksA)->closure()))->toBeFalse()
+        // The same code of a parent class, run for another class
+        ->and(survivesBeingRegisteredAgain($a->closure(), (new ProbeHookCallbacksB)->closure()))->toBeTrue()
+        // Other closures of the same object
+        ->and(survivesBeingRegisteredAgain($a->closure(), fn (): null => null))->toBeTrue()
+        ->and(survivesBeingRegisteredAgain($a->closure(), $a->run(...)))->toBeTrue()
+        // Closures of a function, bound to no object: only the name tells them apart
+        ->and(survivesBeingRegisteredAgain(strlen(...), strrev(...)))->toBeTrue()
+        ->and(survivesBeingRegisteredAgain($a->run(...), (new ProbeHookCallbacksA)->run(...)))->toBeFalse();
+});
+
+it('tells closures of two places of the code apart, though neither is bound to an object', function (): void {
+    $first = static fn (): null => null;
+    $second = static fn (): null => null;
+
+    expect(survivesBeingRegisteredAgain($first, $second))->toBeTrue();
+});
+
+it('knows an invokable object registered again', function (): void {
+    $first = new class
+    {
+        public function __invoke(): void {}
+    };
+    $second = clone $first;
+
+    expect(survivesBeingRegisteredAgain($first, $second))->toBeFalse();
+});
+
+it('never unhooks what has no object, whatever was registered again', function (): void {
+    expect(survivesBeingRegisteredAgain('strrev', 'strlen'))->toBeTrue()
+        ->and(survivesBeingRegisteredAgain([ProbeHookCallbacksA::class, 'staticRun'], 'strlen'))->toBeTrue()
+        ->and(survivesBeingRegisteredAgain('strrev', [new ProbeHookCallbacksA, 'run']))->toBeTrue();
+});
+
+it('keeps the callbacks that were hooked after the state, whatever hooked them', function (): void {
+    $since = WordPressHookState::capture();
+    hookInto('probe', [new ProbeHookCallbacksA, 'run']);
+
+    WordPressHookState::capture()->removeRegisteredAgain($since);
+
+    expect(callbacksOf('probe'))->toHaveCount(1);
+});
+
+it('does not mind a hook the application no longer has when unhooking what was registered again', function (): void {
+    hookInto('probe', [new ProbeHookCallbacksA, 'run']);
+    $state = WordPressHookState::capture();
+    $GLOBALS['wp_filter'] = [];
+
+    $state->removeRegisteredAgain(WordPressHookState::capture());
+
+    expect(callbacksOf('probe'))->toBe([]);
+});
+
+it('drops the callbacks of a directory by whole path, and keeps static methods and plain functions', function (): void {
+    $support = dirname(__DIR__, 2).'/Support/Testing';
+    hookInto('probe', [new ProbeHookCallbacksA, 'run']);
+    hookInto('probe', [ProbeHookCallbacksA::class, 'staticRun']);
+    $state = WordPressHookState::capture();
+
+    // Not the directory, though its name starts like it
+    $state->withoutObjectCallbacksFrom(dirname($support).'/Support/Test')->restore();
+    expect(callbacksOf('probe'))->toHaveCount(2);
+
+    foreach ([$support, $support.'/', $support.'//'] as $directory) {
+        $state->withoutObjectCallbacksFrom($directory)->restore();
+
+        expect(callbacksOf('probe'))->toBe([[ProbeHookCallbacksA::class, 'staticRun']]);
+    }
+});
+
+it('adds every accepted callback of another state, whatever precedes it at its priority', function (): void {
+    hookInto('probe', 'strlen');
+    hookInto('probe', 'DateTime::createFromFormat');
+    hookInto('probe', 'strrev', 20);
+    $other = WordPressHookState::capture();
+    $GLOBALS['wp_filter'] = [];
+    hookInto('probe', 'trim');
+    hookInto('probe', 'strrev', 20);
+
+    WordPressHookState::capture()->with($other, OncePerProcessHooks::isStaticMethod(...))->restore();
+
+    expect(callbacksOf('probe'))->toBe(['trim', 'DateTime::createFromFormat', 'strrev']);
+});
+
+it('runs the callbacks an action gained since the state, once, with their argument, and keeps what they hooked', function (): void {
+    $ran = [];
+    $during = null;
+    hookInto('probe_action', function () use (&$ran): void {
+        $ran[] = 'old';
+    });
+    $state = WordPressHookState::capture();
+    $hook = $GLOBALS['wp_filter']['probe_action'];
+    $GLOBALS['wp_current_filter'] = ['outer'];
+    $GLOBALS['wp_actions'] = ['probe_action' => 3];
+
+    hookInto('probe_action', function (string $argument) use (&$ran, &$during): void {
+        $ran[] = 'new:'.$argument;
+        $during = $GLOBALS['wp_current_filter'];
+        // Hooked from the action it runs in: this is the hook the callback runs from
+        hookInto('probe_action', 'strlen', 20);
+    }, 15);
+
+    $state->runCallbacksAddedTo('probe_action');
+
+    expect($ran)->toBe(['new:'])
+        ->and($during)->toBe(['outer', 'probe_action'])
+        ->and($GLOBALS['wp_current_filter'])->toBe(['outer'])
+        ->and($GLOBALS['wp_actions'])->toBe(['probe_action' => 3])
+        ->and($GLOBALS['wp_filter']['probe_action'])->toBe($hook)
+        ->and(hookedCallbacks())->toBe(['probe_action' => 3])
+        ->and(callbacksOf('probe_action')[2])->toBe('strlen');
+});
+
+it('runs nothing for an action without callbacks, or without new ones', function (): void {
+    $ran = 0;
+    hookInto('probe_action', function () use (&$ran): void {
+        $ran++;
+    });
+    $state = WordPressHookState::capture();
+    $GLOBALS['wp_current_filter'] = ['outer'];
+
+    $state->runCallbacksAddedTo('probe_action');
+    $state->runCallbacksAddedTo('probe_unhooked');
+
+    expect($ran)->toBe(0)
+        ->and($GLOBALS['wp_current_filter'])->toBe(['outer'])
+        ->and(array_keys($GLOBALS['wp_filter']))->toBe(['probe_action']);
+});
+
+it('puts the current filter back when a callback it runs fails', function (): void {
+    $state = WordPressHookState::capture();
+    hookInto('probe_action', static function (): void {
+        throw new RuntimeException('probe');
+    });
+    $GLOBALS['wp_current_filter'] = ['outer'];
+
+    expect(fn () => $state->runCallbacksAddedTo('probe_action'))->toThrow(RuntimeException::class)
+        ->and($GLOBALS['wp_current_filter'])->toBe(['outer']);
+});
+
+it('tells a static method from the other callbacks', function (): void {
+    expect(OncePerProcessHooks::isStaticMethod('Some\\Class::method'))->toBeTrue()
+        ->and(OncePerProcessHooks::isStaticMethod('strlen'))->toBeFalse()
+        ->and(OncePerProcessHooks::isStaticMethod([ProbeHookCallbacksA::class, 'staticRun']))->toBeTrue()
+        ->and(OncePerProcessHooks::isStaticMethod([new ProbeHookCallbacksA, 'run']))->toBeFalse()
+        ->and(OncePerProcessHooks::isStaticMethod([]))->toBeFalse()
+        ->and(OncePerProcessHooks::isStaticMethod(static fn (): null => null))->toBeFalse();
+});
+
+it('does not take an invokable object for a callback of a package', function (): void {
+    $invokable = new class
+    {
+        public function __invoke(): void {}
+    };
+
+    expect(OncePerProcessHooks::belongsToPackage($invokable))->toBeFalse();
 });
