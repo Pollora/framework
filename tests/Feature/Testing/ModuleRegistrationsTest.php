@@ -92,3 +92,26 @@ it('forgets the registrations with the load', function (): void {
 
     expect(takeModuleLog())->toBe([]);
 });
+
+it('tells registrations apart by the type of module as well as by its name', function (): void {
+    loadWordPress(function (): void {
+        pollora_register(ModuleType::Plugin, 'same', '/plugins/same');
+        pollora_register(ModuleType::Theme, 'same');
+    });
+    takeModuleLog();
+
+    loadWordPress();
+
+    expect(takeModuleLog())->toBe([
+        'plugin same registered from /plugins/same',
+        'theme registered',
+    ]);
+});
+
+it('registers again what was registered when WordPress was loaded before the recording started', function (): void {
+    WordPressLoadRecorder::start();
+    pollora_register(ModuleType::Theme);
+    WordPressLoadRecorder::finish(alreadyLoaded: true);
+
+    expect(takeModuleLog())->toBe(['theme registered', 'theme registered']);
+});
