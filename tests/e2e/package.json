@@ -13,7 +13,7 @@
     "perf:compare": "node bin/perf-compare.ts"
   },
   "devDependencies": {
-    "@playwright/test": "1.65.1",
+    "@playwright/test": "1.65.2",
     "@types/node": "22.20.7",
     "@wordpress/e2e-test-utils-playwright": "3.3.0"
   }
