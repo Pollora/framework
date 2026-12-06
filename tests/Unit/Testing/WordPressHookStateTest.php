@@ -244,10 +244,10 @@ function survivesBeingRegisteredAgain(mixed $old, mixed $new): bool
 it('knows a callback registered again by its object class and method', function (): void {
     $a = new ProbeHookCallbacksA;
 
-    expect(survivesBeingRegisteredAgain([$a, 'run'], [new ProbeHookCallbacksA, 'run']))->toBeFalse()
+    expect(survivesBeingRegisteredAgain(pair($a, 'run'), [new ProbeHookCallbacksA, 'run']))->toBeFalse()
         // Another class running the same method name, or the same class running another method, is other code
-        ->and(survivesBeingRegisteredAgain([$a, 'run'], [new ProbeHookCallbacksB, 'run']))->toBeTrue()
-        ->and(survivesBeingRegisteredAgain([$a, 'run'], [new ProbeHookCallbacksA, 'other']))->toBeTrue();
+        ->and(survivesBeingRegisteredAgain(pair($a, 'run'), [new ProbeHookCallbacksB, 'run']))->toBeTrue()
+        ->and(survivesBeingRegisteredAgain(pair($a, 'run'), [new ProbeHookCallbacksA, 'other']))->toBeTrue();
 });
 
 it('knows a closure registered again by the code it runs and the object it is bound to', function (): void {
@@ -283,7 +283,7 @@ it('knows an invokable object registered again', function (): void {
 
 it('never unhooks what has no object, whatever was registered again', function (): void {
     expect(survivesBeingRegisteredAgain('strrev', 'strlen'))->toBeTrue()
-        ->and(survivesBeingRegisteredAgain([ProbeHookCallbacksA::class, 'staticRun'], 'strlen'))->toBeTrue()
+        ->and(survivesBeingRegisteredAgain(pair(ProbeHookCallbacksA::class, 'staticRun'), 'strlen'))->toBeTrue()
         ->and(survivesBeingRegisteredAgain('strrev', [new ProbeHookCallbacksA, 'run']))->toBeTrue();
 });
 
@@ -309,7 +309,7 @@ it('does not mind a hook the application no longer has when unhooking what was r
 it('drops the callbacks of a directory by whole path, and keeps static methods and plain functions', function (): void {
     $support = dirname(__DIR__, 2).'/Support/Testing';
     hookInto('probe', [new ProbeHookCallbacksA, 'run']);
-    hookInto('probe', [ProbeHookCallbacksA::class, 'staticRun']);
+    hookInto('probe', pair(ProbeHookCallbacksA::class, 'staticRun'));
     $state = WordPressHookState::capture();
 
     // Not the directory, though its name starts like it
@@ -319,7 +319,7 @@ it('drops the callbacks of a directory by whole path, and keeps static methods a
     foreach ([$support, $support.'/', $support.'//'] as $directory) {
         $state->withoutObjectCallbacksFrom($directory)->restore();
 
-        expect(callbacksOf('probe'))->toBe([[ProbeHookCallbacksA::class, 'staticRun']]);
+        expect(callbacksOf('probe'))->toBe([pair(ProbeHookCallbacksA::class, 'staticRun')]);
     }
 });
 
@@ -396,7 +396,7 @@ it('puts the current filter back when a callback it runs fails', function (): vo
 it('tells a static method from the other callbacks', function (): void {
     expect(OncePerProcessHooks::isStaticMethod('Some\\Class::method'))->toBeTrue()
         ->and(OncePerProcessHooks::isStaticMethod('strlen'))->toBeFalse()
-        ->and(OncePerProcessHooks::isStaticMethod([ProbeHookCallbacksA::class, 'staticRun']))->toBeTrue()
+        ->and(OncePerProcessHooks::isStaticMethod(pair(ProbeHookCallbacksA::class, 'staticRun')))->toBeTrue()
         ->and(OncePerProcessHooks::isStaticMethod([new ProbeHookCallbacksA, 'run']))->toBeFalse()
         ->and(OncePerProcessHooks::isStaticMethod([]))->toBeFalse()
         ->and(OncePerProcessHooks::isStaticMethod(static fn (): null => null))->toBeFalse();
