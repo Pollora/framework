@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased](https://github.com/Pollora/framework/compare/v13.45.2...develop)
 
+### Changed
+
+- Requires the patch releases of three packages the framework already used: `pollora/object-cache` ^0.3.3 (a crash in `wp_cache_delete_multiple` and a raw Redis connect warning), `pollora/hook` ^2.0.3 (parameter counting for invokable objects and `Class::method` strings; an async handler that is not public is refused early) and `pollora/wp-rest` ^2.0.4 (a discovery reflection cache fix). A project that held back one of them at an older patch version must update it.
+- Development only: `wp-cli/wp-cli` ^3.0 and `@playwright/test` 1.65.2 for the browser tests.
+
 ## [v13.45.2](https://github.com/Pollora/framework/compare/v13.45.1...v13.45.2) - 2026-12-04
 
 ### Added
