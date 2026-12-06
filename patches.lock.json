@@ -1,5 +1,5 @@
 {
-    "_hash": "9c788781dd30c2587d9d0a55fe3649c26a3eb877402717b5ef4e770b9875fa8e",
+    "_hash": "4b6183d823ab6add076af810111b2301102ed781074b5b2d41e295aa47e37ea0",
     "patches": {
         "johnpbloch/wordpress-core": [
             {
@@ -22,6 +22,18 @@
                 "depth": 1,
                 "extra": {
                     "provenance": "root"
+                }
+            }
+        ],
+        "pestphp/pest-plugin-type-coverage": [
+            {
+                "package": "pestphp/pest-plugin-type-coverage",
+                "description": "Read collected data with PHPStan 2.4 (upstream pestphp/pest-plugin-type-coverage#84)",
+                "url": "patches/pest-plugin-type-coverage-phpstan-2.4.patch",
+                "sha256": "46d475a6e21428278da863d58724bd8163d742980fa823c64c6cc74f99661bce",
+                "depth": 1,
+                "extra": {
+                    "provenance": "patches-file:patches.json"
                 }
             }
         ]

@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Rector\CodeQuality\Rector\Expression\InlineIfToExplicitIfRector;
 use Rector\Config\RectorConfig;
 use Rector\DeadCode\Rector\ClassMethod\RemoveEmptyClassMethodRector;
 use RectorLaravel\Rector\ArrayDimFetch\ServerVariableToRequestFacadeRector;
@@ -21,6 +22,8 @@ return RectorConfig::configure()
         RemoveEmptyClassMethodRector::class => [
             __DIR__.'/tests',
         ],
+        // Rector 2.9 rewrites `defined('X') || define('X', ...)`, the WordPress idiom the tests use to define a constant once.
+        InlineIfToExplicitIfRector::class,
         // rector-laravel 2.7 turns every unlink() into File::delete(). The
         // cleanup of temp files, caches and test fixtures runs where the
         // application may not be booted, and the facade would need it.
@@ -57,7 +60,6 @@ return RectorConfig::configure()
         codeQuality: true,
         typeDeclarations: true,
         privatization: true,
-        earlyReturn: true,
         codingStyle: true,
     )
     ->withPhpSets()
