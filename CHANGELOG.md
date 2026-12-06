@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased](https://github.com/Pollora/framework/compare/v13.45.2...develop)
 
+### Changed
+
+- **`coduo/php-humanizer` is no longer a dependency.** `humanize_class_name()` was the only user of it and now does the same work itself: same signature, same result for every class name (checked against the library over 20,000 random names). The library, in every 5.x release, declares `"psr-4": {"": "src/"}` in its `composer.json`, an empty namespace prefix `roave/backward-compatibility-check` refuses ("An invalid empty string provided as a PSR mapping prefix"), so the QA-05 job could compare nothing for the framework nor for the packages that require it. An application that called `Coduo\PHPHumanizer\` directly through the framework must now require `coduo/php-humanizer` itself.
+
 ## [v13.45.2](https://github.com/Pollora/framework/compare/v13.45.1...v13.45.2) - 2026-12-04
 
 ### Added

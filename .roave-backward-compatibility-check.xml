@@ -1,0 +1,9 @@
+<?xml version="1.0"?>
+<roave-bc-check
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:noNamespaceSchemaLocation="vendor/roave/backward-compatibility-check/Resources/schema.xsd">
+    <baseline>
+        <!-- WordPress core is not in any autoloader the tool reads: a class that extends wpdb cannot be reflected. That is a limit of the tool, not a break -->
+        <ignored-regex>#ReflectionClass "wpdb" could not be found in the located source#</ignored-regex>
+    </baseline>
+</roave-bc-check>
