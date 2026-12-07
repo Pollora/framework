@@ -25,7 +25,7 @@ import { artisan, homeUrl, runId, wp } from '../support/site';
  * Next to them the report carries `calibration`: how fast this machine ran two fixed pieces of work
  * (cpu_ref_ms, fs_ref_ms). The shared runners differ by up to a factor of two from one night to the
  * next, so a timing is only ever compared with one taken on the same machine. The calibration
- * shows whether that machine held still; it is printed, never judged.
+ * shows whether that machine held still: a pair measured at two speeds is set aside.
  */
 const out = process.env.E2E_PERF_OUT ?? './test-results/perf-metrics.json';
 const warmRuns = 7;

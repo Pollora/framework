@@ -39,13 +39,20 @@ The pages are `/?p=1`, `/?page_id=2` and `/?cat=1`: the content WordPress create
 (warm, to `wp_loaded`), `cold_boot_ms` (first request after `discovery:clear`) and `thumbnail_ms`
 (every size of one 2400x1600 JPEG), each the median of several runs.
 
-Shared runners differ by up to 70 % on these timings (the same commit measured 33 ms and 73 ms of
-boot), so the nightly job never compares one night with another. It measures this framework and the
+Shared runners differ widely on these timings (one commit, run again, measured 36 ms of boot and
+then 68 ms), so the nightly job never compares one night with another. It measures this framework and the
 previous release turn by turn on the same runner (`bin/perf-paired.sh`, five pairs, only `vendor/`
 is exchanged), and `bin/perf-compare.ts` fails when the median change of the pairs passes +10 %.
 `bin/perf-reference.ts` chooses the release: the highest stable tag whose shipped code differs from
-the code under test. A slowdown stays red until the next release. To accept it sooner, set the
-repository variable `PERF07_REFERENCE` to the tag to compare with.
+the code under test.
+
+A night that cannot tell fails too, as `INCONCLUSIVE`: pairs whose two measures ran at speeds more
+than 10 % apart are set aside and three must remain, and the changes of the others must agree within
+20 points.
+
+A slowdown stays red until the next release, which is then compared with the slower one and passes
+without a fix. To accept a slowdown sooner, set the repository variable `PERF07_REFERENCE` to the
+tag to compare with.
 
 What this does not see: a slowdown that comes from WordPress, Laravel or the skeleton (both sides
 have it), and several releases that each lose less than 10 %. The pairs of every night are kept in

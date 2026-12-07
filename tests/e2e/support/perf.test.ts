@@ -134,10 +134,23 @@ describe('comparePairs', () => {
         assert.deepEqual(comparison.steady.map((finding) => finding.metric), ['cold_boot_ms']);
     });
 
-    it('is not decided by one disturbed pair', () => {
-        const comparison = comparePairs([pair({ boot_ms: 40 }, { boot_ms: 40 }), pair({ boot_ms: 40 }, { boot_ms: 70 }), pair({ boot_ms: 40 }, { boot_ms: 41 })]);
+    it('is not decided by one disturbed pair out of five', () => {
+        const comparison = comparePairs([40, 70, 41, 39, 40].map((after) => pair({ boot_ms: 40 }, { boot_ms: after })));
 
-        assert.equal(comparison.regressions.length, 0);
+        assert.deepEqual(comparison.steady.map((finding) => finding.metric), ['boot_ms']);
+    });
+
+    it('does not call steady what its pairs cannot agree on', () => {
+        const comparison = comparePairs([30, 40, 52, 28, 55].map((after) => pair({ boot_ms: 40 }, { boot_ms: after })));
+
+        assert.deepEqual(comparison.inconclusive.map((finding) => finding.metric), ['boot_ms']);
+        assert.equal(comparison.steady.length, 0);
+    });
+
+    it('still fails a 15 % slowdown measured with 3 % of noise', () => {
+        const comparison = comparePairs([44.6, 47.4, 46, 45.1, 46.9].map((after) => pair({ boot_ms: 40 }, { boot_ms: after })));
+
+        assert.deepEqual(comparison.regressions.map((finding) => finding.metric), ['boot_ms']);
     });
 
     it('judges the change of each pair, so a machine that changes speed between pairs does not matter', () => {
@@ -242,6 +255,58 @@ describe('replay of the nights of December 2026', () => {
                 assert.ok(verdict.lines.some((line) => line.startsWith(`REGRESSION ${metric}:`)));
             }
         }
+    });
+});
+
+describe('a machine that changes speed', () => {
+    const at = (boot: number, cpu: number) => measure({ boot_ms: boot }, { cpu_ref_ms: cpu });
+    const quiet: Pair = { reference: at(40, 43), current: at(40, 43.5) };
+    const disturbed: Pair = { reference: at(40, 43), current: at(80, 60) };
+
+    it('sets aside the pairs measured at two speeds, and judges the others', () => {
+        const verdict = judgePairs([quiet, disturbed, quiet, disturbed, quiet]);
+
+        assert.equal(verdict.failed, false);
+        assert.ok(verdict.lines.some((line) => line.startsWith('2 pair(s) set aside')));
+    });
+
+    it('fails as inconclusive when too few pairs are left', () => {
+        const verdict = judgePairs([quiet, disturbed, quiet, disturbed, disturbed]);
+
+        assert.equal(verdict.failed, true);
+        assert.match(verdict.lines[0], /^INCONCLUSIVE: 2 usable pair\(s\) of 5/);
+    });
+});
+
+/**
+ * A run on a laptop busy with other work, whose speed moved almost fourfold: every metric looked
+ * 30 % faster than a release it barely differs from. Each side is boot, cold boot, thumbnail, cpu.
+ */
+describe('replay of a run on an overloaded machine', () => {
+    const side = ([boot, cold, thumbnail, cpu]: number[]) => measure({ boot_ms: boot, cold_boot_ms: cold, thumbnail_ms: thumbnail }, { cpu_ref_ms: cpu });
+
+    it('is inconclusive, not an improvement', () => {
+        const pairs = [
+            [[156.8, 220.8, 5192.2, 222.5], [66.6, 92.7, 1669.2, 69.3]],
+            [[179.7, 217.5, 5146.6, 161.1], [174, 191.9, 5493.4, 228.9]],
+            [[163.5, 183.1, 5286.4, 244.5], [192.1, 203.8, 5309.9, 216.7]],
+            [[169.7, 190.6, 5284.7, 173.7], [63.5, 71.4, 1313.5, 63.2]],
+        ].map(([reference, current]) => ({ reference: side(reference), current: side(current) }));
+        const verdict = judgePairs(pairs);
+
+        assert.equal(verdict.failed, true);
+        assert.match(verdict.lines[0], /^INCONCLUSIVE/);
+    });
+});
+
+/** Pairs made of two different nights on one kind of runner: noisier than two measures of one job. */
+describe('replay of uneven pairs', () => {
+    const night = (boot: number) => ({ boot_ms: boot });
+
+    it('stays green although one pair alone moves by 20 %', () => {
+        const pairs = [[34.4, 35.7], [33.4, 40], [35.7, 36.8], [36.8, 33.4], [40, 34.4]].map(([before, after]) => pair(night(before), night(after)));
+
+        assert.equal(judgePairs(pairs).failed, false);
     });
 });
 

@@ -395,9 +395,9 @@ jobs:
 
       # PERF-07, nightly only, once (the default autoloader): boot, cold discovery and a
       # thumbnail, for this framework and for the previous release, turn by turn on this runner.
-      # Runners differ by up to 70 % on these timings, so a number from another night says
-      # nothing about the code; nothing is kept from one night to the next. A slowdown stays red
-      # until the next release. To accept it sooner, set the repository variable
+      # Runners differ by almost a factor of two on these timings, so a number from another night
+      # says nothing about the code; nothing is kept from one night to the next. A slowdown stays
+      # red until the next release. To accept it sooner, set the repository variable
       # PERF07_REFERENCE to the tag to compare with.
       - name: Measure against the previous release
         if: github.event_name == 'schedule' && matrix.autoloader == 'default'

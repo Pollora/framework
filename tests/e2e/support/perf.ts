@@ -155,7 +155,8 @@ export type Metrics = Record<string, number>;
  * What one measure writes: the metrics, and how fast the machine was.
  *
  * `calibration` holds fixed pieces of work that do not depend on the framework (see
- * fixtures/perf/calibration.php). It is printed next to the verdict and never judged.
+ * fixtures/perf/calibration.php). It is printed next to the verdict and never fails a metric by
+ * itself; `cpu_ref_ms` only decides whether a pair can be used (see `steadyMachine()`).
  */
 export type MetricsReport = { measuredAt: string; run: string; metrics: Metrics; calibration?: Metrics };
 
@@ -167,6 +168,28 @@ export type Pair = { current: MetricsReport; reference: MetricsReport };
 
 /** Below this, one disturbed pair can decide the median. */
 export const MINIMUM_PAIRS = 3;
+
+/**
+ * How far apart `cpu_ref_ms` may be between the two measures of a pair. Different runners of
+ * one kind agreed within 1.5 % over twelve nights, so a wider gap means the machine changed
+ * speed between the two measures, and their difference is not the framework's.
+ */
+export const MAXIMUM_CPU_GAP = 0.1;
+
+/** Whether both measures of a pair ran at the same speed. A pair without calibration is kept. */
+export function steadyMachine({ current, reference }: Pair): boolean {
+    const [after, before] = [current.calibration?.cpu_ref_ms, reference.calibration?.cpu_ref_ms];
+
+    return after === undefined || before === undefined || Math.abs(after - before) / Math.min(after, before) <= MAXIMUM_CPU_GAP + EPSILON;
+}
+
+/** The width of the changes of a night, without the two extremes once there are five of them. */
+function spread(changes: number[]): number {
+    const sorted = [...changes].sort((a, b) => a - b);
+    const kept = sorted.length >= 5 ? sorted.slice(1, -1) : sorted;
+
+    return kept[kept.length - 1] - kept[0];
+}
 
 export type MetricFinding = {
     metric: string;
@@ -187,6 +210,8 @@ export type Comparison = {
     improvements: MetricFinding[];
     /** Metrics within the tolerance */
     steady: MetricFinding[];
+    /** Metrics whose pairs disagree too much to say that there is no regression */
+    inconclusive: MetricFinding[];
     /** Metrics the reference produced that at least one pair could not compare: a measure was lost */
     missing: string[];
     /** Metrics the reference does not know yet */
@@ -198,10 +223,12 @@ export type Comparison = {
  *
  * Each pair ran on one machine, so its change is the framework's and not the machine's. The
  * median of the changes is what is judged: one disturbed pair does not decide, a slower
- * framework is slower in every pair. A reference of 0 gives no percentage and counts as lost.
+ * framework is slower in every pair. A median within the tolerance whose pairs spread over more
+ * than twice the tolerance proves nothing, and is not reported as steady. A reference of 0 gives
+ * no percentage and counts as lost.
  */
 export function comparePairs(pairs: Pair[], tolerance = 0.1): Comparison {
-    const result: Comparison = { regressions: [], improvements: [], steady: [], missing: [], added: [] };
+    const result: Comparison = { regressions: [], improvements: [], steady: [], inconclusive: [], missing: [], added: [] };
     const known = new Set(pairs.flatMap((pair) => Object.keys(pair.reference.metrics)));
 
     for (const metric of known) {
@@ -223,6 +250,8 @@ export function comparePairs(pairs: Pair[], tolerance = 0.1): Comparison {
 
         if (finding.change > tolerance + EPSILON) {
             result.regressions.push(finding);
+        } else if (spread(changes) > 2 * tolerance + EPSILON) {
+            result.inconclusive.push(finding);
         } else if (finding.change < -tolerance - EPSILON) {
             result.improvements.push(finding);
         } else {
@@ -243,6 +272,7 @@ export function describeComparison(comparison: Comparison, tolerance = 0.1): str
 
     return [
         ...comparison.regressions.map((finding) => `REGRESSION ${measured(finding)}, limit +${(tolerance * 100).toFixed(0)} %`),
+        ...comparison.inconclusive.map((finding) => `INCONCLUSIVE ${measured(finding)}: the pairs disagree by more than ${(2 * tolerance * 100).toFixed(0)} points`),
         ...comparison.missing.map((metric) => `MISSING ${metric}: not measured on both sides of every pair`),
         ...comparison.improvements.map((finding) => `improved ${measured(finding)}`),
         ...comparison.steady.map((finding) => `ok ${measured(finding)}`),
@@ -251,8 +281,8 @@ export function describeComparison(comparison: Comparison, tolerance = 0.1): str
 }
 
 /**
- * The calibration of both sides as lines for the CI log. Information only: it says whether the
- * machine held still while the pairs were measured, and never fails a run.
+ * The calibration of both sides as lines for the CI log: whether the machine held still while the
+ * pairs were measured.
  */
 export function describeCalibration(pairs: Pair[]): string[] {
     const names = [...new Set(pairs.flatMap((pair) => Object.keys(pair.current.calibration ?? {})))];
@@ -273,19 +303,25 @@ export function describeCalibration(pairs: Pair[]): string[] {
 export type Verdict = { failed: boolean; lines: string[] };
 
 /**
- * Judge the pairs of a run. A regression, a lost metric, or too few pairs to conclude fails:
- * a night that compared nothing is not a pass.
+ * Judge the pairs of a run. A regression, a lost metric, or a night that cannot tell fails:
+ * too few pairs on a steady machine, or pairs that disagree. Nothing is kept from one night to
+ * the next, so such a failure does not outlive its night.
  */
 export function judgePairs(pairs: Pair[], tolerance = 0.1): Verdict {
-    if (pairs.length < MINIMUM_PAIRS) {
-        return { failed: true, lines: [`Only ${pairs.length} pair(s) measured, at least ${MINIMUM_PAIRS} are needed: nothing can be concluded.`] };
+    const kept = pairs.filter(steadyMachine);
+    const dropped = pairs.length - kept.length;
+    const note = dropped > 0 ? [`${dropped} pair(s) set aside: cpu_ref_ms moved by more than ${(MAXIMUM_CPU_GAP * 100).toFixed(0)} % between their two measures`] : [];
+
+    if (kept.length < MINIMUM_PAIRS) {
+        return { failed: true, lines: [`INCONCLUSIVE: ${kept.length} usable pair(s) of ${pairs.length}, at least ${MINIMUM_PAIRS} are needed.`, ...note, ...describeCalibration(pairs)] };
     }
 
-    const comparison = comparePairs(pairs, tolerance);
+    const comparison = comparePairs(kept, tolerance);
+    const compared = comparison.regressions.length + comparison.improvements.length + comparison.steady.length + comparison.inconclusive.length;
 
     return {
-        failed: comparison.regressions.length > 0 || comparison.missing.length > 0 || (comparison.steady.length + comparison.improvements.length === 0),
-        lines: [`${pairs.length} pairs, each on this machine`, ...describeComparison(comparison, tolerance), ...describeCalibration(pairs)],
+        failed: comparison.regressions.length > 0 || comparison.inconclusive.length > 0 || comparison.missing.length > 0 || compared === 0,
+        lines: [`${kept.length} pairs, each on this machine`, ...note, ...describeComparison(comparison, tolerance), ...describeCalibration(pairs)],
     };
 }
 

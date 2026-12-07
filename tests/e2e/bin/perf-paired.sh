@@ -67,7 +67,10 @@ for round in $(seq 1 "$rounds"); do
     for side in $sides; do
         echo "::group::Round $round, $side"
         activate "$side"
-        (cd "$framework/tests/e2e" && E2E_PERF=1 E2E_PERF_OUT="$out/$side-$round.json" npx playwright test "$spec")
+        # A failure does not end the night: what was measured is in the file, and the
+        # comparison fails on a metric or a pair that is not there
+        (cd "$framework/tests/e2e" && E2E_PERF=1 E2E_PERF_OUT="$out/$side-$round.json" npx playwright test "$spec") \
+            || echo "::warning::Playwright failed on round $round, $side side"
         echo "::endgroup::"
     done
 done
