@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased](https://github.com/Pollora/framework/compare/v13.45.3...develop)
 
+### Changed
+
+- Development only: the nightly performance gate (PERF-07) no longer compares one night with another, which failed whenever GitHub handed out a slower runner. It measures the framework and the previous release turn by turn on the same runner and keeps the same 10 % limit on the median change.
+
 ## [v13.45.3](https://github.com/Pollora/framework/compare/v13.45.2...v13.45.3) - 2026-12-06
 
 ### Changed
