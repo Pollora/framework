@@ -47,13 +47,11 @@ activate() {
     ddev exec killall -USR2 php-fpm
     ddev exec curl --silent --show-error --fail --insecure --retry 10 --retry-delay 1 --retry-all-errors --output /dev/null "'${E2E_HOME_URL}/?rest_route=/'"
 
-    local expected installed
-    expected=13.999.0
+    local expected=13.999.0
     [ "$1" = current ] || expected=13.998.0
-    installed=$(ddev exec php -r "'require \"vendor/autoload.php\"; echo Composer\\InstalledVersions::getPrettyVersion(\"pollora/framework\");'")
 
-    if [ "$installed" != "$expected" ]; then
-        echo "The $1 side should have pollora/framework $expected installed, found $installed" >&2
+    if ! grep -q "'pretty_version' => '$expected'" vendor/composer/installed.php; then
+        echo "The $1 side should have pollora/framework $expected installed" >&2
         exit 1
     fi
 }
