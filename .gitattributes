@@ -26,3 +26,5 @@
 /AGENTS.md export-ignore
 /api-surface.json export-ignore
 /composer-dependency-analyser.php export-ignore
+/patches.json export-ignore
+/patches/pest-plugin-type-coverage-phpstan-2.4.patch export-ignore
