@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Pollora\Testing;
 
+use Pollora\Role\Role;
+use Pollora\Schedule\Schedule;
+
 /**
  * Gives each test the WordPress hooks of a freshly loaded site, plus those of its own application.
  *
@@ -11,7 +14,10 @@ namespace Pollora\Testing;
  * After each test, `$wp_filter`, `$wp_actions` and `$wp_filters` go back to what loading WordPress left: the hooks of
  * the application about to be flushed and those the test added are gone, those of plugins, must-use plugins and
  * `functions.php` stay. So do the static methods hooked while the application booted, and what `pollora/roles` and
- * `pollora/schedule` hook once per process.
+ * `pollora/schedule` hook once per process, which each package hooks again itself (`restoreHooks()`).
+ *
+ * A handler an application gave to `Schedule::call()`, whatever its form, goes with that application: the next
+ * declaration of its event attaches it again.
  *
  * Without a recorded load (an application that did not load WordPress itself), the hooks go back to what they were
  * when the test started.
@@ -34,12 +40,11 @@ trait IsolatesWordPressHooks // @phpstan-ignore trait.unused (public API: a proj
         }
 
         $kept = WordPressLoadRecorder::loaded()?->with($atStart, OncePerProcessHooks::isStaticMethod(...)) ?? $atStart;
-        $atEnd = WordPressHookState::capture();
+        $kept->restore();
 
-        $kept
-            ->with($atStart, OncePerProcessHooks::belongsToPackage(...))
-            ->with($atEnd, OncePerProcessHooks::belongsToPackage(...))
-            ->restore();
+        // After the restore: each package looks at what WordPress still has
+        Role::restoreHooks();
+        Schedule::restoreHooks();
 
         $this->wordPressHooksAtStart = null;
     }

@@ -2,11 +2,6 @@
 
 declare(strict_types=1);
 
-use Brain\Monkey\Functions;
-use Pollora\Role\Infrastructure\Adapters\WordPressRoleInjector;
-use Pollora\Role\Infrastructure\Adapters\WordPressRoleLabelTranslator;
-use Pollora\Schedule\ScheduleEngine;
-use Pollora\Schedule\Support\CronInterceptor;
 use Pollora\Testing\OncePerProcessHooks;
 use Pollora\Testing\WordPressHookState;
 use Pollora\Testing\WordPressLoadRecorder;
@@ -50,25 +45,6 @@ function callbacksOf(string $name): array
     }
 
     return $found;
-}
-
-/**
- * The callback the scheduling engine of pollora/schedule hooks for a handler.
- */
-function attachedBy(ScheduleEngine $engine, string|Closure $handler): Closure
-{
-    $hooked = null;
-    Functions\when('add_action')->alias(function (string $hook, Closure $callback) use (&$hooked): void {
-        $hooked = $callback;
-    });
-
-    $engine->attach('probe_schedule', $handler);
-
-    // The stub must not keep the callback, or a test of what frees it learns nothing
-    $callback = $hooked;
-    $hooked = null;
-
-    return $callback;
 }
 
 it('puts the hooks and their counts back, with what was removed since', function (): void {
@@ -185,44 +161,6 @@ it('adds the callbacks of another state a filter accepts, once', function (): vo
     WordPressHookState::capture()->with($other, OncePerProcessHooks::isStaticMethod(...))->restore();
 
     expect(callbacksOf('probe'))->toBe(['DateTime::createFromFormat', pair(DateTime::class, 'getLastErrors')]);
-});
-
-it('knows what pollora/roles hooks once per process', function (): void {
-    $injector = (new ReflectionClass(WordPressRoleInjector::class))->newInstanceWithoutConstructor();
-    $translator = (new ReflectionClass(WordPressRoleLabelTranslator::class))->newInstanceWithoutConstructor();
-
-    expect(OncePerProcessHooks::belongsToPackage(pair($injector, 'inject')))->toBeTrue()
-        ->and(OncePerProcessHooks::belongsToPackage(pair($translator, 'translate')))->toBeTrue()
-        // The registry of an application is hooked with closures
-        ->and(OncePerProcessHooks::belongsToPackage($injector->inject(...)))->toBeFalse()
-        ->and(OncePerProcessHooks::belongsToPackage(pair(new ArrayObject, 'count')))->toBeFalse()
-        ->and(OncePerProcessHooks::belongsToPackage('strlen'))->toBeFalse()
-        ->and(OncePerProcessHooks::belongsToPackage(static fn (): null => null))->toBeFalse();
-});
-
-it('keeps the handlers the scheduling engine will not attach again', function (): void {
-    $engine = new ScheduleEngine;
-    $interceptor = (new ReflectionClass(CronInterceptor::class))->newInstanceWithoutConstructor();
-    $guard = Closure::bind(fn (): null => null, $interceptor, CronInterceptor::class);
-
-    expect(OncePerProcessHooks::belongsToPackage(attachedBy($engine, 'probe_other_hook')))->toBeTrue()
-        ->and(OncePerProcessHooks::belongsToPackage($engine->attach(...)))->toBeTrue()
-        ->and(OncePerProcessHooks::belongsToPackage(pair($engine, 'attach')))->toBeTrue()
-        ->and(OncePerProcessHooks::belongsToPackage($guard))->toBeTrue()
-        ->and(OncePerProcessHooks::belongsToPackage(pair($interceptor, 'any')))->toBeTrue();
-});
-
-it('lets go of a closure given to the scheduling engine, without freeing its id', function (): void {
-    $handler = fn (): null => null;
-    $reference = WeakReference::create($handler);
-    $callback = attachedBy(new ScheduleEngine, $handler);
-
-    expect(OncePerProcessHooks::belongsToPackage($callback))->toBeFalse()
-        ->and(OncePerProcessHooks::belongsToPackage($callback))->toBeFalse();
-
-    unset($handler, $callback);
-
-    expect($reference->get())->toBeInstanceOf(Closure::class);
 });
 
 /**
@@ -400,13 +338,4 @@ it('tells a static method from the other callbacks', function (): void {
         ->and(OncePerProcessHooks::isStaticMethod([new ProbeHookCallbacksA, 'run']))->toBeFalse()
         ->and(OncePerProcessHooks::isStaticMethod([]))->toBeFalse()
         ->and(OncePerProcessHooks::isStaticMethod(static fn (): null => null))->toBeFalse();
-});
-
-it('does not take an invokable object for a callback of a package', function (): void {
-    $invokable = new class
-    {
-        public function __invoke(): void {}
-    };
-
-    expect(OncePerProcessHooks::belongsToPackage($invokable))->toBeFalse();
 });
