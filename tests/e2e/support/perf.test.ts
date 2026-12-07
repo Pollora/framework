@@ -1,15 +1,17 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import {
-    compareMetrics,
+    comparePairs,
     describeCalibration,
     describeComparison,
-    judgeRun,
+    judgePairs,
     type Diagnostics,
     lowestCounts,
     median,
     overBudget,
+    type Pair,
     parseDiagnostics,
+    referenceRelease,
     unmeasured,
     withMeasured,
 } from './perf.ts';
@@ -120,110 +122,142 @@ describe('median', () => {
     });
 });
 
-describe('compareMetrics', () => {
-    const baseline = { boot_ms: 100, cold_boot_ms: 400, thumbnail_ms: 200 };
+const measure = (metrics: Record<string, number>, calibration?: Record<string, number>) => ({ measuredAt: '2026-12-06T12:43:00Z', run: '1', metrics, calibration });
+const pair = (reference: Record<string, number>, current: Record<string, number>): Pair => ({ reference: measure(reference), current: measure(current) });
+const three = (reference: Record<string, number>, current: Record<string, number>): Pair[] => [pair(reference, current), pair(reference, current), pair(reference, current)];
 
-    it('flags a growth beyond 10 %, not one at 10 %', () => {
-        const comparison = compareMetrics({ boot_ms: 110.1, cold_boot_ms: 440, thumbnail_ms: 200 }, baseline);
+describe('comparePairs', () => {
+    it('flags a median change beyond 10 %, not one at 10 %', () => {
+        const comparison = comparePairs(three({ boot_ms: 100, cold_boot_ms: 400 }, { boot_ms: 110.1, cold_boot_ms: 440 }));
 
         assert.deepEqual(comparison.regressions.map((finding) => finding.metric), ['boot_ms']);
+        assert.deepEqual(comparison.steady.map((finding) => finding.metric), ['cold_boot_ms']);
+    });
+
+    it('is not decided by one disturbed pair', () => {
+        const comparison = comparePairs([pair({ boot_ms: 40 }, { boot_ms: 40 }), pair({ boot_ms: 40 }, { boot_ms: 70 }), pair({ boot_ms: 40 }, { boot_ms: 41 })]);
+
+        assert.equal(comparison.regressions.length, 0);
+    });
+
+    it('judges the change of each pair, so a machine that changes speed between pairs does not matter', () => {
+        const comparison = comparePairs([pair({ boot_ms: 30 }, { boot_ms: 36 }), pair({ boot_ms: 60 }, { boot_ms: 72 }), pair({ boot_ms: 45 }, { boot_ms: 45 })]);
+
+        assert.equal(comparison.regressions.length, 1);
+        assert.equal(Math.round(comparison.regressions[0].change * 100), 20);
     });
 
     it('reports an improvement without failing it', () => {
-        const comparison = compareMetrics({ boot_ms: 80, cold_boot_ms: 400, thumbnail_ms: 200 }, baseline);
-
-        assert.equal(comparison.regressions.length, 0);
-        assert.deepEqual(comparison.improvements.map((finding) => finding.metric), ['boot_ms']);
+        assert.deepEqual(comparePairs(three({ boot_ms: 100 }, { boot_ms: 80 })).improvements.map((finding) => finding.metric), ['boot_ms']);
     });
 
     it('names a metric the run lost and one it gained', () => {
-        const comparison = compareMetrics({ boot_ms: 100, cold_boot_ms: 400, new_ms: 5 }, baseline);
+        const comparison = comparePairs(three({ boot_ms: 100, thumbnail_ms: 200 }, { boot_ms: 100, new_ms: 5 }));
 
         assert.deepEqual(comparison.missing, ['thumbnail_ms']);
         assert.deepEqual(comparison.added, ['new_ms']);
     });
 
-    it('honours another tolerance', () => {
-        assert.equal(compareMetrics({ boot_ms: 106 }, { boot_ms: 100 }, 0.05).regressions.length, 1);
+    it('counts a metric lost in a single pair, or measured as zero by the reference, as lost', () => {
+        const pairs = [...three({ boot_ms: 100 }, { boot_ms: 100 }), pair({ boot_ms: 100 }, {})];
+
+        assert.deepEqual(comparePairs(pairs).missing, ['boot_ms']);
+        assert.deepEqual(comparePairs(three({ boot_ms: 0 }, { boot_ms: 50 })).missing, ['boot_ms']);
     });
 
-    it('never flags a baseline of zero', () => {
-        assert.equal(compareMetrics({ boot_ms: 50 }, { boot_ms: 0 }).regressions.length, 0);
+    it('honours another tolerance', () => {
+        assert.equal(comparePairs(three({ boot_ms: 100 }, { boot_ms: 106 }), 0.05).regressions.length, 1);
     });
 });
 
 describe('describeComparison', () => {
-    it('writes one line per finding, regressions first', () => {
-        const lines = describeComparison(compareMetrics({ boot_ms: 150, cold_boot_ms: 300, fresh_ms: 1 }, { boot_ms: 100, cold_boot_ms: 400, gone_ms: 9 }));
+    it('writes one line per metric, regressions first, with the change of every pair', () => {
+        const lines = describeComparison(comparePairs(three({ boot_ms: 100, cold_boot_ms: 400, gone_ms: 9, same_ms: 5 }, { boot_ms: 150, cold_boot_ms: 300, same_ms: 5, fresh_ms: 1 })));
 
-        assert.equal(lines.length, 4);
-        assert.match(lines[0], /^REGRESSION boot_ms: 100 ms -> 150 ms \(\+50\.0 %, limit \+10 %\)/);
+        assert.equal(lines.length, 5);
+        assert.equal(lines[0], 'REGRESSION boot_ms: 100 ms -> 150 ms (+50.0 %; pairs +50.0 %, +50.0 %, +50.0 %), limit +10 %');
         assert.match(lines[1], /^MISSING gone_ms/);
         assert.match(lines[2], /^improved cold_boot_ms.*-25\.0 %/);
-        assert.match(lines[3], /^new fresh_ms/);
-    });
-});
-
-describe('judgeRun', () => {
-    const run = (metrics: Record<string, number>, id = '1') => ({ measuredAt: '2026-11-18T03:30:00Z', run: id, metrics });
-
-    it('passes the first night, with no baseline, and says the run becomes the reference', () => {
-        const verdict = judgeRun(run({ boot_ms: 100 }), null);
-
-        assert.equal(verdict.failed, false);
-        assert.match(verdict.lines[0], /No baseline yet/);
-        assert.ok(verdict.lines.includes('boot_ms: 100 ms'));
-    });
-
-    it('fails on a regression and names the baseline it compared with', () => {
-        const verdict = judgeRun(run({ boot_ms: 120 }, '2'), run({ boot_ms: 100 }, '1'));
-
-        assert.equal(verdict.failed, true);
-        assert.match(verdict.lines[0], /run 1/);
-    });
-
-    it('fails when a metric disappeared: a lost measure is not a pass', () => {
-        assert.equal(judgeRun(run({}), run({ boot_ms: 100 })).failed, true);
-    });
-
-    it('passes within the tolerance', () => {
-        assert.equal(judgeRun(run({ boot_ms: 109 }), run({ boot_ms: 100 })).failed, false);
+        assert.match(lines[3], /^ok same_ms/);
+        assert.match(lines[4], /^new fresh_ms/);
     });
 });
 
 describe('describeCalibration', () => {
-    it('says nothing when the run has no calibration', () => {
-        assert.deepEqual(describeCalibration(undefined, { cpu_ref_ms: 50 }), []);
+    it('says nothing when the measures have no calibration', () => {
+        assert.deepEqual(describeCalibration(three({}, {})), []);
     });
 
-    it("prints this night's numbers alone when the reference night has none", () => {
-        assert.deepEqual(describeCalibration({ cpu_ref_ms: 60 }, undefined), ['calibration cpu_ref_ms: 60 ms']);
-        assert.deepEqual(describeCalibration({ cpu_ref_ms: 60, fs_ref_ms: 9 }, { cpu_ref_ms: 0 }), ['calibration cpu_ref_ms: 60 ms', 'calibration fs_ref_ms: 9 ms']);
-    });
+    it('prints both sides and how far the machine moved, or this side alone', () => {
+        const both: Pair = { current: measure({}, { cpu_ref_ms: 60 }), reference: measure({}, { cpu_ref_ms: 50 }) };
 
-    it('compares each number with the reference night', () => {
-        assert.deepEqual(describeCalibration({ cpu_ref_ms: 75, fs_ref_ms: 8 }, { cpu_ref_ms: 50, fs_ref_ms: 10 }), [
-            'calibration cpu_ref_ms: 75 ms (reference night 50 ms, +50.0 %)',
-            'calibration fs_ref_ms: 8 ms (reference night 10 ms, -20.0 %)',
-        ]);
+        assert.deepEqual(describeCalibration([both]), ['calibration cpu_ref_ms: 60 ms (reference side 50 ms, from 50 to 60 ms over the run)']);
+        assert.deepEqual(describeCalibration([{ current: both.current, reference: measure({}) }]), ['calibration cpu_ref_ms: 60 ms']);
     });
 });
 
-describe('judgeRun and the calibration', () => {
-    const report = (metrics: Record<string, number>, calibration?: Record<string, number>) => ({ measuredAt: '2026-11-18T03:30:00Z', run: '1', metrics, calibration });
-
-    it('never fails on a calibration that moved: the machine is not the code', () => {
-        const verdict = judgeRun(report({ boot_ms: 100 }, { cpu_ref_ms: 200 }), report({ boot_ms: 100 }, { cpu_ref_ms: 50 }));
-
-        assert.equal(verdict.failed, false);
-        assert.ok(verdict.lines.includes('calibration cpu_ref_ms: 200 ms (reference night 50 ms, +300.0 %)'));
+describe('judgePairs', () => {
+    it('passes within the tolerance and fails on a regression', () => {
+        assert.equal(judgePairs(three({ boot_ms: 100 }, { boot_ms: 109 })).failed, false);
+        assert.equal(judgePairs(three({ boot_ms: 100 }, { boot_ms: 120 })).failed, true);
     });
 
-    it('still fails on a regression, calibration or not', () => {
-        assert.equal(judgeRun(report({ boot_ms: 150 }, { cpu_ref_ms: 50 }), report({ boot_ms: 100 })).failed, true);
+    it('fails with too few pairs, or nothing compared: that is not a pass', () => {
+        assert.equal(judgePairs(three({ boot_ms: 100 }, { boot_ms: 100 }).slice(1)).failed, true);
+        assert.equal(judgePairs([]).failed, true);
+        assert.equal(judgePairs(three({}, { boot_ms: 100 })).failed, true);
+        assert.equal(judgePairs(three({ boot_ms: 100 }, {})).failed, true);
+    });
+});
+
+/**
+ * Nights the former gate saw, as recorded by it: the same two commits on the runners GitHub
+ * handed out. 2026-12-04 was its reference; 12-05 and 12-06 ran the same commit as each other.
+ */
+describe('replay of the nights of December 2026', () => {
+    const nights = {
+        '11-28': { boot_ms: 42.1, cold_boot_ms: 43.6, thumbnail_ms: 1238.1 },
+        '11-30': { boot_ms: 57.9, cold_boot_ms: 67.9, thumbnail_ms: 1660.3 },
+        '12-04': { boot_ms: 33.4, cold_boot_ms: 36.5, thumbnail_ms: 1321.9 },
+        '12-05': { boot_ms: 41.3, cold_boot_ms: 43.5, thumbnail_ms: 1241.1 },
+        '12-06': { boot_ms: 53.1, cold_boot_ms: 63.2, thumbnail_ms: 1656.6 },
+    };
+    const slower = (metrics: Record<string, number>, metric: string, factor: number) => ({ ...metrics, [metric]: metrics[metric as keyof typeof metrics] * factor });
+
+    it('failed 12-06 only because it compared two machines', () => {
+        assert.deepEqual(comparePairs(three(nights['12-04'], nights['12-06'])).regressions.map((finding) => finding.metric), ['boot_ms', 'cold_boot_ms', 'thumbnail_ms']);
     });
 
-    it('prints the calibration on the first night too', () => {
-        assert.ok(judgeRun(report({ boot_ms: 100 }, { cpu_ref_ms: 50 }), null).lines.includes('calibration cpu_ref_ms: 50 ms'));
+    it('passes when both sides ran on the same kind of runner', () => {
+        assert.equal(judgePairs(three(nights['11-28'], nights['12-05'])).failed, false);
+        assert.equal(judgePairs(three(nights['11-30'], nights['12-06'])).failed, false);
+    });
+
+    it('still fails a 15 % slowdown of any one metric, on the fast runner and on the slow one', () => {
+        for (const night of [nights['12-04'], nights['12-05'], nights['12-06']]) {
+            for (const metric of Object.keys(night)) {
+                const verdict = judgePairs(three(night, slower(night, metric, 1.15)));
+
+                assert.equal(verdict.failed, true);
+                assert.ok(verdict.lines.some((line) => line.startsWith(`REGRESSION ${metric}:`)));
+            }
+        }
+    });
+});
+
+describe('referenceRelease', () => {
+    const tags = ['v13.9.0', 'v13.45.3', 'v13.45.10', 'v13.45.2', 'v13.46.0-beta.1', 'nightly', ''];
+
+    it('takes the highest stable release, by version and not by text', () => {
+        assert.equal(referenceRelease(tags, () => true), 'v13.45.10');
+    });
+
+    it('skips the releases that ship the code under test: on the released branch, the previous one answers', () => {
+        assert.equal(referenceRelease(tags, (tag) => tag !== 'v13.45.10'), 'v13.45.3');
+    });
+
+    it('answers null when there is nothing to compare with', () => {
+        assert.equal(referenceRelease(tags, () => false), null);
+        assert.equal(referenceRelease([], () => true), null);
     });
 });
