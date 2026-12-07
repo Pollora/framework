@@ -37,14 +37,32 @@ The pages are `/?p=1`, `/?page_id=2` and `/?cat=1`: the content WordPress create
 
 `specs/perf-metrics.spec.ts` (skipped unless `E2E_PERF=1`) writes `perf-metrics.json`: `boot_ms`
 (warm, to `wp_loaded`), `cold_boot_ms` (first request after `discovery:clear`) and `thumbnail_ms`
-(every size of one 2400x1600 JPEG), each the median of several runs. On the nightly run, the job
-compares them with the last night that passed (`bin/perf-compare.ts`, reference kept in the
-Actions cache) and fails past +10 %. A failing night does not replace the reference. To accept a
-slowdown, delete the `perf07-reference-*` cache entries.
+(every size of one 2400x1600 JPEG), each the median of several runs.
+
+Shared runners differ widely on these timings (one commit, run again, measured 36 ms of boot and
+then 68 ms), so the nightly job never compares one night with another. It measures this framework and the
+previous release turn by turn on the same runner (`bin/perf-paired.sh`, five pairs, only `vendor/`
+is exchanged), and `bin/perf-compare.ts` fails when the median change of the pairs passes +10 %.
+`bin/perf-reference.ts` chooses the release: the highest stable tag whose shipped code differs from
+the code under test.
+
+A night that cannot tell fails too, as `INCONCLUSIVE`: pairs whose two measures ran at speeds more
+than 10 % apart are set aside and three must remain, and the changes of the others must agree within
+20 points.
+
+A slowdown stays red until the next release, which is then compared with the slower one and passes
+without a fix. To accept a slowdown sooner, set the repository variable `PERF07_REFERENCE` to the
+tag to compare with.
+
+What this does not see: a slowdown that comes from WordPress, Laravel or the skeleton (both sides
+have it), and several releases that each lose less than 10 %. The pairs of every night are kept in
+the `perf07-metrics` artifact.
 
 ```sh
-E2E_PERF=1 npx playwright test perf-metrics
-node bin/perf-compare.ts current.json reference.json --tolerance=0.1
+E2E_PERF=1 npx playwright test perf-metrics    # one measure
+# On a disposable site laid out as in CI (it rewrites vendor/):
+bash packages/framework/tests/e2e/bin/perf-paired.sh v13.45.3 /tmp/perf07 perf-metrics
+node packages/framework/tests/e2e/bin/perf-compare.ts /tmp/perf07
 ```
 
 ### Unit tests

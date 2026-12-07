@@ -152,105 +152,150 @@ export function median(values: number[]): number {
 export type Metrics = Record<string, number>;
 
 /**
- * What one nightly run writes: the metrics, and how fast the machine was.
+ * What one measure writes: the metrics, and how fast the machine was.
  *
  * `calibration` holds fixed pieces of work that do not depend on the framework (see
- * fixtures/perf/calibration.php). It is printed next to the verdict and never judged: the
- * reports of the nights before it existed have none.
+ * fixtures/perf/calibration.php). It is printed next to the verdict and never fails a metric by
+ * itself; `cpu_ref_ms` only decides whether a pair can be used (see `steadyMachine()`).
  */
 export type MetricsReport = { measuredAt: string; run: string; metrics: Metrics; calibration?: Metrics };
 
-export type MetricFinding = { metric: string; baseline: number; current: number; change: number };
+/**
+ * Two measures taken one after the other on the same machine: the framework under test, and
+ * the previous release.
+ */
+export type Pair = { current: MetricsReport; reference: MetricsReport };
+
+/** Below this, one disturbed pair can decide the median. */
+export const MINIMUM_PAIRS = 3;
+
+/**
+ * How far apart `cpu_ref_ms` may be between the two measures of a pair. Different runners of
+ * one kind agreed within 1.5 % over twelve nights, so a wider gap means the machine changed
+ * speed between the two measures, and their difference is not the framework's.
+ */
+export const MAXIMUM_CPU_GAP = 0.1;
+
+/** Whether both measures of a pair ran at the same speed. A pair without calibration is kept. */
+export function steadyMachine({ current, reference }: Pair): boolean {
+    const [after, before] = [current.calibration?.cpu_ref_ms, reference.calibration?.cpu_ref_ms];
+
+    return after === undefined || before === undefined || Math.abs(after - before) / Math.min(after, before) <= MAXIMUM_CPU_GAP + EPSILON;
+}
+
+/** The width of the changes of a night, without the two extremes once there are five of them. */
+function spread(changes: number[]): number {
+    const sorted = [...changes].sort((a, b) => a - b);
+    const kept = sorted.length >= 5 ? sorted.slice(1, -1) : sorted;
+
+    return kept[kept.length - 1] - kept[0];
+}
+
+export type MetricFinding = {
+    metric: string;
+    /** Median of the reference measures */
+    reference: number;
+    /** Median of the current measures */
+    current: number;
+    /** Median of the changes of each pair (0.10 = 10 % slower) */
+    change: number;
+    /** The change of each pair, in measuring order: how noisy the night was */
+    changes: number[];
+};
 
 export type Comparison = {
     /** Metrics that grew by more than the tolerance */
     regressions: MetricFinding[];
     /** Metrics that shrank by more than the tolerance: worth knowing, never a failure */
     improvements: MetricFinding[];
-    /** Metrics in the baseline that the current run did not produce: a measure was lost */
+    /** Metrics within the tolerance */
+    steady: MetricFinding[];
+    /** Metrics whose pairs disagree too much to say that there is no regression */
+    inconclusive: MetricFinding[];
+    /** Metrics the reference produced that at least one pair could not compare: a measure was lost */
     missing: string[];
-    /** Metrics the baseline does not know yet */
+    /** Metrics the reference does not know yet */
     added: string[];
 };
 
 /**
- * Compare a run with the baseline. A metric regresses when it grows by more than
- * `tolerance` (0.10 = 10 %) of its baseline. The comparison is on the metric's own scale,
- * so a baseline of 0 never regresses (there is nothing to take a percentage of).
+ * Compare the framework with the previous release, pair by pair.
+ *
+ * Each pair ran on one machine, so its change is the framework's and not the machine's. The
+ * median of the changes is what is judged: one disturbed pair does not decide, a slower
+ * framework is slower in every pair. A median within the tolerance whose pairs spread over more
+ * than twice the tolerance proves nothing, and is not reported as steady. A reference of 0 gives
+ * no percentage and counts as lost.
  */
-export function compareMetrics(current: Metrics, baseline: Metrics, tolerance = 0.1): Comparison {
-    const result: Comparison = { regressions: [], improvements: [], missing: [], added: [] };
+export function comparePairs(pairs: Pair[], tolerance = 0.1): Comparison {
+    const result: Comparison = { regressions: [], improvements: [], steady: [], inconclusive: [], missing: [], added: [] };
+    const known = new Set(pairs.flatMap((pair) => Object.keys(pair.reference.metrics)));
 
-    for (const [metric, before] of Object.entries(baseline)) {
-        const after = current[metric];
+    for (const metric of known) {
+        const usable = pairs.filter((pair) => pair.reference.metrics[metric] > 0 && pair.current.metrics[metric] !== undefined);
 
-        if (after === undefined) {
+        if (usable.length < pairs.length) {
             result.missing.push(metric);
             continue;
         }
 
-        if (before <= 0) {
-            continue;
-        }
+        const changes = usable.map((pair) => (pair.current.metrics[metric] - pair.reference.metrics[metric]) / pair.reference.metrics[metric]);
+        const finding = {
+            metric,
+            reference: median(usable.map((pair) => pair.reference.metrics[metric])),
+            current: median(usable.map((pair) => pair.current.metrics[metric])),
+            change: median(changes),
+            changes,
+        };
 
-        const change = (after - before) / before;
-        const finding = { metric, baseline: before, current: after, change };
-
-        if (change > tolerance + EPSILON) {
+        if (finding.change > tolerance + EPSILON) {
             result.regressions.push(finding);
-        } else if (change < -tolerance - EPSILON) {
+        } else if (spread(changes) > 2 * tolerance + EPSILON) {
+            result.inconclusive.push(finding);
+        } else if (finding.change < -tolerance - EPSILON) {
             result.improvements.push(finding);
+        } else {
+            result.steady.push(finding);
         }
     }
 
-    result.added = Object.keys(current).filter((metric) => ! (metric in baseline));
+    result.added = [...new Set(pairs.flatMap((pair) => Object.keys(pair.current.metrics)))].filter((metric) => ! known.has(metric));
 
     return result;
 }
 
+const percent = (change: number): string => `${change >= 0 ? '+' : ''}${(change * 100).toFixed(1)} %`;
+
 /** A comparison as the lines a CI log shows. */
 export function describeComparison(comparison: Comparison, tolerance = 0.1): string[] {
-    const percent = (change: number): string => `${change >= 0 ? '+' : ''}${(change * 100).toFixed(1)} %`;
-    const lines: string[] = [];
+    const measured = (finding: MetricFinding): string => `${finding.metric}: ${finding.reference} ms -> ${finding.current} ms (${percent(finding.change)}; pairs ${finding.changes.map(percent).join(', ')})`;
 
-    for (const finding of comparison.regressions) {
-        lines.push(`REGRESSION ${finding.metric}: ${finding.baseline} ms -> ${finding.current} ms (${percent(finding.change)}, limit +${(tolerance * 100).toFixed(0)} %)`);
-    }
-
-    for (const metric of comparison.missing) {
-        lines.push(`MISSING ${metric}: in the baseline, not measured by this run`);
-    }
-
-    for (const finding of comparison.improvements) {
-        lines.push(`improved ${finding.metric}: ${finding.baseline} ms -> ${finding.current} ms (${percent(finding.change)})`);
-    }
-
-    for (const metric of comparison.added) {
-        lines.push(`new ${metric}: no baseline yet`);
-    }
-
-    return lines;
+    return [
+        ...comparison.regressions.map((finding) => `REGRESSION ${measured(finding)}, limit +${(tolerance * 100).toFixed(0)} %`),
+        ...comparison.inconclusive.map((finding) => `INCONCLUSIVE ${measured(finding)}: the pairs disagree by more than ${(2 * tolerance * 100).toFixed(0)} points`),
+        ...comparison.missing.map((metric) => `MISSING ${metric}: not measured on both sides of every pair`),
+        ...comparison.improvements.map((finding) => `improved ${measured(finding)}`),
+        ...comparison.steady.map((finding) => `ok ${measured(finding)}`),
+        ...comparison.added.map((metric) => `new ${metric}: the reference does not measure it`),
+    ];
 }
 
 /**
- * The calibration as lines for the CI log: this night's, and the reference night's when it has one.
- * Information only: the machine is not the code, so it never fails a run.
+ * The calibration of both sides as lines for the CI log: whether the machine held still while the
+ * pairs were measured.
  */
-export function describeCalibration(current: Metrics | undefined, baseline: Metrics | undefined): string[] {
-    if (current === undefined) {
-        return [];
-    }
+export function describeCalibration(pairs: Pair[]): string[] {
+    const names = [...new Set(pairs.flatMap((pair) => Object.keys(pair.current.calibration ?? {})))];
 
-    return Object.entries(current).map(([name, value]) => {
-        const before = baseline?.[name];
+    return names.map((name) => {
+        const values = (side: keyof Pair): number[] => pairs.flatMap((pair) => pair[side].calibration?.[name] ?? []);
+        const [current, reference] = [values('current'), values('reference')];
 
-        if (before === undefined || before <= 0) {
-            return `calibration ${name}: ${value} ms`;
+        if (reference.length === 0) {
+            return `calibration ${name}: ${median(current)} ms`;
         }
 
-        const change = (value - before) / before;
-
-        return `calibration ${name}: ${value} ms (reference night ${before} ms, ${change >= 0 ? '+' : ''}${(change * 100).toFixed(1)} %)`;
+        return `calibration ${name}: ${median(current)} ms (reference side ${median(reference)} ms, from ${Math.min(...current, ...reference)} to ${Math.max(...current, ...reference)} ms over the run)`;
     });
 }
 
@@ -258,19 +303,39 @@ export function describeCalibration(current: Metrics | undefined, baseline: Metr
 export type Verdict = { failed: boolean; lines: string[] };
 
 /**
- * Judge a run against its baseline.
- *
- * Without a baseline (the first night, or an expired cache) there is nothing to compare:
- * the run passes and says so, and its numbers become the baseline. A regression, or a
- * metric the run no longer produces, fails.
+ * Judge the pairs of a run. A regression, a lost metric, or a night that cannot tell fails:
+ * too few pairs on a steady machine, or pairs that disagree. Nothing is kept from one night to
+ * the next, so such a failure does not outlive its night.
  */
-export function judgeRun(current: MetricsReport, baseline: MetricsReport | null, tolerance = 0.1): Verdict {
-    if (baseline === null) {
-        return { failed: false, lines: ['No baseline yet: this run becomes the reference.', ...Object.entries(current.metrics).map(([metric, value]) => `${metric}: ${value} ms`), ...describeCalibration(current.calibration, undefined)] };
+export function judgePairs(pairs: Pair[], tolerance = 0.1): Verdict {
+    const kept = pairs.filter(steadyMachine);
+    const dropped = pairs.length - kept.length;
+    const note = dropped > 0 ? [`${dropped} pair(s) set aside: cpu_ref_ms moved by more than ${(MAXIMUM_CPU_GAP * 100).toFixed(0)} % between their two measures`] : [];
+
+    if (kept.length < MINIMUM_PAIRS) {
+        return { failed: true, lines: [`INCONCLUSIVE: ${kept.length} usable pair(s) of ${pairs.length}, at least ${MINIMUM_PAIRS} are needed.`, ...note, ...describeCalibration(pairs)] };
     }
 
-    const comparison = compareMetrics(current.metrics, baseline.metrics, tolerance);
-    const lines = [`Baseline of ${baseline.measuredAt} (run ${baseline.run})`, ...describeComparison(comparison, tolerance), ...describeCalibration(current.calibration, baseline.calibration)];
+    const comparison = comparePairs(kept, tolerance);
+    const compared = comparison.regressions.length + comparison.improvements.length + comparison.steady.length + comparison.inconclusive.length;
 
-    return { failed: comparison.regressions.length > 0 || comparison.missing.length > 0, lines };
+    return {
+        failed: comparison.regressions.length > 0 || comparison.inconclusive.length > 0 || comparison.missing.length > 0 || compared === 0,
+        lines: [`${kept.length} pairs, each on this machine`, ...note, ...describeComparison(comparison, tolerance), ...describeCalibration(pairs)],
+    };
+}
+
+/**
+ * The release to compare with: the highest stable tag whose shipped code is not the one under
+ * test. On the nightly, which runs the released branch, that is the previous release.
+ *
+ * @param tags    every tag of the repository, in any order
+ * @param differs whether the shipped code of a tag differs from the code under test
+ */
+export function referenceRelease(tags: string[], differs: (tag: string) => boolean): string | null {
+    const stable = tags.filter((tag) => /^v\d+\.\d+\.\d+$/.test(tag));
+
+    stable.sort((a, b) => b.localeCompare(a, 'en', { numeric: true }));
+
+    return stable.find(differs) ?? null;
 }
