@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased](https://github.com/Pollora/framework/compare/v13.45.3...develop)
 
+### Changed
+
+- **`IsolatesWordPressHooks`: a handler given to `Schedule::call()` as a string or `[class, method]` is no longer kept for the next test.** It now goes with the application that declared it, as a closure handler already did, and the next declaration of its event attaches it again. A handler declared by code that runs once per process outside the WordPress load, such as a file first included during a test, is not declared again: move the declaration to a service provider. Handlers hooked while WordPress loaded are kept as before.
+- **The trait restores what `pollora/roles` and `pollora/schedule` hook once per process through the packages' own `Role::restoreHooks()` and `Schedule::restoreHooks()`**, instead of recognising their internal classes. This also brings back, after a test, the Action Scheduler watchers of the scheduler and a role refresh still waiting for its hook, which were removed with the test. Requires `pollora/roles` ^0.2.4 and `pollora/schedule` ^1.1: a project that held one of them at an older version must update it.
+
 ## [v13.45.3](https://github.com/Pollora/framework/compare/v13.45.2...v13.45.3) - 2026-12-06
 
 ### Changed
