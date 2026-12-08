@@ -8,8 +8,9 @@ declare(strict_types=1);
  * The nightly timings (boot, thumbnail) move with the machine the job lands on: the same commit
  * measured 40 ms one night and 73 ms the next. These two numbers say how fast the machine was:
  * `cpu_ref_ms` is a chain of hashes (processor), `fs_ref_ms` writes and reads a few hundred small
- * files (disk and file system). They are recorded with the metrics and printed by the comparison,
- * never judged: they exist to learn whether the timings can be told apart from the machine.
+ * files (disk and file system). They are recorded with the metrics and printed by the comparison.
+ * No single one of them follows every timing from one machine to another, so the comparison never
+ * crosses machines; `cpu_ref_ms` only tells whether the machine changed speed within a pair.
  */
 $start = hrtime(true);
 $digest = '';

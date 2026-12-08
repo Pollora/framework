@@ -7,10 +7,11 @@ import { artisan, homeUrl, runId, wp } from '../support/site';
 /**
  * PERF-07: boot, cold discovery and thumbnail generation, measured every night.
  *
- * It writes ./test-results/perf-metrics.json (override with E2E_PERF_OUT); bin/perf-compare.ts
- * compares that file with the last good night's and fails past 10 %. Skipped unless
- * E2E_PERF=1: the ordinary suite measures nothing here, and a timing taken in the middle of
- * a run that does other things would mean little. Run it on its own:
+ * It writes ./test-results/perf-metrics.json (override with E2E_PERF_OUT). On the nightly,
+ * bin/perf-paired.sh runs it turn by turn for this framework and for the previous release on the
+ * same machine, and bin/perf-compare.ts fails past 10 %. Skipped unless E2E_PERF=1: the
+ * ordinary suite measures nothing here, and a timing taken in the middle of a run that does
+ * other things would mean little. Run it on its own:
  *
  *   E2E_PERF=1 npx playwright test perf-metrics
  *
@@ -23,8 +24,8 @@ import { artisan, homeUrl, runId, wp } from '../support/site';
  *
  * Next to them the report carries `calibration`: how fast this machine ran two fixed pieces of work
  * (cpu_ref_ms, fs_ref_ms). The shared runners differ by up to a factor of two from one night to the
- * next, which the comparison cannot tell from a regression; these are recorded to find out how the
- * timings follow the machine. They are printed, never judged.
+ * next, so a timing is only ever compared with one taken on the same machine. The calibration
+ * shows whether that machine held still: a pair measured at two speeds is set aside.
  */
 const out = process.env.E2E_PERF_OUT ?? './test-results/perf-metrics.json';
 const warmRuns = 7;
