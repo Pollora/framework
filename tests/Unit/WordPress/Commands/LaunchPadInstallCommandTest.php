@@ -25,6 +25,28 @@ function noSaltsToWrite(): SaltsService
     return $salts;
 }
 
+/** The test process has no TTY of its own: say whether the command has one. */
+function installCommandOnTerminal(InstallationService $installation, DatabaseService $database, bool $terminal): LaunchPadInstallCommand
+{
+    return new class($installation, $database, noSaltsToWrite(), $terminal) extends LaunchPadInstallCommand
+    {
+        public function __construct(InstallationService $installation, DatabaseService $database, SaltsService $salts, private readonly bool $terminal)
+        {
+            parent::__construct($installation, $database, $salts);
+
+            // Laravel reads the signature from the class's own attributes
+            $original = new LaunchPadInstallCommand($installation, $database, $salts);
+            $this->setName('pollora:install');
+            $this->setDefinition($original->getDefinition());
+        }
+
+        protected function hasTerminal(): bool
+        {
+            return $this->terminal;
+        }
+    };
+}
+
 /**
  * Run pollora:install against a console application where pollora:make:theme and
  * migrate are replaced by commands recording the input they receive.
@@ -32,7 +54,7 @@ function noSaltsToWrite(): SaltsService
  * @param  array<string, mixed>  $parameters
  * @return array{exit: int, theme: array<string, mixed>|null, migrate: array<string, mixed>|null, config: InstallationConfig|null, output: string}
  */
-function runInstallCommand(array $parameters, bool $interactive, int $migrateExit = 0, int $themeExit = 0): array
+function runInstallCommand(array $parameters, bool $interactive, int $migrateExit = 0, int $themeExit = 0, bool $terminal = true): array
 {
     $config = null;
     $installation = Mockery::mock(InstallationService::class);
@@ -106,7 +128,9 @@ function runInstallCommand(array $parameters, bool $interactive, int $migrateExi
     $application = new Application($container, new Dispatcher($container), 'testing');
     $application->setAutoExit(false);
 
-    foreach ([new LaunchPadInstallCommand($installation, $database, noSaltsToWrite()), $recorder, $migrate] as $command) {
+    $install = installCommandOnTerminal($installation, $database, $terminal);
+
+    foreach ([$install, $recorder, $migrate] as $command) {
         $command->setLaravel($container);
         $application->addCommand($command);
     }
@@ -157,6 +181,31 @@ describe('pollora:install theme generation', function (): void {
         $result = runInstallCommand($this->installOptions, interactive: true);
 
         expect($result['theme']['name'])->toBeNull();
+    });
+});
+
+describe('pollora:install without a terminal', function (): void {
+    beforeEach(function (): void {
+        Brain\Monkey\Functions\when('admin_url')->justReturn('https://example.test/wp-admin/');
+    });
+
+    it('installs with the defaults instead of asking questions nobody can answer', function (): void {
+        // Composer runs post-create-project-cmd without a terminal while the input
+        // stays interactive: Prompts then fails on the first required question
+        $result = runInstallCommand([], interactive: true, terminal: false);
+
+        expect($result['exit'])->toBe(0)
+            ->and($result['config']->title)->toBe('Acme Site')
+            ->and($result['theme'])->toBe(['name' => 'default', 'interactive' => false, 'activate' => true])
+            ->and($result['output'])->toContain('generated, shown only once');
+    });
+
+    it('keeps the options it was given', function (): void {
+        $result = runInstallCommand(['--title' => 'Acme', '--admin-password' => 'secret123', '--theme' => 'acme'], interactive: true, terminal: false);
+
+        expect($result['config']->title)->toBe('Acme')
+            ->and($result['theme']['name'])->toBe('acme')
+            ->and($result['output'])->not->toContain('generated, shown only once');
     });
 });
 

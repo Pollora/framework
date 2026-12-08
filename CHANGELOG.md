@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased](https://github.com/Pollora/framework/compare/v13.45.4...develop)
 
+### Fixed
+
+- **`pollora:install` no longer fails with "Site title is required" when there is no terminal.** Composer runs its scripts without one, so `composer create-project` and `ddev composer create-project` stopped there when the database was already reachable, as did a CI job or a piped run without `--no-interaction`. Without a terminal the command now installs as with `--no-interaction`: options given are kept, the others take their defaults, the `default` theme is generated, and a generated admin password is printed once, in that output.
+
 ## [v13.45.4](https://github.com/Pollora/framework/compare/v13.45.3...v13.45.4) - 2026-12-08
 
 ### Changed
