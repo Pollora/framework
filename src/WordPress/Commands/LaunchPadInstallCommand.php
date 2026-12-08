@@ -62,6 +62,13 @@ class LaunchPadInstallCommand extends Command
             return self::FAILURE;
         }
 
+        // Composer runs post-create-project-cmd without a terminal, as do CI and
+        // pipes, while the input stays interactive. Laravel Prompts then answers
+        // each question with its default and fails on the first required one
+        if (! $this->hasTerminal()) {
+            $this->input->setInteractive(false);
+        }
+
         try {
             if ($this->installationService->isInstalled()) {
                 if (! $installMode) {
@@ -202,6 +209,14 @@ class LaunchPadInstallCommand extends Command
         }
 
         return $arguments;
+    }
+
+    /**
+     * Whether someone can answer a question on STDIN.
+     */
+    protected function hasTerminal(): bool
+    {
+        return defined('STDIN') && stream_isatty(STDIN);
     }
 
     /**
