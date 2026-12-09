@@ -12,9 +12,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - **The patch that renames `__()` in `php-stubs/wordpress-stubs` applies to the stubs 7.2.0 as well as to 7.1.x.** 7.2.0, released on 2026-12-08, added two `@phpstan-param` lines above `__()`, so the patch (three lines of context before the change) no longer applied and `composer install` stopped with "No available patcher was able to apply patch" wherever the newest stubs were resolved, a project that requires the stubs next to Pollora included. The new patch keeps one line of context on each side. `composer.json` and `patches.lock.json` point at it. While `pollora/colt` 11.1.0 still declares the old patch, the framework ignores the patches of that dependency (`extra.composer-patches.ignore-dependency-patches`), which is the same patch it applies itself; colt 11.1.1 carries the new one.
-
-### Fixed
-
 - **`pollora:install` no longer fails with "Site title is required" when there is no terminal.** Composer runs its scripts without one, so `composer create-project` and `ddev composer create-project` stopped there when the database was already reachable, as did a CI job or a piped run without `--no-interaction`. Without a terminal the command now installs as with `--no-interaction`: options given are kept, the others take their defaults, the `default` theme is generated, and a generated admin password is printed once, in that output.
 
 ## [v13.45.4](https://github.com/Pollora/framework/compare/v13.45.3...v13.45.4) - 2026-12-08
