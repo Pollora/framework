@@ -1,5 +1,5 @@
 {
-    "_hash": "4b6183d823ab6add076af810111b2301102ed781074b5b2d41e295aa47e37ea0",
+    "_hash": "3188173360c01e04d5c951ec6583d04c3c22ef43f550150279a7776e0675805a",
     "patches": {
         "johnpbloch/wordpress-core": [
             {
@@ -17,8 +17,8 @@
             {
                 "package": "php-stubs/wordpress-stubs",
                 "description": "Rename __ to __wp so Laravel can declare __()",
-                "url": "https://raw.githubusercontent.com/Pollora/framework/b26034b3306c96098f756c0ca80631a596db25c9/patches/wordpress-stubs.patch",
-                "sha256": "5374bec5ea271947b027cc9801b32f06fab21d637b586c852ad5ee730e4e534f",
+                "url": "https://raw.githubusercontent.com/Pollora/framework/df6dc22761e0d3b6d108b092d6dfb59e26b7febe/patches/wordpress-stubs.patch",
+                "sha256": "20cf27083a6af5d43420286d3fa6d904d53d7ed0dab6fa9bde3232cd21bf6eec",
                 "depth": 1,
                 "extra": {
                     "provenance": "root"
