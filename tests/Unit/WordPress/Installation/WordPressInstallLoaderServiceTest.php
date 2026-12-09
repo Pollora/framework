@@ -46,6 +46,33 @@ describe('WordPressInstallLoaderService', function (): void {
         expect($loaded)->toBe($http);
     });
 
+    it('loads the HTML API wp-settings.php loads, which wp_kses() uses since WordPress 7.2', function (): void {
+        // wp-settings.php, in this order.
+        $htmlApi = [
+            '/html-api/html5-named-character-references.php',
+            '/html-api/class-wp-html-attribute-token.php',
+            '/html-api/class-wp-html-span.php',
+            '/html-api/class-wp-html-doctype-info.php',
+            '/html-api/class-wp-html-text-replacement.php',
+            '/html-api/class-wp-html-decoder.php',
+            '/html-api/class-wp-html-tag-processor.php',
+            '/html-api/class-wp-html-unsupported-exception.php',
+            '/html-api/class-wp-html-active-formatting-elements.php',
+            '/html-api/class-wp-html-open-elements.php',
+            '/html-api/class-wp-html-token.php',
+            '/html-api/class-wp-html-stack-event.php',
+            '/html-api/class-wp-html-processor-state.php',
+            '/html-api/class-wp-html-processor.php',
+        ];
+
+        $loaded = array_values(array_filter(
+            installLoaderClasses(),
+            fn (string $class): bool => str_starts_with($class, '/html-api/')
+        ));
+
+        expect($loaded)->toBe($htmlApi);
+    });
+
     it('lists every class file once', function (): void {
         $classes = installLoaderClasses();
 

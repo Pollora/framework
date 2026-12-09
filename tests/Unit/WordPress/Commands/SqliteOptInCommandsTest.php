@@ -10,7 +10,6 @@ use Illuminate\Container\Container;
 use Illuminate\Events\Dispatcher;
 use Pollora\Services\WordPress\Installation\DatabaseService;
 use Pollora\Services\WordPress\Installation\InstallationService;
-use Pollora\WordPress\Commands\LaunchPadInstallCommand;
 use Pollora\WordPress\Commands\LaunchPadSetupCommand;
 use Pollora\WordPress\SqliteIntegration;
 use Symfony\Component\Console\Input\ArrayInput;
@@ -87,7 +86,7 @@ function runSqliteInstall(array $parameters, string $project, ?DatabaseService $
     $application = new Application($container, new Dispatcher($container), 'testing');
     $application->setAutoExit(false);
 
-    $command = new LaunchPadInstallCommand($installation, $database, noSaltsToWrite());
+    $command = installCommandOnTerminal($installation, $database, terminal: $interactive);
     $command->setLaravel($container);
 
     $application->addCommand($command);

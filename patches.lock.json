@@ -1,12 +1,12 @@
 {
-    "_hash": "4b6183d823ab6add076af810111b2301102ed781074b5b2d41e295aa47e37ea0",
+    "_hash": "80615b7d68d2c7fc9cc64fc33c77bbd23bc2cbc745ac118d8ac4a7e772831e75",
     "patches": {
         "johnpbloch/wordpress-core": [
             {
                 "package": "johnpbloch/wordpress-core",
                 "description": "Patch __ method in l10n to stop conflicting with Laravel",
-                "url": "https://raw.githubusercontent.com/Pollora/framework/5681565cb42923cdec3b1c0e855a2721b8bc3724/patches/wordpress-core.patch",
-                "sha256": "e54909905a89c376f68b0dc4988d7e48bea9929491675bab232eab068c929b33",
+                "url": "https://raw.githubusercontent.com/Pollora/framework/6ce98924e4f32fe0e446fe91467562dfbd3c735a/patches/wordpress-core.patch",
+                "sha256": "c52fb646b9b5f1d58fc48e964fbe003219b3fb4f5da6bb9a4438e79b8561ad76",
                 "depth": 1,
                 "extra": {
                     "provenance": "root"
@@ -17,8 +17,8 @@
             {
                 "package": "php-stubs/wordpress-stubs",
                 "description": "Rename __ to __wp so Laravel can declare __()",
-                "url": "https://raw.githubusercontent.com/Pollora/framework/b26034b3306c96098f756c0ca80631a596db25c9/patches/wordpress-stubs.patch",
-                "sha256": "5374bec5ea271947b027cc9801b32f06fab21d637b586c852ad5ee730e4e534f",
+                "url": "https://raw.githubusercontent.com/Pollora/framework/df6dc22761e0d3b6d108b092d6dfb59e26b7febe/patches/wordpress-stubs.patch",
+                "sha256": "20cf27083a6af5d43420286d3fa6d904d53d7ed0dab6fa9bde3232cd21bf6eec",
                 "depth": 1,
                 "extra": {
                     "provenance": "root"

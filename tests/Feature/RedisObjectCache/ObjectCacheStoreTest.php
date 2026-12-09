@@ -167,7 +167,9 @@ it('reads a missing key as null without a warning', function (): void {
 });
 
 it('stores for one second, not for none', function (): void {
-    $store = laravelStore();
+    // Expiry is counted in whole seconds: on the system clock, the entry is gone when
+    // the second turns between the write and the read.
+    $store = new ObjectCacheStore(Caches::make(new InMemoryCacheStore(new FrozenClock)), 'laravel');
 
     expect($store->put('k', 'v', 1))->toBeTrue()
         ->and($store->get('k'))->toBe('v');
@@ -226,7 +228,9 @@ it('does not touch an entry another process deleted', function (): void {
 });
 
 it('adds for one second, not for none', function (): void {
-    $store = laravelStore();
+    // Expiry is counted in whole seconds: on the system clock, the entry is gone when
+    // the second turns between the write and the read.
+    $store = new ObjectCacheStore(Caches::make(new InMemoryCacheStore(new FrozenClock)), 'laravel');
 
     expect($store->add('k', 'v', 1))->toBeTrue()
         ->and($store->get('k'))->toBe('v');
