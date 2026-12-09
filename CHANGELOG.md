@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased](https://github.com/Pollora/framework/compare/v13.45.5...develop)
 
+### Changed
+
+- **Requires Laravel 13.46.** The `illuminate/*` packages are required at `^13.46` (they were `^13.45`), and the framework follows Laravel's line. The test suite and static analysis pass against Laravel 13.46.0, and the suite passes with the packages held at their lowest allowed versions. A project that keeps `laravel/framework` below 13.46 must update it. Nothing the framework overrides changed behaviour in 13.46: Laravel 13.46 reverts its 13.45 handling of `withoutMiddleware()` for middleware given with parameters, which the session middleware the framework removes from some routes (plain class names) never relied on.
+
 ## [v13.45.5](https://github.com/Pollora/framework/compare/v13.45.4...v13.45.5) - 2026-12-09
 
 ### Fixed
