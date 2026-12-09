@@ -12,6 +12,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **The patch that renames `__()` in WordPress core applies to WordPress 7.2.0 as well as to 7.1.x.** WordPress 7.2 added two `@phpstan-param` lines above `__()` in `wp-includes/l10n.php`, so the patch, with three lines of context before the change, no longer applied and `composer install` stopped with "No available patcher was able to apply patch" for `johnpbloch/wordpress-core` 7.2.0: a new project, or an update of WordPress to 7.2, on a Pollora that carries the old patch. The new patch keeps one line of context on each side and was checked on WordPress 7.1.0, 7.1.5 and 7.2.0. `composer.json` and `patches.lock.json` point at it. A project that updates WordPress to 7.2 must also update `pollora/framework` to the release that carries this change; the earlier releases keep the old patch.
 - **`pollora:install` no longer stops with `Class "WP_HTML_Tag_Processor" not found` on WordPress 7.2.** `wp_kses()` parses with the HTML API since 7.2, and `wp_install()` reaches it through `sanitize_option()` while it fills the options table; the minimal WordPress that the install command loads by hand did not include the HTML API. It now loads the same files, in the same order, as `wp-settings.php`.
 
+### Changed
+
+- Development only: the Block Bindings browser test finds the open menus by visibility, since the editor shipped with WordPress 7.2 no longer marks an open menu `data-open="true"`. With the three changes above, the whole browser suite (Chromium, Firefox and WebKit) passes on a site running WordPress 7.2.0.
+
 ## [v13.45.5](https://github.com/Pollora/framework/compare/v13.45.4...v13.45.5) - 2026-12-09
 
 ### Fixed
