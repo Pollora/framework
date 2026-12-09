@@ -114,7 +114,7 @@ test.describe('Block Bindings', () => {
         await panel.getByRole('button', { name: /content/i }).click();
 
         // The menus open on hover and move under the pointer: a forced click is the stable one
-        const openMenus = page.locator('[role=menu][data-open="true"]');
+        const openMenus = page.locator('[role=menu]:visible');
         await openMenus.getByRole('menuitem', { name: 'E2E Event' }).click();
         const fields = openMenus.last();
         await expect(fields.locator('[role^=menuitem]')).toHaveText([/Seats/, /Booking link/]);
