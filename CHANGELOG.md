@@ -5,7 +5,14 @@ All notable changes to the Pollora framework will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased](https://github.com/Pollora/framework/compare/v13.45.5...develop)
+## [Unreleased](https://github.com/Pollora/framework/compare/v13.46.0...develop)
+
+## [v13.46.0](https://github.com/Pollora/framework/compare/v13.45.5...v13.46.0) - 2026-12-09
+
+### Changed
+
+- **Requires Laravel 13.46.** The `illuminate/*` packages are required at `^13.46` (they were `^13.45`), and the framework follows Laravel's line. The test suite and static analysis pass against Laravel 13.46.0, and the suite passes with the packages held at their lowest allowed versions. A project that keeps `laravel/framework` below 13.46 must update it. Nothing the framework overrides changed behaviour in 13.46: Laravel 13.46 reverts its 13.45 handling of `withoutMiddleware()` for middleware given with parameters, which the session middleware the framework removes from some routes (plain class names) never relied on.
+- Development only: the Block Bindings browser test finds the open menus by visibility, since the editor shipped with WordPress 7.2 no longer marks an open menu `data-open="true"`. With it, the whole browser suite (Chromium, Firefox and WebKit) passes on a site running WordPress 7.2.0.
 
 ## [v13.45.5](https://github.com/Pollora/framework/compare/v13.45.4...v13.45.5) - 2026-12-09
 
