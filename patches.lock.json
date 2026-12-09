@@ -1,12 +1,12 @@
 {
-    "_hash": "3188173360c01e04d5c951ec6583d04c3c22ef43f550150279a7776e0675805a",
+    "_hash": "80615b7d68d2c7fc9cc64fc33c77bbd23bc2cbc745ac118d8ac4a7e772831e75",
     "patches": {
         "johnpbloch/wordpress-core": [
             {
                 "package": "johnpbloch/wordpress-core",
                 "description": "Patch __ method in l10n to stop conflicting with Laravel",
-                "url": "https://raw.githubusercontent.com/Pollora/framework/5681565cb42923cdec3b1c0e855a2721b8bc3724/patches/wordpress-core.patch",
-                "sha256": "e54909905a89c376f68b0dc4988d7e48bea9929491675bab232eab068c929b33",
+                "url": "https://raw.githubusercontent.com/Pollora/framework/6ce98924e4f32fe0e446fe91467562dfbd3c735a/patches/wordpress-core.patch",
+                "sha256": "c52fb646b9b5f1d58fc48e964fbe003219b3fb4f5da6bb9a4438e79b8561ad76",
                 "depth": 1,
                 "extra": {
                     "provenance": "root"
