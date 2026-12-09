@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased](https://github.com/Pollora/framework/compare/v13.45.5...develop)
 
+### Changed
+
+- Development only: the Block Bindings browser test finds the open menus by visibility, since the editor shipped with WordPress 7.2 no longer marks an open menu `data-open="true"`. With it, the whole browser suite (Chromium, Firefox and WebKit) passes on a site running WordPress 7.2.0.
+
 ## [v13.45.5](https://github.com/Pollora/framework/compare/v13.45.4...v13.45.5) - 2026-12-09
 
 ### Fixed
