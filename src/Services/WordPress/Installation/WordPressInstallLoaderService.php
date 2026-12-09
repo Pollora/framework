@@ -55,6 +55,23 @@ class WordPressInstallLoaderService
         '/class-wp-role.php',
         '/class-wp-user.php',
         '/class-wp-post.php',
+        // The HTML API, in the order wp-settings.php loads it: since WordPress
+        // 7.2 wp_kses() parses with it, and sanitize_option() calls wp_kses_data()
+        // while wp_install() fills the options table.
+        '/html-api/html5-named-character-references.php',
+        '/html-api/class-wp-html-attribute-token.php',
+        '/html-api/class-wp-html-span.php',
+        '/html-api/class-wp-html-doctype-info.php',
+        '/html-api/class-wp-html-text-replacement.php',
+        '/html-api/class-wp-html-decoder.php',
+        '/html-api/class-wp-html-tag-processor.php',
+        '/html-api/class-wp-html-unsupported-exception.php',
+        '/html-api/class-wp-html-active-formatting-elements.php',
+        '/html-api/class-wp-html-open-elements.php',
+        '/html-api/class-wp-html-token.php',
+        '/html-api/class-wp-html-stack-event.php',
+        '/html-api/class-wp-html-processor-state.php',
+        '/html-api/class-wp-html-processor.php',
         // The HTTP stack, in the order wp-settings.php loads it: wp_install()
         // calls wp_remote_get() on the site URL, and WP_Http builds a
         // WP_Http_Cookie for every Set-Cookie header it gets back.
