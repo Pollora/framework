@@ -55,12 +55,6 @@ parameters:
 			path: src/Services/WordPress/Installation/WordPressInstallLoaderService.php
 
 		-
-			message: '#^Access to an undefined property WP_Post\:\:\$children\.$#'
-			identifier: property.notFound
-			count: 2
-			path: src/Support/RecursiveMenuIterator.php
-
-		-
 			message: '#^Constant WPINC not found\.$#'
 			identifier: constant.notFound
 			count: 1
