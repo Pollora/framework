@@ -9,6 +9,7 @@ use Pollora\Discovery\Domain\Contracts\DiscoveryCacheInterface;
 use Pollora\Discovery\Domain\Contracts\DiscoveryItemsInterface;
 use Pollora\Discovery\Domain\Contracts\DiscoveryLocationInterface;
 use Pollora\Discovery\Domain\Models\DiscoveryItems;
+use Pollora\Support\Domain\Value;
 
 /**
  * Laravel Discovery Cache
@@ -65,7 +66,7 @@ final readonly class LaravelDiscoveryCache implements DiscoveryCacheInterface
         // Unserialize the cached data
         if (is_array($cached)) {
             $items = new DiscoveryItems;
-            $items->__unserialize($cached);
+            $items->__unserialize(array_map(Value::array(...), Value::map($cached)));
 
             return $items;
         }

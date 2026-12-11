@@ -11,6 +11,7 @@ use Pollora\Console\Support\ConsoleInput;
 use Pollora\Role\Application\Services\RoleDefinitionBuilder;
 use Pollora\Role\Application\Services\RoleRegistry;
 use Pollora\Role\Domain\Contracts\RoleStoreInterface;
+use Pollora\Support\Domain\Value;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
@@ -64,7 +65,7 @@ class RoleImportCommand extends AbstractGeneratorCommand
 
         $this->import = [
             'slug' => $slug,
-            'label' => (string) ($stored[$slug]['name'] ?? Str::headline($slug)),
+            'label' => Value::string($stored[$slug]['name'] ?? Str::headline($slug)),
             'inherits' => $inherits,
             'grants' => array_values(array_diff($granted, $parent)),
             'without' => array_values(array_diff($parent, $granted)),

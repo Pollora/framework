@@ -103,4 +103,18 @@ describe('Pattern', function (): void {
         expect($pattern->getDescription())->toBe('Created from array');
         expect($pattern->getCategories())->toBe(['test']);
     });
+
+    it('keeps only the strings of a list and reads the viewport width as an integer', function (): void {
+        $pattern = Pattern::fromArray([
+            'slug' => 'from/loose',
+            'title' => 'Loose',
+            'keywords' => ['a', 3, 'b'],
+            'viewportWidth' => '1200',
+            'inserter' => 0,
+        ], '');
+
+        expect($pattern->getKeywords())->toBe(['a', 'b'])
+            ->and($pattern->toArray()['viewportWidth'])->toBe(1200)
+            ->and($pattern->toArray()['inserter'])->toBeFalse();
+    });
 });

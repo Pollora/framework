@@ -31,6 +31,7 @@ use Pollora\Role\Infrastructure\Laravel\Console\RoleMakeCommand;
 use Pollora\Role\Infrastructure\Laravel\Console\RolePruneCommand;
 use Pollora\Role\Infrastructure\Laravel\Console\RoleShowCommand;
 use Pollora\Role\Infrastructure\Services\RoleDiscovery;
+use Pollora\Support\Domain\Value;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -125,6 +126,6 @@ class RoleServiceProvider extends ServiceProvider
      */
     private function superRoles(): array
     {
-        return array_values((array) $this->app->make('config')->get('roles.super_roles', ['administrator']));
+        return Value::stringList((array) $this->app->make('config')->get('roles.super_roles', ['administrator']));
     }
 }

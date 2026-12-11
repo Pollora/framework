@@ -8,6 +8,7 @@ use Illuminate\Auth\AuthManager;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
+use Pollora\Support\Domain\Value;
 
 /**
  * Service provider for WordPress authentication integration.
@@ -43,7 +44,7 @@ class AuthServiceProvider extends ServiceProvider
     protected function registerWordPressAuthDriver(AuthManager $auth): void
     {
         $auth->extend('wp', function (Application $app, string $name, array $config) use ($auth): WordPressGuard {
-            $provider = $auth->createUserProvider($config['provider'] ?? null);
+            $provider = $auth->createUserProvider(Value::nullableString($config['provider'] ?? null));
 
             return new WordPressGuard($provider);
         });
@@ -65,7 +66,7 @@ class AuthServiceProvider extends ServiceProvider
      */
     protected function createWordPressGuard(AuthManager $auth, array $config): WordPressGuard
     {
-        $provider = $auth->createUserProvider($config['provider'] ?? null);
+        $provider = $auth->createUserProvider(Value::nullableString($config['provider'] ?? null));
 
         return new WordPressGuard($provider);
     }

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Pollora\Testing;
 
+use Pollora\Support\Domain\Value;
+
 /**
  * The hooks of WordPress at one moment: the callbacks of `$wp_filter`, and how often each action and filter ran.
  *
@@ -20,13 +22,36 @@ final readonly class WordPressHookState
      */
     private function __construct(private array $hooks, private array $actions, private array $filters) {}
 
+    /**
+     * Counts by name, as WordPress keeps them in `$wp_actions` and `$wp_filters`.
+     *
+     * @return array<string, int>
+     */
+    private static function counts(mixed $counts): array
+    {
+        $normalized = [];
+
+        foreach (Value::array($counts) as $name => $count) {
+            $normalized[(string) $name] = Value::int($count);
+        }
+
+        return $normalized;
+    }
+
+    private function setHook(string $name, \WP_Hook $hook): void
+    {
+        $filters = Value::array($GLOBALS['wp_filter'] ?? null);
+        $filters[$name] = $hook;
+        $GLOBALS['wp_filter'] = $filters;
+    }
+
     public static function capture(): self
     {
         return new self(
             // Hooks set before plugin.php was included are still arrays: the load turns them into WP_Hook
-            self::copy(array_filter($GLOBALS['wp_filter'] ?? [], static fn (mixed $hook): bool => $hook instanceof \WP_Hook)),
-            $GLOBALS['wp_actions'] ?? [],
-            $GLOBALS['wp_filters'] ?? [],
+            self::copy(array_filter(Value::array($GLOBALS['wp_filter'] ?? null), static fn (mixed $hook): bool => $hook instanceof \WP_Hook)),
+            self::counts($GLOBALS['wp_actions'] ?? null),
+            self::counts($GLOBALS['wp_filters'] ?? null),
         );
     }
 
@@ -112,7 +137,7 @@ final readonly class WordPressHookState
      */
     public function runCallbacksAddedTo(string $action): void
     {
-        $hook = $GLOBALS['wp_filter'][$action] ?? null;
+        $hook = Value::array($GLOBALS['wp_filter'] ?? null)[$action] ?? null;
 
         if (! $hook instanceof \WP_Hook) {
             return;
@@ -130,13 +155,17 @@ final readonly class WordPressHookState
             return;
         }
 
-        $GLOBALS['wp_filter'][$action] = $added;
-        $GLOBALS['wp_current_filter'][] = $action;
+        $this->setHook($action, $added);
+        $stack = Value::array($GLOBALS['wp_current_filter'] ?? null);
+        $stack[] = $action;
+        $GLOBALS['wp_current_filter'] = $stack;
 
         try {
             $added->do_action(['']);
         } finally {
-            array_pop($GLOBALS['wp_current_filter']);
+            $stack = Value::array($GLOBALS['wp_current_filter'] ?? null);
+            array_pop($stack);
+            $GLOBALS['wp_current_filter'] = $stack;
 
             // What the callbacks hooked into the action they were running in
             foreach ($added->callbacks as $priority => $callbacks) {
@@ -147,7 +176,7 @@ final readonly class WordPressHookState
                 }
             }
 
-            $GLOBALS['wp_filter'][$action] = $hook;
+            $this->setHook($action, $hook);
         }
     }
 
@@ -159,7 +188,7 @@ final readonly class WordPressHookState
     public function removeRegisteredAgain(self $since): void
     {
         foreach ($this->hooks as $name => $hook) {
-            $current = $GLOBALS['wp_filter'][$name] ?? null;
+            $current = Value::array($GLOBALS['wp_filter'] ?? null)[$name] ?? null;
 
             if (! $current instanceof \WP_Hook) {
                 continue;
@@ -203,7 +232,7 @@ final readonly class WordPressHookState
             $callback = [$callback, '__invoke'];
         }
 
-        if (! is_array($callback) || ! is_object($callback[0] ?? null) || ! method_exists($callback[0], $callback[1])) {
+        if (! is_array($callback) || ! is_object($callback[0] ?? null) || ! is_string($callback[1] ?? null) || ! method_exists($callback[0], $callback[1])) {
             return null;
         }
 
@@ -232,7 +261,7 @@ final readonly class WordPressHookState
             return $callback::class.'::__invoke';
         }
 
-        return \is_array($callback) && \is_object($callback[0] ?? null) ? $callback[0]::class.'::'.$callback[1] : null;
+        return \is_array($callback) && \is_object($callback[0] ?? null) ? $callback[0]::class.'::'.Value::string($callback[1] ?? '') : null;
     }
 
     /**

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Pollora\VersionCheck\UI\Http;
 
+use Pollora\Support\Domain\Value;
 use Pollora\VersionCheck\Domain\Services\VersionComparator;
 
 /**
@@ -70,10 +71,12 @@ class SiteHealthCheck
      */
     public function addTests(array $tests): array
     {
-        $tests['direct']['pollora_update'] = [
+        $direct = Value::map($tests['direct'] ?? []);
+        $direct['pollora_update'] = [
             'label' => __('Pollora is up to date', 'pollora'),
             'test' => $this->testVersionStatus(...),
         ];
+        $tests['direct'] = $direct;
 
         return $tests;
     }

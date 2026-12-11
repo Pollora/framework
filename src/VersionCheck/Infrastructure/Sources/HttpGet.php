@@ -63,8 +63,8 @@ class HttpGet
      * The comparison is textual: nothing depends on how the transport would read
      * a URL written another way.
      *
-     * @param  array<string, mixed>  $arguments
-     * @return mixed What wp_remote_get() answered last
+     * @param  array{timeout: int, headers: array<string, string>}  $arguments
+     * @return array<mixed>|\WP_Error What wp_remote_get() answered last
      */
     private function getWithinOrigin(string $url, #[\SensitiveParameter] array $arguments): mixed
     {

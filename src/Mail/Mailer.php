@@ -10,6 +10,7 @@ use Illuminate\Mail\SentMessage;
 use Illuminate\Support\Facades\Mail;
 use Pollora\Container\Domain\ServiceLocator;
 use Pollora\Hook\Domain\Contract\Filter;
+use Pollora\Support\Domain\Value;
 
 /**
  * Class Mailer
@@ -107,11 +108,13 @@ class Mailer
         $mailData = $this->filter->apply('wp_mail', ['to' => $to, 'subject' => $subject, 'message' => $message, 'headers' => $headers, 'attachments' => $attachments]);
 
         // Extract filtered values with fallbacks to original values
-        $to = $mailData['to'] ?? $to;
-        $subject = $mailData['subject'] ?? $subject;
-        $message = $mailData['message'] ?? $message;
-        $headers = $mailData['headers'] ?? $headers;
-        $attachments = $mailData['attachments'] ?? $attachments;
+        $mailData = Value::map($mailData);
+
+        $to = $this->stringOrList($mailData['to'] ?? null, $to);
+        $subject = Value::string($mailData['subject'] ?? null, $subject);
+        $message = Value::string($mailData['message'] ?? null, $message);
+        $headers = $this->stringOrList($mailData['headers'] ?? null, $headers);
+        $attachments = $this->stringOrList($mailData['attachments'] ?? null, $attachments);
 
         try {
             return Mail::html($message, function (Message $mail) use ($to, $subject, $headers, $attachments): void {
@@ -168,7 +171,7 @@ class Mailer
 
         // Process each header individually
         foreach ($headerArray as $header) {
-            $header = trim((string) $header);
+            $header = trim(Value::string($header));
             // Skip empty headers or headers without colon separator
             if ($header === '') {
                 continue;
@@ -227,6 +230,17 @@ class Mailer
      *
      * @internal This method is used internally by applyHeader()
      */
+    /**
+     * A filtered mail field when it is a string or a list, the original value otherwise.
+     *
+     * @param  string|array<mixed>  $original
+     * @return string|array<mixed>
+     */
+    private function stringOrList(mixed $filtered, string|array $original): string|array
+    {
+        return is_string($filtered) || is_array($filtered) ? $filtered : $original;
+    }
+
     private function setFromHeader(Message $mail, string $value): void
     {
         $parsed = $this->parseEmailAddress($value);
@@ -262,7 +276,7 @@ class Mailer
         }
 
         // Filter out empty entries and attach each file
-        $attachments = array_filter(array_map(trim(...), $attachments));
+        $attachments = array_filter(array_map(static fn (mixed $attachment): string => trim(Value::string($attachment)), $attachments));
 
         foreach ($attachments as $attachment) {
             if (! empty($attachment)) {
@@ -295,7 +309,7 @@ class Mailer
     private function cleanEmailAddresses(string|array $emails): string|array
     {
         if (is_array($emails)) {
-            return array_map($this->cleanEmailAddress(...), $emails);
+            return array_map(fn (mixed $email): string => $this->cleanEmailAddress(Value::string($email)), $emails);
         }
 
         return $this->cleanEmailAddress($emails);
@@ -361,6 +375,8 @@ class Mailer
      * $parsed = $this->parseEmailAddress('"John Doe" <john@example.com>');
      * // Returns: ['address' => 'john@example.com', 'name' => 'John Doe']
      * ```
+     *
+     * @return string|array{name: string, address: string}
      *
      * @internal This method is used internally for header processing
      */

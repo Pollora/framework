@@ -8,6 +8,7 @@ use Closure;
 use Illuminate\Http\Request;
 use Pollora\Route\Domain\Contracts\WordPressRouteInterface;
 use Pollora\Route\Infrastructure\Providers\RouteServiceProvider;
+use Pollora\Support\Domain\Value;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -355,7 +356,7 @@ class WordPressHeaders
 
         $sharedMaxAge = config('wordpress.cache.shared_max_age');
         if ($sharedMaxAge !== null) {
-            $response->headers->addCacheControlDirective('s-maxage', (string) $sharedMaxAge);
+            $response->headers->addCacheControlDirective('s-maxage', Value::string($sharedMaxAge));
         }
     }
 
@@ -390,11 +391,11 @@ class WordPressHeaders
         if (is_array($ttlMap)) {
             foreach ($ttlMap as $condition => $ttl) {
                 if (function_exists($condition) && $condition()) {
-                    return (int) $ttl;
+                    return Value::int($ttl);
                 }
             }
         }
 
-        return (int) config('wordpress.cache.max_age', 3600);
+        return Value::int(config('wordpress.cache.max_age', 3600), 3600);
     }
 }
