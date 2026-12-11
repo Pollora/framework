@@ -10,6 +10,7 @@ use Pollora\Doctor\Domain\Enums\RunContext;
 use Pollora\Doctor\Domain\Models\CheckResult;
 use Pollora\Doctor\Infrastructure\Support\ProjectModule;
 use Pollora\Doctor\Infrastructure\Support\ProjectModules;
+use Pollora\Support\Domain\Value;
 
 /**
  * Every Block Binding written in the templates, template parts and patterns of
@@ -90,7 +91,7 @@ final readonly class BlockBindingsCheck implements CheckInterface
     }
 
     /**
-     * @param  array<array-key, array<string, mixed>>  $blocks
+     * @param  array<array-key, mixed>  $blocks
      * @param  list<string>  $errors
      * @param  list<string>  $warnings
      */
@@ -99,8 +100,9 @@ final readonly class BlockBindingsCheck implements CheckInterface
         $count = 0;
 
         foreach ($blocks as $block) {
+            $block = Value::map($block);
             $name = is_string($block['blockName'] ?? null) ? $block['blockName'] : null;
-            $bindings = $block['attrs']['metadata']['bindings'] ?? null;
+            $bindings = Value::array(Value::array($block['attrs'] ?? null)['metadata'] ?? null)['bindings'] ?? null;
 
             if ($name !== null && is_array($bindings)) {
                 $supported = \get_block_bindings_supported_attributes($name);
@@ -154,7 +156,7 @@ final readonly class BlockBindingsCheck implements CheckInterface
                 }
 
                 $metadata = json_decode((string) file_get_contents($module->root.'/'.$file), true);
-                $listed = is_array($metadata) ? ($metadata['pollora']['bindings'] ?? null) : null;
+                $listed = is_array($metadata) ? (Value::array($metadata['pollora'] ?? null)['bindings'] ?? null) : null;
 
                 if (! is_array($listed)) {
                     continue;

@@ -9,6 +9,7 @@ use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Database\ConnectionResolverInterface;
 use InvalidArgumentException;
 use Pollora\Modules\Domain\Contracts\ModuleStateConnector;
+use Pollora\Support\Domain\Value;
 
 /**
  * Build the connector named in config/modules.php.
@@ -47,7 +48,7 @@ class ModuleConnectors
      */
     public function selected(): ModuleStateConnector
     {
-        return $this->make((string) $this->config('modules.connector', 'json'));
+        return $this->make(Value::string($this->config('modules.connector', 'json'), 'json'));
     }
 
     /**
@@ -59,14 +60,14 @@ class ModuleConnectors
             throw new InvalidArgumentException(sprintf('Module connector "%s" falls back on itself.', $name));
         }
 
-        $config = (array) $this->config('modules.connectors.'.$name, []);
+        $config = Value::map($this->config('modules.connectors.'.$name, []));
 
         if (isset(self::$factories[$name])) {
             return (self::$factories[$name])($this->app, $config);
         }
 
         if (isset($config['class'])) {
-            $connector = $this->app->make($config['class'], ['config' => $config]);
+            $connector = $this->app->make(Value::string($config['class']), ['config' => $config]);
 
             if (! $connector instanceof ModuleStateConnector) {
                 throw new InvalidArgumentException(sprintf('Module connector "%s" must implement %s.', $name, ModuleStateConnector::class));
@@ -76,20 +77,30 @@ class ModuleConnectors
         }
 
         return match ($name) {
-            'json' => new JsonStateConnector((string) ($config['path'] ?? $this->app->basePath('modules_statuses.json'))),
+            'json' => new JsonStateConnector(Value::string($config['path'] ?? $this->app->basePath('modules_statuses.json'))),
             'database' => new DatabaseStateConnector(
                 $this->app->make(ConnectionResolverInterface::class),
-                $this->make((string) ($config['fallback'] ?? 'json'), [...$seen, $name]),
-                (string) ($config['option'] ?? 'pollora_modules'),
-                isset($config['connection']) ? (string) $config['connection'] : null,
+                $this->make(Value::string($config['fallback'] ?? 'json', 'json'), [...$seen, $name]),
+                Value::string($config['option'] ?? 'pollora_modules', 'pollora_modules'),
+                isset($config['connection']) ? Value::string($config['connection']) : null,
             ),
             'config' => new ConfigStateConnector(
-                (array) ($config['states'] ?? $this->config('modules.states', [])),
+                $this->states($config['states'] ?? $this->config('modules.states', [])),
                 self::names($config['enabled'] ?? []),
                 self::names($config['disabled'] ?? []),
             ),
             default => throw new InvalidArgumentException(sprintf('Unknown module connector "%s": declare connectors.%s.class in config/modules.php.', $name, $name)),
         };
+    }
+
+    /**
+     * The module states a configuration gives: module names mapped to enabled or not.
+     *
+     * @return array<string, bool>
+     */
+    private function states(mixed $states): array
+    {
+        return array_map(fn (mixed $state): bool => (bool) $state, Value::map($states));
     }
 
     /**
@@ -99,9 +110,9 @@ class ModuleConnectors
      */
     public static function names(mixed $names): array
     {
-        $names = is_string($names) ? explode(',', $names) : (array) $names;
+        $names = is_string($names) ? explode(',', $names) : Value::array($names);
 
-        return array_values(array_filter(array_map(fn (mixed $name): string => trim((string) $name), $names), fn (string $name): bool => $name !== ''));
+        return array_values(array_filter(array_map(fn (mixed $name): string => trim(Value::string($name)), $names), fn (string $name): bool => $name !== ''));
     }
 
     private function config(string $key, mixed $default = null): mixed
