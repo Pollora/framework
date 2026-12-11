@@ -15,6 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **`Vite::getAssetUrls()` reads the manifest through an internal helper.** The macro now delegates to `ViteManifestReader`, which extends Laravel's `Vite` to reach its protected manifest methods with their real types, instead of a closure bound to the Vite instance. Same URLs, same exceptions; the asset manager calls the helper directly.
 - Development only: the 404 fallback of `FrontendController` renders `errors.404`, then `errors::404`, through one private helper, so PHPStan no longer needs the ignored `view-string` rule for it (`phpstan-ignore-rules.neon` is now empty). A test pins that cascade. The static type coverage floor of the Harness ratchet is raised to 98.2 %.
 - Development only: PHPStan reads the configuration files of the modules (`src/<Module>/config`) as configuration, where `env()` is correct since they are merged with `mergeConfigFrom()` and cached by `config:cache`. The baseline drops from 52 to 27 entries.
 
