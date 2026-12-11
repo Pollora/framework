@@ -9,11 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **`PluginUpdated` and `ThemeUpdated` are dispatched for an automatic background update of a single plugin or theme.** The installer listener read the updated slug from the upgrader skin (`$upgrader->skin->plugin`, `->theme`), which only the skin of the update screen has: the skin of an automatic update has neither, so the listener read an undefined property and looked up a plugin with no slug. It now reads the slug from the `hook_extra` WordPress passes to `upgrader_process_complete` (`plugin`, `theme`), which every single update carries, and dispatches nothing when it is absent.
 - **`LaravelPluginModule` and `LaravelThemeModule` say that the Laravel application is needed for their cached services path.** Built with a bare container, `getCachedServicesPath()` stopped on "Call to undefined method getCachedServicesPath()"; it now throws a `LogicException` that names the plugin or theme and the container given. Nothing changes with the application, which is what the framework passes.
 - **`Auth::once()` with the `wp` guard returns `false` instead of throwing a `TypeError` when WordPress accepts the credentials of a user the `User` model cannot find** (the model reading another connection or table prefix than WordPress). `attempt()` already returned `false` in that case.
 
 ### Changed
 
+- **`Vite::getAssetUrls()` reads the manifest through an internal helper.** The macro now delegates to `ViteManifestReader`, which extends Laravel's `Vite` to reach its protected manifest methods with their real types, instead of a closure bound to the Vite instance. Same URLs, same exceptions; the asset manager calls the helper directly.
 - Development only: the 404 fallback of `FrontendController` renders `errors.404`, then `errors::404`, through one private helper, so PHPStan no longer needs the ignored `view-string` rule for it (`phpstan-ignore-rules.neon` is now empty). A test pins that cascade. The static type coverage floor of the Harness ratchet is raised to 98.2 %.
 - Development only: PHPStan reads the configuration files of the modules (`src/<Module>/config`) as configuration, where `env()` is correct since they are merged with `mergeConfigFrom()` and cached by `config:cache`. The baseline drops from 52 to 27 entries.
 
