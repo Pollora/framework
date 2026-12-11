@@ -12,6 +12,8 @@ use Pollora\Plugin\Domain\Contracts\PluginModuleInterface;
  *
  * Provides essential methods for working with collections of plugin modules.
  * Can be extended with additional methods as needed.
+ *
+ * @extends Collection<array-key, PluginModuleInterface>
  */
 class PluginCollection extends Collection
 {

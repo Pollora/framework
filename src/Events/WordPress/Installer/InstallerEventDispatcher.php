@@ -47,7 +47,7 @@ class InstallerEventDispatcher extends AbstractEventDispatcher
      * Handle plugin/theme installation or update completion.
      *
      * @param  WP_Upgrader  $upgrader  Upgrader instance
-     * @param  array  $extra  Extra data about the upgrade
+     * @param  array<string, mixed>  $extra  Extra data about the upgrade
      */
     public function handleUpgraderProcessComplete(WP_Upgrader $upgrader, array $extra): void
     {
@@ -274,7 +274,7 @@ class InstallerEventDispatcher extends AbstractEventDispatcher
     /**
      * Get all WordPress plugins.
      *
-     * @return array<string, array>
+     * @return array<string, array<string, string>>
      */
     protected function getPlugins(): array
     {

@@ -112,7 +112,7 @@ class PluginRegistrar
     /**
      * Register multiple plugins from an array.
      *
-     * @param  array  $plugins  Array of plugin names and paths
+     * @param  array<string, string>  $plugins  Plugin paths by plugin name
      * @return array<string, PluginModuleInterface> Registered plugin modules
      */
     public function registerMultiple(array $plugins): array

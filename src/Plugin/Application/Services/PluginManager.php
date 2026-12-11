@@ -36,6 +36,8 @@ class PluginManager
 
     /**
      * Plugin configuration.
+     *
+     * @var array<string, mixed>
      */
     protected array $config;
 
@@ -120,7 +122,7 @@ class PluginManager
     /**
      * Get all available plugins from the plugins directory.
      *
-     * @return array Available plugin names
+     * @return array<int, string> Available plugin names
      */
     public function getAvailablePlugins(): array
     {
@@ -232,7 +234,7 @@ class PluginManager
     /**
      * Get all available plugins as array.
      *
-     * @return array Plugin modules array
+     * @return array<array-key, PluginModuleInterface> Plugin modules array
      */
     public function getAllPluginsAsArray(): array
     {
@@ -242,7 +244,7 @@ class PluginManager
     /**
      * Get enabled plugins.
      *
-     * @return array Enabled plugin modules
+     * @return array<array-key, PluginModuleInterface> Enabled plugin modules
      */
     public function getEnabledPlugins(): array
     {
@@ -252,7 +254,7 @@ class PluginManager
     /**
      * Get disabled plugins.
      *
-     * @return array Disabled plugin modules
+     * @return array<array-key, PluginModuleInterface> Disabled plugin modules
      */
     public function getDisabledPlugins(): array
     {
@@ -262,7 +264,7 @@ class PluginManager
     /**
      * Get active plugins.
      *
-     * @return array Active plugin modules
+     * @return array<array-key, PluginModuleInterface> Active plugin modules
      */
     public function getActivePlugins(): array
     {
@@ -274,7 +276,7 @@ class PluginManager
     /**
      * Get inactive plugins.
      *
-     * @return array Inactive plugin modules
+     * @return array<array-key, PluginModuleInterface> Inactive plugin modules
      */
     public function getInactivePlugins(): array
     {
@@ -382,7 +384,7 @@ class PluginManager
      * Get plugin information.
      *
      * @param  string  $name  Plugin name
-     * @return array Plugin information
+     * @return array<string, mixed> Plugin information
      *
      * @throws PluginException When plugin is not found
      */
@@ -419,7 +421,7 @@ class PluginManager
     /**
      * Scan for new plugins.
      *
-     * @return array Discovered plugins
+     * @return array<mixed> Discovered plugins
      */
     public function scanPlugins(): array
     {
@@ -448,7 +450,7 @@ class PluginManager
      * Validate plugin structure.
      *
      * @param  string  $name  Plugin name
-     * @return array Validation result
+     * @return array<mixed> Validation result
      */
     public function validatePlugin(string $name): array
     {
@@ -545,7 +547,7 @@ class PluginManager
     /**
      * Get network-wide plugins.
      *
-     * @return array Network-wide plugin modules
+     * @return array<array-key, PluginModuleInterface> Network-wide plugin modules
      */
     public function getNetworkWidePlugins(): array
     {
@@ -557,7 +559,7 @@ class PluginManager
     /**
      * Get single-site plugins.
      *
-     * @return array Single-site plugin modules
+     * @return array<array-key, PluginModuleInterface> Single-site plugin modules
      */
     public function getSingleSitePlugins(): array
     {

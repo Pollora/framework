@@ -113,7 +113,7 @@ class PluginRepository implements ModuleRepositoryInterface
     /**
      * Get plugins as Laravel collection.
      *
-     * @return Collection Plugin collection
+     * @return Collection<array-key, PluginModuleInterface> Plugin collection
      */
     public function collect(): Collection
     {
