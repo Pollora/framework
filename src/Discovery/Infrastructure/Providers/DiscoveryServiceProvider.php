@@ -112,7 +112,7 @@ final class DiscoveryServiceProvider extends ServiceProvider
      */
     private function registerDiscoveryEngine(): void
     {
-        $this->app->singleton(function (Container $app): \Pollora\Discovery\Domain\Contracts\DiscoveryEngineInterface {
+        $this->app->singleton(function (Container $app): DiscoveryEngineInterface {
             /** @var array<class-string> $skipClasses Names of classes to leave out; they need not be loadable */
             $skipClasses = Value::stringList((array) config('discovery.skip_classes', []));
 
