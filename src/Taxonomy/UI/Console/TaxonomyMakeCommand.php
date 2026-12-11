@@ -7,6 +7,7 @@ namespace Pollora\Taxonomy\UI\Console;
 use Illuminate\Console\Attributes\Aliases;
 use Illuminate\Console\Attributes\Description;
 use Pollora\Console\AbstractGeneratorCommand;
+use Pollora\Console\Support\ConsoleInput;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputOption;
 
@@ -104,7 +105,7 @@ class TaxonomyMakeCommand extends AbstractGeneratorCommand
     protected function getObjectTypes(): string
     {
         // Check if object-type option is provided
-        if ($objectType = $this->option(static::OBJECT_TYPE_OPTION)) {
+        if ($objectType = ConsoleInput::nullableString($this->option(static::OBJECT_TYPE_OPTION))) {
             // Split by comma and trim each value
             $types = array_map(trim(...), explode(',', $objectType));
 
@@ -113,11 +114,13 @@ class TaxonomyMakeCommand extends AbstractGeneratorCommand
         }
 
         // Fallback to post-type option
-        return "['".$this->option(static::POST_TYPE_OPTION)."']";
+        return "['".ConsoleInput::string($this->option(static::POST_TYPE_OPTION))."']";
     }
 
     /**
      * Format an array of strings as a PHP array representation.
+     *
+     * @param  array<int, string>  $items
      */
     protected function formatAsPhpArray(array $items): string
     {

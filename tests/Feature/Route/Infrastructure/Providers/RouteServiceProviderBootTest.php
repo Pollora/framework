@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Illuminate\Routing\Router;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Route;
 use Pollora\Route\Infrastructure\Providers\RouteServiceProvider;
@@ -48,6 +49,24 @@ describe('Route::wp() macro', function (): void {
         $route = Route::wpMatch(['GET'], 'home', fn (): string => '');
 
         expect($route->methods())->toBe(['GET', 'HEAD']);
+    });
+
+    it('goes through the wpMatch macro registered last, so an application can wrap it', function (): void {
+        Route::macro('wpMatch', fn (array|string $methods, string $condition, ...$args): string => implode(',', (array) $methods).' '.$condition);
+
+        try {
+            expect(Route::wp('home', fn (): string => ''))->toBe('GET,POST,PUT,PATCH,DELETE,OPTIONS,HEAD home');
+        } finally {
+            (new ReflectionMethod($this->provider, 'registerWpMatchMacro'))->invoke($this->provider);
+        }
+    });
+
+    it('says the Pollora router is needed when the router was replaced by one that builds plain routes', function (): void {
+        $this->app->instance('router', new Router($this->app['events'], $this->app));
+        Route::clearResolvedInstance('router');
+
+        expect(fn () => Route::wp('home', fn (): string => ''))
+            ->toThrow(LogicException::class, 'Route::wp() needs the routes of the Pollora router (Pollora\\Route\\Infrastructure\\Services\\ExtendedRouter), Illuminate\\Routing\\Route given');
     });
 });
 

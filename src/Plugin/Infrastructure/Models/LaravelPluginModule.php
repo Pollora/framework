@@ -24,6 +24,8 @@ class LaravelPluginModule extends PluginModule
 {
     /**
      * Configurations that are delayed until WordPress is ready for translations.
+     *
+     * @var array<mixed>
      */
     protected array $delayedConfigs = [];
 
@@ -155,7 +157,7 @@ class LaravelPluginModule extends PluginModule
             return;
         }
 
-        $configFiles = glob($configPath.'/*.php');
+        $configFiles = glob($configPath.'/*.php') ?: [];
         $translationDependentConfigs = ['admin-menu.php', 'settings.php'];
 
         foreach ($configFiles as $configFile) {
@@ -194,7 +196,7 @@ class LaravelPluginModule extends PluginModule
     /**
      * Get plugin service providers.
      *
-     * @return array Service providers array
+     * @return array<int, string> Service providers array
      */
     public function getProviders(): array
     {
@@ -204,7 +206,7 @@ class LaravelPluginModule extends PluginModule
     /**
      * Get plugin aliases.
      *
-     * @return array Aliases array
+     * @return array<string, string> Aliases array
      */
     public function getAliases(): array
     {
@@ -214,7 +216,7 @@ class LaravelPluginModule extends PluginModule
     /**
      * Get plugin files to load.
      *
-     * @return array Files array
+     * @return array<int, string> Files array
      */
     public function getFiles(): array
     {
@@ -300,7 +302,7 @@ class LaravelPluginModule extends PluginModule
     {
         $migrationsPath = $this->getMigrationsPath();
 
-        return is_dir($migrationsPath) && count(glob($migrationsPath.'/*.php')) > 0;
+        return is_dir($migrationsPath) && (glob($migrationsPath.'/*.php') ?: []) !== [];
     }
 
     /**

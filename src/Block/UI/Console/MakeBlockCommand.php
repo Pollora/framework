@@ -8,6 +8,8 @@ use Illuminate\Console\Attributes\Aliases;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Command;
 use Illuminate\Support\Str;
+use Pollora\Console\Exceptions\StubNotReadableException;
+use Pollora\Console\Support\ConsoleInput;
 use Pollora\Foundation\Console\Commands\Concerns\HasModuleSupport;
 use Pollora\Foundation\Console\Commands\Concerns\HasPluginSupport;
 use Pollora\Foundation\Console\Commands\Concerns\HasThemeSupport;
@@ -67,7 +69,7 @@ class MakeBlockCommand extends Command
 
     public function handle(): int
     {
-        $name = $this->argument('name');
+        $name = ConsoleInput::string($this->argument('name'));
 
         if (! preg_match('/^[a-z][a-z0-9-]*$/D', $name)) {
             $this->components->error(sprintf('Invalid block name "%s". Must be kebab-case (e.g. hero-banner).', $name));
@@ -130,7 +132,7 @@ class MakeBlockCommand extends Command
         // Scaffold the block
         $this->scaffoldBlock($name, $blockDir, $target);
 
-        $namespace = $this->option('namespace') ?? $target['slug'];
+        $namespace = ConsoleInput::nullableString($this->option('namespace')) ?? $target['slug'];
         $this->components->info(sprintf('Block [%s/%s] created in %s/', $namespace, $name, $blockDir));
 
         if ($isFirstBlock) {
@@ -138,7 +140,7 @@ class MakeBlockCommand extends Command
             $this->components->info('Next steps:');
             $this->line(sprintf('  1. Run: cd %s && npm install', $target['path']));
             $this->line('  2. Run: npm run dev (for HMR) or npm run build');
-            $this->line(sprintf('  3. Your block will appear in the editor under "%s" category', $this->option('category')));
+            $this->line(sprintf('  3. Your block will appear in the editor under "%s" category', ConsoleInput::string($this->option('category'))));
         }
 
         return self::SUCCESS;
@@ -262,6 +264,8 @@ class MakeBlockCommand extends Command
 
     /**
      * Bootstrap the block infrastructure for the first block in a target.
+     *
+     * @param  array<mixed>  $target
      */
     private function bootstrapInfrastructure(array $target): void
     {
@@ -271,6 +275,8 @@ class MakeBlockCommand extends Command
 
     /**
      * Patch vite.config.js to add block support.
+     *
+     * @param  array<mixed>  $target
      */
     private function patchViteConfig(array $target): void
     {
@@ -331,8 +337,11 @@ class MakeBlockCommand extends Command
             // Find the last import
             preg_match_all('/^import\s+.+?[\'"];?\s*$/m', $content, $allMatches, PREG_OFFSET_CAPTURE);
             $lastImport = end($allMatches[0]);
-            $insertPos = $lastImport[1] + strlen($lastImport[0]);
-            $content = substr($content, 0, $insertPos)."\n".implode("\n", $imports).substr($content, $insertPos);
+
+            if ($lastImport !== false) {
+                $insertPos = $lastImport[1] + strlen($lastImport[0]);
+                $content = substr($content, 0, $insertPos)."\n".implode("\n", $imports).substr($content, $insertPos);
+            }
         }
 
         // 2. Add block entries discovery after imports (before export/function)
@@ -381,6 +390,8 @@ class MakeBlockCommand extends Command
      * by this command only built index scripts, leaving view scripts and stylesheets
      * out of the production manifest. Their blockEntries declaration is replaced by
      * one building both locations.
+     *
+     * @param  array<mixed>  $target
      */
     private function upgradeViteConfig(array $target): void
     {
@@ -530,6 +541,8 @@ class MakeBlockCommand extends Command
 
     /**
      * Add npm dependencies to package.json.
+     *
+     * @param  array<mixed>  $target
      */
     private function addNpmDependencies(array $target): void
     {
@@ -541,7 +554,7 @@ class MakeBlockCommand extends Command
             return;
         }
 
-        $package = json_decode(file_get_contents($packageJsonPath), true);
+        $package = json_decode((string) file_get_contents($packageJsonPath), true);
         $devDeps = $package['devDependencies'] ?? [];
         $added = [];
 
@@ -571,13 +584,15 @@ class MakeBlockCommand extends Command
 
     /**
      * Scaffold the block files from stubs.
+     *
+     * @param  array<mixed>  $target
      */
     private function scaffoldBlock(string $name, string $blockDir, array $target): void
     {
         $this->ensureDirectoryExists($blockDir);
 
         $namespace = $this->option('namespace') ?? $target['slug'];
-        $title = $this->option('title') ?? Str::title(str_replace('-', ' ', $name));
+        $title = ConsoleInput::nullableString($this->option('title')) ?? Str::title(str_replace('-', ' ', $name));
         $isDynamic = ! $this->option('static');
         $hasInnerBlocks = $this->option('inner-blocks');
         $hasViewScript = ! $this->option('no-view-script');
@@ -675,15 +690,20 @@ class MakeBlockCommand extends Command
         // Check for published stubs first
         $publishedPath = base_path(sprintf('stubs/pollora-block/%s.stub', $stubName));
 
-        if (file_exists($publishedPath)) {
-            return file_get_contents($publishedPath);
+        $path = file_exists($publishedPath) ? $publishedPath : dirname(__DIR__, 2).sprintf('/stubs/%s.stub', $stubName);
+        $content = file_get_contents($path);
+
+        if ($content === false) {
+            throw StubNotReadableException::for($path);
         }
 
-        return file_get_contents(dirname(__DIR__, 2).sprintf('/stubs/%s.stub', $stubName));
+        return $content;
     }
 
     /**
      * Write a stub file with placeholder replacements.
+     *
+     * @param  array<mixed>  $replacements
      */
     private function writeStub(string $path, string $content, array $replacements): void
     {
@@ -692,6 +712,8 @@ class MakeBlockCommand extends Command
 
     /**
      * Replace placeholders in stub content.
+     *
+     * @param  array<mixed>  $replacements
      */
     private function replaceStubPlaceholders(string $content, array $replacements): string
     {

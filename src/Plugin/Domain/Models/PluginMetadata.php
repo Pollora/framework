@@ -14,6 +14,8 @@ class PluginMetadata
 {
     /**
      * Plugin configuration array.
+     *
+     * @var array<string, mixed>
      */
     protected array $config = [];
 
@@ -96,7 +98,7 @@ class PluginMetadata
         $configPath = $this->getConfigPath();
 
         if (file_exists($configPath)) {
-            $config = json_decode(file_get_contents($configPath), true);
+            $config = json_decode((string) file_get_contents($configPath), true);
             $this->config = $config ?? [];
         }
     }
@@ -136,7 +138,7 @@ class PluginMetadata
     /**
      * Get the plugin configuration.
      *
-     * @return array The configuration array
+     * @return array<string, mixed> The configuration array
      */
     public function getConfig(): array
     {
@@ -146,7 +148,7 @@ class PluginMetadata
     /**
      * Get the path for a specific item within the plugin.
      *
-     * @param  string|array|null  $pathParts  A single path segment or an array of segments
+     * @param  string|array<mixed>|null  $pathParts  A single path segment or an array of segments
      * @return string The resolved full path
      */
     public function getPathForItem(string|array|null $pathParts = null): string
@@ -269,7 +271,7 @@ class PluginMetadata
      * Wrap a value in an array if it's not already an array.
      *
      * @param  mixed  $value  Value to wrap
-     * @return array Wrapped value
+     * @return array<mixed> Wrapped value
      */
     protected function wrapInArray(mixed $value): array
     {

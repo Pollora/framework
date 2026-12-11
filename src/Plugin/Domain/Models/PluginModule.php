@@ -17,6 +17,8 @@ class PluginModule extends AbstractModule implements PluginModuleInterface
 {
     /**
      * Plugin headers from the main plugin file.
+     *
+     * @var array<string, mixed>
      */
     protected array $pluginHeaders = [];
 
@@ -80,7 +82,7 @@ class PluginModule extends AbstractModule implements PluginModuleInterface
     /**
      * Get WordPress plugin data.
      *
-     * @return array Plugin data array containing standard WordPress plugin headers
+     * @return array<string, mixed> Plugin data array containing standard WordPress plugin headers
      */
     public function getPluginData(): array
     {
@@ -193,7 +195,7 @@ class PluginModule extends AbstractModule implements PluginModuleInterface
     /**
      * Get plugin headers.
      *
-     * @return array Plugin headers array
+     * @return array<string, mixed> Plugin headers array
      */
     public function getHeaders(): array
     {
@@ -279,7 +281,7 @@ class PluginModule extends AbstractModule implements PluginModuleInterface
     /**
      * Set plugin headers.
      *
-     * @param  array  $headers  Plugin headers array
+     * @param  array<string, mixed>  $headers  Plugin headers array
      */
     public function setHeaders(array $headers): static
     {

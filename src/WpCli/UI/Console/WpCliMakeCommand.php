@@ -8,6 +8,7 @@ use Illuminate\Console\Attributes\Aliases;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Support\Str;
 use Pollora\Console\AbstractGeneratorCommand;
+use Pollora\Console\Exceptions\StubNotReadableException;
 use Symfony\Component\Console\Input\InputOption;
 
 /**
@@ -44,7 +45,13 @@ class WpCliMakeCommand extends AbstractGeneratorCommand
     {
         $stub = $this->option('subcommands') ? 'wp-cli-subcommands' : 'wp-cli-simple';
 
-        return file_get_contents(__DIR__.'/stubs/'.$stub.'.stub');
+        $content = file_get_contents(__DIR__.'/stubs/'.$stub.'.stub');
+
+        if ($content === false) {
+            throw StubNotReadableException::for(__DIR__.'/stubs/'.$stub.'.stub');
+        }
+
+        return $content;
     }
 
     /**

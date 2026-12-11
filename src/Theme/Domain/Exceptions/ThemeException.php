@@ -19,6 +19,9 @@ class ThemeException extends Exception
         return new self(sprintf("Theme '%s' not found.", $name));
     }
 
+    /**
+     * @param  array<int, string>  $files
+     */
     public static function missingRequiredFiles(string $themeName, array $files): self
     {
         $filesList = implode(', ', $files);

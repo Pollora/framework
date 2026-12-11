@@ -30,7 +30,7 @@ trait HasConfiguringSupport
      * @param  string  $slug  The entity slug
      * @param  string|null  $singular  The singular name
      * @param  string|null  $plural  The plural name
-     * @param  array  $args  Additional arguments
+     * @param  array<string, mixed>  $args  Additional arguments
      * @param  int  $priority  Declaration priority
      * @param  ReflectionCacheInterface|null  $reflectionCache  Optional reflection cache
      * @return object|null The entity if configuring was called, null otherwise
@@ -59,8 +59,8 @@ trait HasConfiguringSupport
 
             return $entity;
 
-        } catch (\ReflectionException|\Throwable $e) {
-            $this->logger?->error(sprintf('Failed to process configuring for %s', $className), ['exception' => $e]);
+        } catch (\Throwable $throwable) {
+            $this->logger?->error(sprintf('Failed to process configuring for %s', $className), ['exception' => $throwable]);
 
             return null;
         }
@@ -73,20 +73,21 @@ trait HasConfiguringSupport
      * attribute-based configurations, giving priority to configuring() values.
      *
      * @param  object  $configuredEntity  The entity configured via configuring()
-     * @param  array  $attributeArgs  Arguments from attribute processing
+     * @param  array<string, mixed>  $attributeArgs  Arguments from attribute processing
      */
     protected function applySmartMerge(object $configuredEntity, array $attributeArgs): void
     {
         // Get the args built from entity properties via ArgumentHelper
         $entityArgs = $configuredEntity->getArgs() ?? [];
 
-        // For labels, do a smart merge: use configuring labels as base, add missing ones from attributes
-        if (isset($entityArgs['labels']) && isset($attributeArgs['labels'])) {
-            $attributeArgs['labels'] = array_merge($attributeArgs['labels'], $entityArgs['labels']);
-        }
-
-        // Merge other args with configuring() taking priority
+        // Merge the args with configuring() taking priority
         $finalArgs = array_merge($attributeArgs, $entityArgs);
+
+        // For labels, do a smart merge: use configuring labels as base, add missing ones from attributes.
+        // After the merge above, which would otherwise replace the attribute's labels as a whole.
+        if (isset($entityArgs['labels']) && isset($attributeArgs['labels'])) {
+            $finalArgs['labels'] = array_merge($attributeArgs['labels'], $entityArgs['labels']);
+        }
 
         $configuredEntity->setRawArgs($finalArgs);
     }

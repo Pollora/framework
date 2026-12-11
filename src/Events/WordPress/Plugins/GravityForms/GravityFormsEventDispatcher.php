@@ -91,7 +91,7 @@ class GravityFormsEventDispatcher extends AbstractEventDispatcher
     /**
      * Handle form save event.
      *
-     * @param  array  $form  Form data
+     * @param  array<string, mixed>  $form  Form data
      * @param  bool  $is_new  Whether this is a new form
      */
     public function handleGformAfterSaveForm(array $form, bool $is_new): void
@@ -109,8 +109,8 @@ class GravityFormsEventDispatcher extends AbstractEventDispatcher
      * Not registered: gform_pre_confirmation_save is a filter, which must return
      * the confirmation, and this handler returns nothing.
      *
-     * @param  array  $confirmation  Confirmation data
-     * @param  array  $form  Form data
+     * @param  array<string, mixed>  $confirmation  Confirmation data
+     * @param  array<string, mixed>  $form  Form data
      * @param  bool  $is_new  Whether this is a new confirmation
      */
     public function handleGformPreConfirmationSave(array $confirmation, array $form, bool $is_new = true): void
@@ -128,8 +128,8 @@ class GravityFormsEventDispatcher extends AbstractEventDispatcher
      * Not registered: gform_pre_notification_save is a filter, which must return
      * the notification, and this handler returns nothing.
      *
-     * @param  array  $notification  Notification data
-     * @param  array  $form  Form data
+     * @param  array<string, mixed>  $notification  Notification data
+     * @param  array<string, mixed>  $form  Form data
      * @param  bool  $is_new  Whether this is a new notification
      */
     public function handleGformPreNotificationSave(array $notification, array $form, bool $is_new = true): void
@@ -144,8 +144,8 @@ class GravityFormsEventDispatcher extends AbstractEventDispatcher
     /**
      * Handle notification deletion event.
      *
-     * @param  array|null  $notification  Notification data (null when it does not exist)
-     * @param  array  $form  Form data
+     * @param  array<string, mixed>|null  $notification  Notification data (null when it does not exist)
+     * @param  array<string, mixed>  $form  Form data
      */
     public function handleGformPreNotificationDeleted(?array $notification, array $form): void
     {
@@ -157,8 +157,8 @@ class GravityFormsEventDispatcher extends AbstractEventDispatcher
     /**
      * Handle confirmation deletion event.
      *
-     * @param  array|null  $confirmation  Confirmation data (null when it does not exist)
-     * @param  array  $form  Form data
+     * @param  array<string, mixed>|null  $confirmation  Confirmation data (null when it does not exist)
+     * @param  array<string, mixed>  $form  Form data
      */
     public function handleGformPreConfirmationDeleted(?array $confirmation, array $form): void
     {
@@ -238,10 +238,10 @@ class GravityFormsEventDispatcher extends AbstractEventDispatcher
      */
     public function handleGformPostFormDuplicated(int $form_id, int $new_id): void
     {
-        $form = \GFAPI::get_form($form_id);
-        $duplicate = \GFAPI::get_form($new_id);
+        $form = $this->loadForm($form_id);
+        $duplicate = $this->loadForm($new_id);
 
-        if (is_array($form) && is_array($duplicate)) {
+        if ($form !== null && $duplicate !== null) {
             $this->dispatch(FormDuplicated::class, [$form, $duplicate]);
         }
     }
@@ -249,7 +249,7 @@ class GravityFormsEventDispatcher extends AbstractEventDispatcher
     /**
      * Handle forms import event.
      *
-     * @param  array  $forms  Imported forms
+     * @param  array<int, array<string, mixed>>  $forms  Imported forms
      */
     public function handleGformFormsPostImport(array $forms): void
     {
@@ -259,10 +259,10 @@ class GravityFormsEventDispatcher extends AbstractEventDispatcher
     /**
      * Handle entries export event.
      *
-     * @param  array  $form  Form data
+     * @param  array<string, mixed>  $form  Form data
      * @param  string|null  $start_date  Start date of the export
      * @param  string|null  $end_date  End date of the export
-     * @param  array|string|null  $fields  Exported fields
+     * @param  array<string, mixed>|string|null  $fields  Exported fields
      * @param  string|null  $export_id  Unique ID of the export
      */
     public function handleGformPostExportEntries(
@@ -399,10 +399,29 @@ class GravityFormsEventDispatcher extends AbstractEventDispatcher
      */
     private function dispatchForm(string $event, int $form_id): void
     {
-        $form = \GFAPI::get_form($form_id);
-        if (is_array($form)) {
+        $form = $this->loadForm($form_id);
+        if ($form !== null) {
             $this->dispatch($event, [$form]);
         }
+    }
+
+    /**
+     * Load a form by ID, or null when it does not exist.
+     *
+     * The Gravity Forms hooks this class listens to only fire with the plugin
+     * loaded; the class check makes that explicit to static analysis.
+     *
+     * @return array<mixed>|null
+     */
+    private function loadForm(int $form_id): ?array
+    {
+        if (! class_exists('GFAPI')) {
+            return null;
+        }
+
+        $form = \GFAPI::get_form($form_id);
+
+        return is_array($form) ? $form : null;
     }
 
     /**
@@ -414,7 +433,7 @@ class GravityFormsEventDispatcher extends AbstractEventDispatcher
      */
     private function loadEntry(int|string|null $entry_id): ?array
     {
-        if ($entry_id === null) {
+        if ($entry_id === null || ! class_exists('GFAPI')) {
             return null;
         }
 

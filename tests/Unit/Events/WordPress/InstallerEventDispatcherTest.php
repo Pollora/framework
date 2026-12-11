@@ -121,9 +121,10 @@ describe('InstallerEventDispatcher plugins', function (): void {
             ? ['Name' => 'Akismet', 'Version' => '5.2']
             : throw new LogicException($file)]);
 
+        // What Plugin_Upgrader::upgrade() passes; an automatic update's skin has no `plugin` property
         $this->dispatcher->handleUpgraderProcessComplete(
-            new FakeUpgrader(['plugin' => 'akismet/akismet.php']),
-            ['type' => 'plugin', 'action' => 'update'],
+            new FakeUpgrader,
+            ['type' => 'plugin', 'action' => 'update', 'plugin' => 'akismet/akismet.php'],
         );
 
         expect($this->log)->toHaveCount(1)
@@ -133,6 +134,14 @@ describe('InstallerEventDispatcher plugins', function (): void {
             ->and($this->log[0]->oldVersion)->toBe('5.0')
             ->and($this->log[0]->slug)->toBe('akismet/akismet.php');
     });
+
+    it('dispatches nothing for a single update that names no plugin or theme', function (string $type): void {
+        installer_wordpress([]);
+
+        $this->dispatcher->handleUpgraderProcessComplete(new FakeUpgrader, ['type' => $type, 'action' => 'update']);
+
+        expect($this->log)->toHaveCount(0);
+    })->with(['plugin', 'theme']);
 
     it('dispatches one PluginUpdated per plugin of a bulk update', function (): void {
         installer_wordpress(['get_plugin_data' => fn (string $file): array => str_contains($file, 'akismet')
@@ -234,7 +243,8 @@ describe('InstallerEventDispatcher themes', function (): void {
                 : throw new LogicException($file),
         ]);
 
-        $this->dispatcher->handleUpgraderProcessComplete(new FakeUpgrader(['theme' => 'nectar']), ['type' => 'theme', 'action' => 'update']);
+        // What Theme_Upgrader::upgrade() passes; an automatic update's skin has no `theme` property
+        $this->dispatcher->handleUpgraderProcessComplete(new FakeUpgrader, ['type' => 'theme', 'action' => 'update', 'theme' => 'nectar']);
 
         expect($this->log)->toHaveCount(1)
             ->and($this->log[0])->toBeInstanceOf(ThemeUpdated::class)

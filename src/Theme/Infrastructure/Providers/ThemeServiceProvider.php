@@ -339,12 +339,12 @@ class ThemeServiceProvider extends ServiceProvider
      * Normalizes theme roots by fixing invalid paths and updates
      * the transient only when necessary.
      *
-     * @param  array|bool  $roots  Theme roots array from WordPress
-     * @return array Normalized theme roots
+     * @param  array<mixed>|bool  $roots  Theme roots array from WordPress
+     * @return array<mixed> Normalized theme roots
      */
     private function handleThemeRootsTransient(array|bool $roots): array|bool
     {
-        if (! $roots) {
+        if (! is_array($roots) || $roots === []) {
             return $roots;
         }
 
@@ -360,8 +360,8 @@ class ThemeServiceProvider extends ServiceProvider
     /**
      * Normalize theme roots by fixing invalid paths.
      *
-     * @param  array  $roots  Theme roots array from WordPress
-     * @return array Normalized theme roots
+     * @param  array<mixed>  $roots  Theme roots array from WordPress
+     * @return array<mixed> Normalized theme roots
      */
     private function normalizeThemeRoots(array $roots): array
     {

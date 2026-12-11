@@ -211,6 +211,8 @@ class ModuleDownloader
 
     /**
      * Get available releases/tags for the repository.
+     *
+     * @return array<mixed>
      */
     public function getAvailableVersions(): array
     {
@@ -227,6 +229,8 @@ class ModuleDownloader
 
     /**
      * Get repository information.
+     *
+     * @return array<string, mixed>
      */
     public function getRepositoryInfo(): array
     {
@@ -331,12 +335,12 @@ class ModuleDownloader
             throw ModuleException::tagListUnavailable($this->repository, 'the answer is not a list of tags');
         }
 
-        return array_map(
+        return array_values(array_map(
             fn (mixed $tag): string => is_object($tag) && is_string($tag->name ?? null)
                 ? $tag->name
                 : throw ModuleException::tagListUnavailable($this->repository, 'the answer is not a list of tags'),
             $tags
-        );
+        ));
     }
 
     /**

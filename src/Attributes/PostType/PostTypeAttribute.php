@@ -31,7 +31,7 @@ abstract class PostTypeAttribute implements HandlesAttributes
      * and then calls the configure method.
      *
      * @param  Attributable  $instance  The instance being processed
-     * @param  ReflectionClass|ReflectionMethod  $context  The reflection class of the instance
+     * @param  ReflectionClass<object>|ReflectionMethod  $context  The reflection class of the instance
      * @param  object  $attribute  The attribute instance
      */
     public function handle($container, Attributable $instance, ReflectionClass|ReflectionMethod $context, object $attribute): void

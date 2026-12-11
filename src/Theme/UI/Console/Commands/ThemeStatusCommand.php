@@ -58,9 +58,12 @@ class ThemeStatusCommand extends Command
         $this->newLine();
     }
 
+    /**
+     * @param  ThemeModuleInterface  $theme  The self-registered theme
+     */
     protected function displayThemeHeaders($theme): void
     {
-        if (! method_exists($theme, 'getHeaders')) {
+        if (! is_object($theme) || ! method_exists($theme, 'getHeaders')) {
             return;
         }
 
@@ -94,6 +97,9 @@ class ThemeStatusCommand extends Command
         $this->newLine();
     }
 
+    /**
+     * @param  ModuleInterface  $activeTheme  The active theme according to the theme service
+     */
     protected function checkSynchronization(ThemeRegistrarInterface $registrar, $activeTheme): void
     {
         $registeredTheme = $registrar->getActiveTheme();

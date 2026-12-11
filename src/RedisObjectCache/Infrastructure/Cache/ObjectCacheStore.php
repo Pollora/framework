@@ -48,7 +48,7 @@ final readonly class ObjectCacheStore implements Store
         $values = [];
 
         foreach ($this->cache->getMany($keys, $this->group, true) as $key => $value) {
-            $values[$key] = $value?->value;
+            $values[(string) $key] = $value?->value;
         }
 
         return $values;

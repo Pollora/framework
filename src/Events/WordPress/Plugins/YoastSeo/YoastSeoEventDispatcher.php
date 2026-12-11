@@ -34,7 +34,7 @@ class YoastSeoEventDispatcher extends AbstractEventDispatcher
     /**
      * Handle post meta addition for Yoast SEO.
      *
-     * @param  array|int  $meta_ids  Array of metadata entry IDs or single ID
+     * @param  array<int, int>|int  $meta_ids  Array of metadata entry IDs or single ID
      * @param  int  $object_id  ID of the object the metadata is for
      * @param  string  $meta_key  Metadata key
      * @param  mixed  $meta_value  Metadata value
@@ -51,7 +51,7 @@ class YoastSeoEventDispatcher extends AbstractEventDispatcher
     /**
      * Handle post meta update for Yoast SEO.
      *
-     * @param  array|int  $meta_ids  Array of metadata entry IDs or single ID
+     * @param  array<int, int>|int  $meta_ids  Array of metadata entry IDs or single ID
      * @param  int  $object_id  ID of the object the metadata is for
      * @param  string  $meta_key  Metadata key
      * @param  mixed  $meta_value  Metadata value
@@ -68,7 +68,7 @@ class YoastSeoEventDispatcher extends AbstractEventDispatcher
     /**
      * Handle post meta deletion for Yoast SEO.
      *
-     * @param  array|int  $meta_ids  Array of metadata entry IDs or single ID
+     * @param  array<int, int>|int  $meta_ids  Array of metadata entry IDs or single ID
      * @param  int  $object_id  ID of the object the metadata is for
      * @param  string  $meta_key  Metadata key
      * @param  mixed  $meta_value  Metadata value

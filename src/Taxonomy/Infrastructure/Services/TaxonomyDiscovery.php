@@ -55,6 +55,8 @@ final class TaxonomyDiscovery implements ConfigurableDiscoveryInterface, Discove
 
     /**
      * {@inheritDoc}
+     *
+     * @param  array<string, mixed>  $args
      */
     public function createEntityForConfiguring(string $slug, ?string $singular = null, ?string $plural = null, array $args = [], int $priority = 5): EntityTaxonomy
     {
@@ -250,7 +252,7 @@ final class TaxonomyDiscovery implements ConfigurableDiscoveryInterface, Discove
      * Scans the class for all known Taxonomy sub-attributes and processes them
      * to build the complete arguments array for WordPress taxonomy registration.
      *
-     * @param  ReflectionClass  $reflectionClass  The reflection class
+     * @param  ReflectionClass<object>  $reflectionClass  The reflection class
      * @param  string  $className  The class name to process
      * @param  TaxonomyConfiguration  $config  The current configuration
      * @return TaxonomyConfiguration The updated configuration
@@ -303,8 +305,8 @@ final class TaxonomyDiscovery implements ConfigurableDiscoveryInterface, Discove
      * Takes an attribute instance and applies its configuration to the taxonomy args.
      * Uses the attribute class name to determine the appropriate processing logic.
      *
-     * @param  ReflectionClass  $reflectionClass  The reflection class
-     * @param  \ReflectionAttribute  $attribute  The attribute to process
+     * @param  ReflectionClass<object>  $reflectionClass  The reflection class
+     * @param  \ReflectionAttribute<object>  $attribute  The attribute to process
      * @param  TaxonomyConfiguration  $config  The current configuration
      */
     private function processClassAttribute(ReflectionClass $reflectionClass, \ReflectionAttribute $attribute, TaxonomyConfiguration $config): void
@@ -329,7 +331,7 @@ final class TaxonomyDiscovery implements ConfigurableDiscoveryInterface, Discove
      * creating appropriate callback configurations.
      *
      * @param  ReflectionMethod  $method  The method with the attribute
-     * @param  \ReflectionAttribute  $attribute  The attribute to process
+     * @param  \ReflectionAttribute<object>  $attribute  The attribute to process
      * @param  TaxonomyConfiguration  $config  The current configuration
      */
     private function processMethodAttribute(

@@ -9,6 +9,7 @@ use Pollora\Theme\Domain\Contracts\ThemeModuleInterface;
 
 class ThemeModule extends AbstractModule implements ThemeModuleInterface
 {
+    /** @var array<string, mixed> */
     protected array $themeHeaders = [];
 
     protected bool $enabled = false;
@@ -43,6 +44,9 @@ class ThemeModule extends AbstractModule implements ThemeModuleInterface
         $this->enabled = false;
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function getThemeData(): array
     {
         return [
@@ -104,11 +108,17 @@ class ThemeModule extends AbstractModule implements ThemeModuleInterface
         return $this->get('Template');
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function getHeaders(): array
     {
         return $this->themeHeaders;
     }
 
+    /**
+     * @param  array<string, mixed>  $headers
+     */
     public function setHeaders(array $headers): static
     {
         $this->themeHeaders = $headers;

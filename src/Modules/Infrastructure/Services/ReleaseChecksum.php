@@ -140,7 +140,7 @@ final class ReleaseChecksum
         }
 
         $lines = array_values(array_filter(
-            array_map(trim(...), (array) preg_split('/\r\n|\r|\n/', $content)),
+            array_map(trim(...), preg_split('/\r\n|\r|\n/', $content) ?: []),
             fn (string $line): bool => $line !== ''
         ));
 

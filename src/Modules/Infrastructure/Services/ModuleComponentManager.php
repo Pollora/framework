@@ -16,6 +16,7 @@ use Psr\Log\LoggerInterface;
  */
 class ModuleComponentManager
 {
+    /** @var array<mixed> */
     protected array $registeredComponents = [];
 
     private ?LoggerInterface $logger = null;
@@ -33,7 +34,7 @@ class ModuleComponentManager
      * Register components for a specific module.
      *
      * @param  string  $moduleId  Unique identifier for the module
-     * @param  array  $components  Array of component class names
+     * @param  array<mixed>  $components  Array of component class names
      */
     public function registerModuleComponents(string $moduleId, array $components): void
     {
@@ -85,7 +86,7 @@ class ModuleComponentManager
             if ($this->app->bound($serviceKey)) {
                 $instance = $this->app->make($serviceKey);
 
-                if (method_exists($instance, 'register')) {
+                if (is_object($instance) && method_exists($instance, 'register')) {
                     $instance->register();
                 }
             }
@@ -108,6 +109,8 @@ class ModuleComponentManager
 
     /**
      * Get all registered components for a module.
+     *
+     * @return array<mixed>
      */
     public function getModuleComponents(string $moduleId): array
     {

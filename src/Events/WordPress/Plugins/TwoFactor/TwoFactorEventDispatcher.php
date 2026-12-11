@@ -79,7 +79,7 @@ class TwoFactorEventDispatcher extends AbstractEventDispatcher
     /**
      * Store user meta before update.
      *
-     * @param  array|int  $metaIds  Array of metadata entry IDs or single ID
+     * @param  array<int, int>|int  $metaIds  Array of metadata entry IDs or single ID
      * @param  int  $userId  User ID
      * @param  string  $metaKey  Meta key
      * @param  mixed  $metaValue  Meta value
@@ -96,7 +96,7 @@ class TwoFactorEventDispatcher extends AbstractEventDispatcher
     /**
      * Handle user meta updates.
      *
-     * @param  array|int  $metaIds  Array of metadata entry IDs or single ID
+     * @param  array<int, int>|int  $metaIds  Array of metadata entry IDs or single ID
      * @param  int  $userId  User ID
      * @param  string  $metaKey  Meta key
      * @param  mixed  $metaValue  Meta value
@@ -121,7 +121,7 @@ class TwoFactorEventDispatcher extends AbstractEventDispatcher
     /**
      * Handle new user meta.
      *
-     * @param  array|int  $metaIds  Array of metadata entry IDs or single ID
+     * @param  array<int, int>|int  $metaIds  Array of metadata entry IDs or single ID
      * @param  int  $userId  User ID
      * @param  string  $metaKey  Meta key
      * @param  mixed  $metaValue  Meta value

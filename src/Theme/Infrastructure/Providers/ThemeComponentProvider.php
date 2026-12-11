@@ -22,6 +22,8 @@ class ThemeComponentProvider
 {
     /**
      * Theme components to register (order matters).
+     *
+     * @var array<mixed>
      */
     protected array $components = [
         ThemeInitializer::class,

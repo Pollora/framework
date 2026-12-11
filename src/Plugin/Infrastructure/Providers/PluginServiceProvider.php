@@ -152,6 +152,8 @@ class PluginServiceProvider extends ServiceProvider
 
     /**
      * Get the services provided by the provider.
+     *
+     * @return array<mixed>
      */
     public function provides(): array
     {
