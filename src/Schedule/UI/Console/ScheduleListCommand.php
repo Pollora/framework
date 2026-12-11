@@ -122,7 +122,7 @@ class ScheduleListCommand extends Command
     private function sites(): array
     {
         if ($this->option('network') && function_exists('is_multisite') && is_multisite()) {
-            return array_map(intval(...), (array) get_sites(['fields' => 'ids', 'number' => 0]));
+            return array_values(array_map(intval(...), (array) get_sites(['fields' => 'ids', 'number' => 0])));
         }
 
         $site = $this->option('site');
