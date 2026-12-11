@@ -644,7 +644,15 @@ class BlockRegistrar implements BlockRegistrarInterface
             ]);
         }
 
-        return new ViteManager($this->assetManager->getContainer($blocksContainerName));
+        $container = $this->assetManager->getContainer($blocksContainerName);
+
+        if (! $container instanceof AssetContainer) {
+            Log::warning(sprintf("BlockRegistrar: Asset container '%s' could not be added", $blocksContainerName));
+
+            return null;
+        }
+
+        return new ViteManager($container);
     }
 
     /**
