@@ -30,8 +30,8 @@ class SiteHealthCheck
      * Displays the installed version, latest available version, and whether
      * the framework is up to date.
      *
-     * @param  array  $info  Existing debug information sections
-     * @return array Modified debug information with the Pollora section appended
+     * @param  array<string, mixed>  $info  Existing debug information sections
+     * @return array<string, mixed> Modified debug information with the Pollora section appended
      */
     public function addDebugInfo(array $info): array
     {
@@ -65,8 +65,8 @@ class SiteHealthCheck
      * The test appears under the "Status" tab and calls {@see testVersionStatus()}
      * to determine whether the framework needs updating.
      *
-     * @param  array  $tests  Existing status tests
-     * @return array Modified status tests with the Pollora check appended
+     * @param  array<mixed>  $tests  Existing status tests
+     * @return array<mixed> Modified status tests with the Pollora check appended
      */
     public function addTests(array $tests): array
     {

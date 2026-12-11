@@ -21,6 +21,7 @@ use Psr\Log\LoggerInterface;
  */
 class LaravelModuleDiscovery implements ModuleDiscoveryInterface
 {
+    /** @var array<mixed> */
     protected array $discoveredModules = [];
 
     private ?LoggerInterface $logger = null;
@@ -93,6 +94,8 @@ class LaravelModuleDiscovery implements ModuleDiscoveryInterface
 
     /**
      * Get all enabled Laravel modules and their discovery data.
+     *
+     * @return array<mixed>
      */
     public function discoverAndReturnLaravelModules(): array
     {
@@ -148,6 +151,8 @@ class LaravelModuleDiscovery implements ModuleDiscoveryInterface
 
     /**
      * Get all enabled Laravel modules.
+     *
+     * @return array<mixed>
      */
     protected function getEnabledModules(): array
     {
@@ -186,6 +191,8 @@ class LaravelModuleDiscovery implements ModuleDiscoveryInterface
      * The same precedence as ModuleAutoloader and the generators
      * (ResolvesSourceDirectory), so that discovery scans the directory the
      * classes are written to and autoloaded from. Null when the module has neither.
+     *
+     * @param  Module  $module  The nwidart module
      */
     protected function sourcePath($module): ?string
     {
@@ -202,6 +209,8 @@ class LaravelModuleDiscovery implements ModuleDiscoveryInterface
 
     /**
      * Run discovery on a specific module without applying.
+     *
+     * @param  Module  $module  The nwidart module
      */
     protected function discoverModuleOnly($module): void
     {
@@ -231,6 +240,8 @@ class LaravelModuleDiscovery implements ModuleDiscoveryInterface
 
     /**
      * Run discovery on a specific module (legacy method for compatibility).
+     *
+     * @param  Module  $module  The nwidart module
      */
     protected function discoverModule($module): void
     {
@@ -244,6 +255,9 @@ class LaravelModuleDiscovery implements ModuleDiscoveryInterface
 
     /**
      * Run discovery on a specific module and return results.
+     *
+     * @param  Module  $module  The nwidart module
+     * @return array<mixed>
      */
     protected function discoverAndReturnModule($module): array
     {

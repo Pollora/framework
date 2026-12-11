@@ -264,6 +264,8 @@ class MakeBlockCommand extends Command
 
     /**
      * Bootstrap the block infrastructure for the first block in a target.
+     *
+     * @param  array<mixed>  $target
      */
     private function bootstrapInfrastructure(array $target): void
     {
@@ -273,6 +275,8 @@ class MakeBlockCommand extends Command
 
     /**
      * Patch vite.config.js to add block support.
+     *
+     * @param  array<mixed>  $target
      */
     private function patchViteConfig(array $target): void
     {
@@ -386,6 +390,8 @@ class MakeBlockCommand extends Command
      * by this command only built index scripts, leaving view scripts and stylesheets
      * out of the production manifest. Their blockEntries declaration is replaced by
      * one building both locations.
+     *
+     * @param  array<mixed>  $target
      */
     private function upgradeViteConfig(array $target): void
     {
@@ -535,6 +541,8 @@ class MakeBlockCommand extends Command
 
     /**
      * Add npm dependencies to package.json.
+     *
+     * @param  array<mixed>  $target
      */
     private function addNpmDependencies(array $target): void
     {
@@ -576,6 +584,8 @@ class MakeBlockCommand extends Command
 
     /**
      * Scaffold the block files from stubs.
+     *
+     * @param  array<mixed>  $target
      */
     private function scaffoldBlock(string $name, string $blockDir, array $target): void
     {
@@ -692,6 +702,8 @@ class MakeBlockCommand extends Command
 
     /**
      * Write a stub file with placeholder replacements.
+     *
+     * @param  array<mixed>  $replacements
      */
     private function writeStub(string $path, string $content, array $replacements): void
     {
@@ -700,6 +712,8 @@ class MakeBlockCommand extends Command
 
     /**
      * Replace placeholders in stub content.
+     *
+     * @param  array<mixed>  $replacements
      */
     private function replaceStubPlaceholders(string $content, array $replacements): string
     {

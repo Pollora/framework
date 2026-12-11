@@ -577,6 +577,8 @@ class MakeThemeCommand extends BaseThemeCommand implements PromptsForMissingInpu
 
     /**
      * Get placeholder replacements for scaffolding.
+     *
+     * @return array<mixed>
      */
     protected function getReplacements(): array
     {
@@ -594,6 +596,8 @@ class MakeThemeCommand extends BaseThemeCommand implements PromptsForMissingInpu
 
     /**
      * Prompt for missing options using the returned questions.
+     *
+     * @return array<string, mixed>
      */
     protected function promptForMissingOptionsUsing(): array
     {

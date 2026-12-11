@@ -50,6 +50,9 @@ class ModuleConnectors
         return $this->make((string) $this->config('modules.connector', 'json'));
     }
 
+    /**
+     * @param  array<mixed>  $seen
+     */
     public function make(string $name, array $seen = []): ModuleStateConnector
     {
         if (in_array($name, $seen, true)) {

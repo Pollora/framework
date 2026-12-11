@@ -28,3 +28,4 @@
 /composer-dependency-analyser.php export-ignore
 /patches.json export-ignore
 /patches/pest-plugin-type-coverage-phpstan-2.4.patch export-ignore
+/phpstan-stubs export-ignore

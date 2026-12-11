@@ -68,6 +68,15 @@ describe('RecursiveMenuIterator over a collection', function (): void {
             ->and($children->hasChildren())->toBeTrue();
     });
 
+    it('treats an item the menu tree never gave children to as a leaf', function (): void {
+        $menu = new RecursiveMenuIterator(collect([new FakeMenuItem(5, 0, 'Blog')]));
+        $menu->rewind();
+
+        expect($menu->hasChildren())->toBeFalse()
+            ->and($menu->getChildren()->valid())->toBeFalse()
+            ->and(pollora_walk_menu($menu))->toBe(['Blog']);
+    });
+
     it('exposes the current item, its key and its validity', function (): void {
         $this->menu->rewind();
 

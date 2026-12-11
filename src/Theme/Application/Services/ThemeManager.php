@@ -175,6 +175,9 @@ class ThemeManager implements ThemeService
         }
     }
 
+    /**
+     * @return array<mixed>
+     */
     public function getAvailableThemes(): array
     {
         $path = $this->getThemesPath();
@@ -265,6 +268,8 @@ class ThemeManager implements ThemeService
 
     /**
      * Get all available themes as array.
+     *
+     * @return array<mixed>
      */
     public function getAllThemesAsArray(): array
     {
@@ -273,6 +278,8 @@ class ThemeManager implements ThemeService
 
     /**
      * Get enabled themes.
+     *
+     * @return array<mixed>
      */
     public function getEnabledThemes(): array
     {
@@ -281,6 +288,8 @@ class ThemeManager implements ThemeService
 
     /**
      * Get disabled themes.
+     *
+     * @return array<mixed>
      */
     public function getDisabledThemes(): array
     {
@@ -327,6 +336,8 @@ class ThemeManager implements ThemeService
 
     /**
      * Get theme information.
+     *
+     * @return array<string, mixed>
      */
     public function getThemeInfo(string $name): array
     {
@@ -356,6 +367,8 @@ class ThemeManager implements ThemeService
 
     /**
      * Scan for new themes.
+     *
+     * @return array<mixed>
      */
     public function scanThemes(): array
     {
@@ -380,6 +393,8 @@ class ThemeManager implements ThemeService
 
     /**
      * Validate theme structure.
+     *
+     * @return array<mixed>
      */
     public function validateTheme(string $name): array
     {

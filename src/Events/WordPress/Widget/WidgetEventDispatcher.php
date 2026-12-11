@@ -29,8 +29,8 @@ class WidgetEventDispatcher extends AbstractEventDispatcher
     /**
      * Handle changes to the sidebars_widgets option.
      *
-     * @param  array  $oldWidgets  Previous widget configuration
-     * @param  array  $newWidgets  New widget configuration
+     * @param  array<string, mixed>  $oldWidgets  Previous widget configuration
+     * @param  array<string, mixed>  $newWidgets  New widget configuration
      */
     public function handleUpdateOptionSidebarsWidgets(array $oldWidgets, array $newWidgets): void
     {
@@ -63,8 +63,8 @@ class WidgetEventDispatcher extends AbstractEventDispatcher
     /**
      * Process changes in widget configurations.
      *
-     * @param  array  $oldWidgets  Previous widget configuration
-     * @param  array  $newWidgets  New widget configuration
+     * @param  array<string, mixed>  $oldWidgets  Previous widget configuration
+     * @param  array<string, mixed>  $newWidgets  New widget configuration
      */
     protected function handleWidgetChanges(array $oldWidgets, array $newWidgets): void
     {
@@ -115,8 +115,8 @@ class WidgetEventDispatcher extends AbstractEventDispatcher
     /**
      * Whether both lists hold the same widgets (duplicates included) in a different order.
      *
-     * @param  array  $oldWidgets  Previous widget IDs of a sidebar
-     * @param  array  $newWidgets  New widget IDs of a sidebar
+     * @param  array<array-key, string>  $oldWidgets  Previous widget IDs of a sidebar
+     * @param  array<array-key, string>  $newWidgets  New widget IDs of a sidebar
      */
     protected function isReordered(array $oldWidgets, array $newWidgets): bool
     {
@@ -166,8 +166,8 @@ class WidgetEventDispatcher extends AbstractEventDispatcher
     /**
      * Handle widgets that have been moved between sidebars.
      *
-     * @param  array  $oldWidgets  Previous widget configuration
-     * @param  array  $newWidgets  New widget configuration
+     * @param  array<string, mixed>  $oldWidgets  Previous widget configuration
+     * @param  array<string, mixed>  $newWidgets  New widget configuration
      */
     protected function handleMovedWidgets(array $oldWidgets, array $newWidgets): void
     {
@@ -190,7 +190,7 @@ class WidgetEventDispatcher extends AbstractEventDispatcher
     /**
      * Get a mapping of widget IDs to their sidebar locations.
      *
-     * @param  array  $widgets  Widget configuration
+     * @param  array<string, mixed>  $widgets  Widget configuration
      * @return array<string, string> Map of widget IDs to sidebar IDs
      */
     protected function getWidgetLocations(array $widgets): array

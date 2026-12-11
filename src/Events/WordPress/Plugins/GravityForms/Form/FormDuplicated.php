@@ -19,8 +19,8 @@ class FormDuplicated extends GravityFormsEvent
     /**
      * Constructor.
      *
-     * @param  array  $form  The original form data
-     * @param  array  $duplicate  The duplicated form data
+     * @param  array<string, mixed>  $form  The original form data
+     * @param  array<string, mixed>  $duplicate  The duplicated form data
      */
     public function __construct(
         array $form,

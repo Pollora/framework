@@ -128,7 +128,7 @@ class WordPressThemeAdapter implements WordPressThemeInterface
     /**
      * Get WordPress content directories for themes.
      *
-     * @return array Array of theme directory paths
+     * @return array<int, string> Array of theme directory paths
      */
     public function getThemeDirectories(): array
     {
@@ -253,6 +253,7 @@ class WordPressThemeAdapter implements WordPressThemeInterface
 
             public string $template = WordPressThemeAdapter::DEFAULT_THEME_NAME;
 
+            /** @var array<string, mixed> */
             private array $data = [];
 
             /**
