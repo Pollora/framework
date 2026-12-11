@@ -14,7 +14,7 @@ trait HasPathSupport
     /**
      * Get the console command options for path support.
      *
-     * @return array The path-related command options
+     * @return array<int, array<int, mixed>> The path-related command options
      */
     protected function getPathOptions(): array
     {

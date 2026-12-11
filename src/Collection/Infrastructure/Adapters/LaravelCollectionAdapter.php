@@ -15,10 +15,13 @@ use Pollora\Collection\Domain\Contracts\CollectionInterface;
  */
 class LaravelCollectionAdapter implements CollectionInterface
 {
+    /** @var LaravelCollection<array-key, mixed> */
     private readonly LaravelCollection $laravelCollection;
 
     /**
      * Create a new LaravelCollectionAdapter instance.
+     *
+     * @param  LaravelCollection<array-key, mixed>|array<array-key, mixed>  $items
      */
     public function __construct(LaravelCollection|array $items = [])
     {
@@ -29,6 +32,8 @@ class LaravelCollectionAdapter implements CollectionInterface
 
     /**
      * Get all items in the collection.
+     *
+     * @return array<mixed>
      */
     public function all(): array
     {
@@ -69,6 +74,8 @@ class LaravelCollectionAdapter implements CollectionInterface
 
     /**
      * Merge the collection with the given items.
+     *
+     * @param  array<string, mixed>  $items
      */
     public function merge(array $items): CollectionInterface
     {
@@ -77,6 +84,8 @@ class LaravelCollectionAdapter implements CollectionInterface
 
     /**
      * Get the underlying Laravel collection.
+     *
+     * @return LaravelCollection<array-key, mixed>
      */
     public function getLaravelCollection(): LaravelCollection
     {

@@ -101,6 +101,8 @@ class PostTypeConfiguration implements PostTypeAttributeInterface
 
     /**
      * Get all arguments as an array.
+     *
+     * @return array<string, mixed>
      */
     public function getArgs(): array
     {
@@ -122,6 +124,8 @@ class PostTypeConfiguration implements PostTypeAttributeInterface
 
     /**
      * Get the complete configuration for post type registration.
+     *
+     * @return array<string, mixed>
      */
     public function toArray(): array
     {

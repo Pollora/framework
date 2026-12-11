@@ -62,14 +62,14 @@ class Mailer
      * The method handles various email formats, headers, and attachments while providing
      * graceful error handling.
      *
-     * @param  string|array  $to  The recipient email address(es). Can be a single email string
-     *                            or an array of email addresses.
+     * @param  string|array<mixed>  $to  The recipient email address(es). Can be a single email string
+     *                                   or an array of email addresses.
      * @param  string  $subject  The email subject line
      * @param  string  $message  The email message content. HTML is supported and recommended.
-     * @param  string|array  $headers  Optional. Additional email headers as string or array.
-     *                                 Supports standard headers like CC, BCC, From, Reply-To.
-     * @param  array  $attachments  Optional. Array of file paths to attach to the email.
-     *                              Files must be accessible by the application.
+     * @param  string|array<string, mixed>  $headers  Optional. Additional email headers as string or array.
+     *                                                Supports standard headers like CC, BCC, From, Reply-To.
+     * @param  array<mixed>  $attachments  Optional. Array of file paths to attach to the email.
+     *                                     Files must be accessible by the application.
      * @return SentMessage|null Returns SentMessage instance on successful send, null on failure.
      *
      * @throws \InvalidArgumentException When required parameters are invalid
@@ -151,7 +151,7 @@ class Mailer
      * - Content-Type: Skipped (managed by Laravel)
      *
      * @param  Message  $mail  The Laravel mail message instance to modify
-     * @param  string|array  $headers  Headers to process and apply
+     * @param  string|array<string, mixed>  $headers  Headers to process and apply
      *
      * @internal This method is used internally by the send() method
      */
@@ -246,9 +246,9 @@ class Mailer
      * and filters out empty attachment entries.
      *
      * @param  Message  $mail  The mail message instance to modify
-     * @param  array|string  $attachments  File paths to attach. Can be:
-     *                                     - Array of file paths: ['/path/file1.pdf', '/path/file2.jpg']
-     *                                     - String with newline-separated paths: "/path/file1.pdf\n/path/file2.jpg"
+     * @param  array<mixed>|string  $attachments  File paths to attach. Can be:
+     *                                            - Array of file paths: ['/path/file1.pdf', '/path/file2.jpg']
+     *                                            - String with newline-separated paths: "/path/file1.pdf\n/path/file2.jpg"
      *
      * @throws \InvalidArgumentException When attachment files don't exist or aren't readable
      *
@@ -278,8 +278,8 @@ class Mailer
      * while preserving the proper format for "Name <email@example.com>" style addresses.
      * It handles both single email addresses and arrays of addresses.
      *
-     * @param  string|array  $emails  Email address(es) to clean and normalize
-     * @return string|array Cleaned email address(es) in the same format as input
+     * @param  string|array<mixed>  $emails  Email address(es) to clean and normalize
+     * @return string|array<mixed> Cleaned email address(es) in the same format as input
      *
      * @example
      * ```php
@@ -346,9 +346,9 @@ class Mailer
      * various email address formats commonly found in email headers.
      *
      * @param  string  $address  The email address string to parse
-     * @return string|array Returns:
-     *                      - string: Simple email address when no name is present
-     *                      - array: ['address' => 'email', 'name' => 'name'] when name is present
+     * @return string|array<mixed> Returns:
+     *                             - string: Simple email address when no name is present
+     *                             - array: ['address' => 'email', 'name' => 'name'] when name is present
      *
      * @example
      * ```php
@@ -390,9 +390,9 @@ class Mailer
      * name information.
      *
      * @param  string  $addresses  Comma-separated email addresses string
-     * @return array Array of parsed email addresses. Each element is either:
-     *               - string: Simple email address
-     *               - array: ['address' => 'email', 'name' => 'name'] for addresses with names
+     * @return array<mixed> Array of parsed email addresses. Each element is either:
+     *                      - string: Simple email address
+     *                      - array: ['address' => 'email', 'name' => 'name'] for addresses with names
      *
      * @example
      * ```php
