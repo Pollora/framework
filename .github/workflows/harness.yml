@@ -14,9 +14,18 @@ permissions: {}
 
 jobs:
   harness:
-    uses: Pollora/harness/.github/workflows/php-package.yml@v0.1.53
+    uses: Pollora/harness/.github/workflows/php-package.yml@v0.1.54
     permissions:
       contents: read
     with:
       # The pull request into main scores every file new since the previous release, which can outlast the default of 30
       quality-timeout-minutes: 90
+
+  # Per-file mutation scores of develop, pushed to the branch harness/mutation-baseline, that the relative mutation gate
+  # reads as each changed file's base score (one Pest pass per file instead of two). Needs mutation.baseline in
+  # .harness.json. The only job that writes to the repository.
+  mutation-baseline:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    uses: Pollora/harness/.github/workflows/mutation-baseline.yml@v0.1.54
+    permissions:
+      contents: write
