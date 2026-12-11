@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\View;
@@ -430,5 +431,181 @@ describe('FrontendController before WordPress is set up', function (): void {
             ->and($content)->toContain('The SQLite database file and plugin are in place')
             ->toContain('php artisan pollora:doctor')
             ->not->toContain('DB_CONNECTION=mysql');
+    });
+});
+
+/**
+ * Stub every conditional tag the hierarchy walks: false, except those given.
+ */
+function stubTemplateConditionals(string ...$true): void
+{
+    $tags = [
+        'is_embed', 'is_404', 'is_search', 'is_front_page', 'is_home', 'is_privacy_policy',
+        'is_post_type_archive', 'is_tax', 'is_attachment', 'is_single', 'is_page', 'is_singular',
+        'is_category', 'is_tag', 'is_author', 'is_date', 'is_archive',
+    ];
+
+    Brain\Monkey\Functions\stubs(array_combine($tags, array_map(fn (string $tag): bool => in_array($tag, $true, true), $tags)));
+}
+
+describe('FrontendController template hierarchy', function (): void {
+    beforeEach(function (): void {
+        $this->answering = new AnsweringTemplate;
+        $this->controller = new FrontendController($this->templateFinder, $this->answering);
+        Brain\Monkey\Functions\when('wp_using_themes')->justReturn(true);
+        Brain\Monkey\Functions\when('apply_filters')->alias(fn ($filter, $value) => $value);
+        $this->templateFinder->shouldReceive('getViewNameFromPath')->andReturn(null);
+    });
+
+    it('asks the template getter of the conditional that matches', function (string $tag, string $getter): void {
+        stubTemplateConditionals($tag);
+        Brain\Monkey\Functions\when($getter)->justReturn(__DIR__.'/test-template.php');
+
+        $this->controller->handle(Request::create('/somewhere'));
+
+        expect($this->answering->resolution()?->condition)->toBe($tag)
+            ->and($this->answering->resolution()?->usedIndexFallback)->toBeFalse();
+    })->with([
+        ['is_embed', 'get_embed_template'],
+        ['is_404', 'get_404_template'],
+        ['is_search', 'get_search_template'],
+        ['is_front_page', 'get_front_page_template'],
+        ['is_home', 'get_home_template'],
+        ['is_privacy_policy', 'get_privacy_policy_template'],
+        ['is_post_type_archive', 'get_post_type_archive_template'],
+        ['is_tax', 'get_taxonomy_template'],
+        ['is_single', 'get_single_template'],
+        ['is_page', 'get_page_template'],
+        ['is_singular', 'get_singular_template'],
+        ['is_category', 'get_category_template'],
+        ['is_tag', 'get_tag_template'],
+        ['is_author', 'get_author_template'],
+        ['is_date', 'get_date_template'],
+        ['is_archive', 'get_archive_template'],
+    ]);
+
+    it('answers an attachment without the attachment prepended to its content', function (): void {
+        stubTemplateConditionals('is_attachment', 'is_single', 'is_singular');
+        Brain\Monkey\Functions\when('get_attachment_template')->justReturn(__DIR__.'/test-template.php');
+        $removed = [];
+        Brain\Monkey\Functions\when('remove_filter')->alias(function (string $hook, string $callback) use (&$removed): bool {
+            $removed[] = [$hook, $callback];
+
+            return true;
+        });
+
+        $this->controller->handle(Request::create('/photo'));
+
+        expect($this->answering->resolution()?->condition)->toBe('is_attachment')
+            ->and($removed)->toBe([['the_content', 'prepend_attachment']]);
+    });
+
+    it('leaves the attachment filter alone for any other template', function (): void {
+        stubTemplateConditionals('is_single', 'is_singular');
+        Brain\Monkey\Functions\when('get_single_template')->justReturn(__DIR__.'/test-template.php');
+        $removed = [];
+        Brain\Monkey\Functions\when('remove_filter')->alias(function (string $hook, string $callback) use (&$removed): bool {
+            $removed[] = [$hook, $callback];
+
+            return true;
+        });
+
+        $this->controller->handle(Request::create('/hello-world'));
+
+        expect($this->answering->resolution()?->condition)->toBe('is_single')
+            ->and($removed)->toBe([]);
+    });
+
+    it('remembers a PHP template it included as a file outcome', function (): void {
+        stubTemplateConditionals('is_page', 'is_singular');
+        Brain\Monkey\Functions\when('get_page_template')->justReturn(__DIR__.'/test-template.php');
+
+        $response = $this->controller->handle(Request::create('/about'));
+
+        expect($response->getContent())->toBe('This is a PHP template')
+            ->and($this->answering->resolution()?->outcome)->toBe(TemplateOutcome::File)
+            ->and($this->answering->resolution()?->template)->toBe(__DIR__.'/test-template.php')
+            ->and($this->answering->resolution()?->view)->toBeNull();
+    });
+
+    it('keeps what was printed before the template out of the response', function (): void {
+        stubTemplateConditionals('is_page', 'is_singular');
+        Brain\Monkey\Functions\when('get_page_template')->justReturn(__DIR__.'/test-template.php');
+
+        ob_start();
+        echo 'printed earlier';
+        $response = $this->controller->handle(Request::create('/about'));
+        $printed = ob_get_clean();
+
+        expect($response->getContent())->toBe('This is a PHP template')
+            ->and($printed)->toBe('printed earlier');
+    });
+
+    it('remembers a request no template answers as not found', function (): void {
+        stubTemplateConditionals('is_page', 'is_singular');
+        Brain\Monkey\Functions\when('get_page_template')->justReturn('/nowhere/page.php');
+        View::shouldReceive('exists')->andReturn(false);
+        View::shouldReceive('replaceNamespace')->andReturnNull();
+
+        $response = $this->controller->handle(Request::create('/about'));
+
+        expect($response->getStatusCode())->toBe(404)
+            ->and($this->answering->resolution()?->outcome)->toBe(TemplateOutcome::NotFound)
+            ->and($this->answering->resolution()?->template)->toBe('/nowhere/page.php')
+            ->and($this->answering->resolution()?->condition)->toBe('is_page');
+    });
+
+    it('remembers an empty template when the site uses no theme', function (): void {
+        Brain\Monkey\Functions\when('wp_using_themes')->justReturn(false);
+        View::shouldReceive('exists')->andReturn(false);
+        View::shouldReceive('replaceNamespace')->andReturnNull();
+
+        $this->controller->handle(Request::create('/'));
+
+        expect($this->answering->resolution()?->template)->toBe('')
+            ->and($this->answering->resolution()?->outcome)->toBe(TemplateOutcome::NotFound);
+    });
+});
+
+describe('FrontendController views and redirects', function (): void {
+    beforeEach(function (): void {
+        Brain\Monkey\Functions\when('wp_using_themes')->justReturn(true);
+        Brain\Monkey\Functions\when('apply_filters')->alias(fn ($filter, $value) => $value);
+    });
+
+    it('includes the PHP template when the finder names a view that does not exist', function (): void {
+        stubTemplateConditionals('is_page', 'is_singular');
+        Brain\Monkey\Functions\when('get_page_template')->justReturn(__DIR__.'/test-template.php');
+        $this->templateFinder->shouldReceive('getViewNameFromPath')->andReturn('templates.missing');
+
+        $response = $this->controller->handle(Request::create('/about'));
+
+        expect($response->getStatusCode())->toBe(200)
+            ->and($response->getContent())->toBe('This is a PHP template');
+    });
+
+    it("renders Laravel's own 404 page when the application has none", function (): void {
+        Brain\Monkey\Functions\when('wp_using_themes')->justReturn(false);
+        config()->set('view.paths', []);
+        View::getFinder()->setPaths([]);
+
+        $response = $this->controller->handle(Request::create('/nothing'));
+
+        expect($response->getStatusCode())->toBe(404)
+            ->and($response->getContent())->toContain('<!DOCTYPE html>')->toContain('Not Found');
+    });
+
+    it('redirects a public directory to its index.php before asking WordPress', function (): void {
+        $public = sys_get_temp_dir().'/pollora-public-'.uniqid();
+        mkdir($public.'/cms/wp-admin', 0777, true);
+        touch($public.'/cms/wp-admin/index.php');
+        app()->usePublicPath($public);
+        Brain\Monkey\Functions\expect('wp_using_themes')->never();
+
+        $response = $this->controller->handle(Request::create('/cms/wp-admin/'));
+        exec('rm -rf '.escapeshellarg($public));
+
+        expect($response)->toBeInstanceOf(RedirectResponse::class)
+            ->and($response->getTargetUrl())->toEndWith('/cms/wp-admin/index.php');
     });
 });
