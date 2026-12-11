@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Pollora\View\Infrastructure\Services;
 
 use Illuminate\Support\Str;
-use Illuminate\View\FileViewFinder;
-use Illuminate\View\ViewFinderInterface;
+use Pollora\Theme\Domain\Contracts\ThemeService;
+use Pollora\Theme\Domain\Models\ThemeMetadata;
 use Pollora\View\Application\UseCases\MakeTemplateIncludableUseCase;
 use Pollora\View\Application\UseCases\ResolveBladeTemplateUseCase;
 use Pollora\View\Domain\Contracts\TemplateFinderInterface;
@@ -24,7 +24,7 @@ class WordPressTemplateHierarchyFilter implements TemplateHierarchyFilterInterfa
     public function __construct(
         private readonly TemplateFinderInterface $templateFinder,
         private readonly ResolveBladeTemplateUseCase $resolveBladeTemplateUseCase,
-        private readonly ViewFinderInterface $viewFinder,
+        private readonly ThemeService $themeService,
         private readonly MakeTemplateIncludableUseCase $makeTemplateIncludable
     ) {}
 
@@ -124,7 +124,7 @@ class WordPressTemplateHierarchyFilter implements TemplateHierarchyFilterInterfa
     /**
      * Get Blade theme templates with Template Name headers.
      *
-     * Scans view paths for .blade.php files containing a
+     * Scans the view paths of the active theme and its parents for .blade.php files containing a
      * {{-- Template Name: ... --}} header (WordPress convention).
      *
      * @param  string  $postType  Post type to get templates for
@@ -142,9 +142,7 @@ class WordPressTemplateHierarchyFilter implements TemplateHierarchyFilterInterfa
 
         $allTemplates = [];
 
-        /** @var FileViewFinder $viewFinder */
-        $viewFinder = $this->viewFinder;
-        foreach ($viewFinder->getPaths() as $viewPath) {
+        foreach ($this->themeViewPaths() as $viewPath) {
             if (! is_dir($viewPath)) {
                 continue;
             }
@@ -172,6 +170,24 @@ class WordPressTemplateHierarchyFilter implements TemplateHierarchyFilterInterfa
         }
 
         return $filtered;
+    }
+
+    /**
+     * Ancestors first, so a template of the active theme overrides an inherited one with the same path.
+     *
+     * @return array<int, string>
+     */
+    private function themeViewPaths(): array
+    {
+        $activeTheme = $this->themeService->theme();
+
+        if (! $activeTheme instanceof ThemeMetadata) {
+            return [];
+        }
+
+        $themes = [...array_reverse($this->themeService->getParentThemes()), $activeTheme];
+
+        return array_map(fn (ThemeMetadata $theme): string => $theme->getViewPath(), $themes);
     }
 
     /**

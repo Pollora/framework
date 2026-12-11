@@ -11,6 +11,7 @@ use Pollora\Filesystem\Filesystem;
 use Pollora\Hook\Domain\Contract\Action;
 use Pollora\Hook\Domain\Contract\Filter;
 use Pollora\Hook\Domain\Contract\HookInterface;
+use Pollora\Theme\Domain\Contracts\ThemeService;
 use Pollora\View\Application\Services\TemplateHierarchyService;
 use Pollora\View\Application\UseCases\MakeTemplateIncludableUseCase;
 use Pollora\View\Application\UseCases\RegisterTemplateHierarchyFiltersUseCase;
@@ -31,6 +32,7 @@ function hierarchyProviderApp(?Filter $filter = null): Application
     $app->instance('view', $view);
     $app->instance(Filter::class, $filter ?? m::mock(Filter::class)->shouldIgnoreMissing());
     $app->instance(Action::class, m::mock(Action::class)->shouldIgnoreMissing());
+    $app->instance(ThemeService::class, m::mock(ThemeService::class));
 
     return $app;
 }

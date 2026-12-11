@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Brain\Monkey\Functions;
 use Illuminate\View\ViewFinderInterface;
 use Pollora\Filesystem\Filesystem;
+use Pollora\Theme\Domain\Contracts\ThemeService;
 use Pollora\View\Application\UseCases\MakeTemplateIncludableUseCase;
 use Pollora\View\Application\UseCases\ResolveBladeTemplateUseCase;
 use Pollora\View\Infrastructure\Services\FileSystemTemplateFinder;
@@ -217,7 +218,7 @@ describe('page template slugs', function (): void {
         $filter = new WordPressTemplateHierarchyFilter(
             $this->finder,
             Mockery::mock(ResolveBladeTemplateUseCase::class),
-            $this->viewFinder,
+            Mockery::mock(ThemeService::class),
             Mockery::mock(MakeTemplateIncludableUseCase::class),
         );
 
@@ -234,7 +235,7 @@ describe('page template slugs', function (): void {
         $filter = new WordPressTemplateHierarchyFilter(
             $this->finder,
             Mockery::mock(ResolveBladeTemplateUseCase::class),
-            $this->viewFinder,
+            Mockery::mock(ThemeService::class),
             Mockery::mock(MakeTemplateIncludableUseCase::class),
         );
 

@@ -9,6 +9,7 @@ use Illuminate\Support\ServiceProvider;
 use Pollora\Filesystem\Filesystem;
 use Pollora\Hook\Domain\Contract\Action;
 use Pollora\Hook\Domain\Contract\Filter;
+use Pollora\Theme\Domain\Contracts\ThemeService;
 use Pollora\View\Application\Services\TemplateHierarchyService;
 use Pollora\View\Application\UseCases\MakeTemplateIncludableUseCase;
 use Pollora\View\Application\UseCases\RegisterTemplateHierarchyFiltersUseCase;
@@ -64,7 +65,7 @@ class TemplateHierarchyServiceProvider extends ServiceProvider
         $this->app->bind(TemplateHierarchyFilterInterface::class, fn (Application $app): WordPressTemplateHierarchyFilter => new WordPressTemplateHierarchyFilter(
             $app->make(TemplateFinderInterface::class),
             $app->make(ResolveBladeTemplateUseCase::class),
-            $app->get('view')->getFinder(),
+            $app->make(ThemeService::class),
             $app->make(MakeTemplateIncludableUseCase::class)
         ));
     }
