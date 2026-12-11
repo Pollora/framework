@@ -18,6 +18,8 @@ class UserRoleChanged extends UserEvent
 {
     /**
      * Constructor.
+     *
+     * @param  array<int, string>  $oldRoles
      */
     public function __construct(
         WP_User $user,
