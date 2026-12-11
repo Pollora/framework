@@ -7,6 +7,7 @@ namespace Pollora\WordPress\Commands;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
+use Pollora\Console\Support\ConsoleInput;
 use Pollora\Services\WordPress\Installation\DatabaseConnectionException;
 use Pollora\Services\WordPress\Installation\DatabaseService;
 use Pollora\Services\WordPress\Installation\DTO\InstallationConfig;
@@ -53,7 +54,7 @@ class LaunchPadInstallCommand extends Command
 
     public function handle(): int
     {
-        $installMode = $this->option('install');
+        $installMode = (bool) $this->option('install');
         $db = $this->option('db');
 
         if ($db !== null && ! in_array($db, ['mysql', 'sqlite'], true)) {
@@ -235,12 +236,12 @@ class LaunchPadInstallCommand extends Command
         }
 
         $options = [
-            'title' => $this->option('title'),
-            'description' => $this->option('description'),
-            'adminUser' => $this->option('admin-user'),
-            'adminEmail' => $this->option('admin-email'),
-            'adminPassword' => $this->option('admin-password'),
-            'locale' => $this->option('locale'),
+            'title' => ConsoleInput::nullableString($this->option('title')),
+            'description' => ConsoleInput::nullableString($this->option('description')),
+            'adminUser' => ConsoleInput::nullableString($this->option('admin-user')),
+            'adminEmail' => ConsoleInput::nullableString($this->option('admin-email')),
+            'adminPassword' => ConsoleInput::nullableString($this->option('admin-password')),
+            'locale' => ConsoleInput::nullableString($this->option('locale')),
             'isPublic' => $this->option('public') !== null ? filter_var($this->option('public'), FILTER_VALIDATE_BOOLEAN) : null,
         ];
 
