@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Facade;
+use Pollora\Colt\Model\User as BaseUser;
+use Pollora\Models\Post;
+use Pollora\Models\User;
 use Pollora\Providers\QueryServiceProvider;
 use Pollora\Query\DateQuery;
 use Pollora\Query\MetaQuery;
@@ -46,4 +49,14 @@ it('resolves the post, taxonomy and meta facades to their query', function (): v
 it('builds the arguments of a post query through its facade', function (): void {
     expect(PostQuery::select()->postType('page')->postParent(5)->getArguments())
         ->toMatchArray(['post_type' => 'page', 'post_parent' => 5]);
+});
+
+it('resolves the base user model of pollora/colt to the framework user', function (): void {
+    expect($this->app->make(BaseUser::class))->toBeInstanceOf(User::class);
+});
+
+it('shares the current post', function (): void {
+    // Resolving it reads the database; what is checked here is that a single instance serves the request
+    expect($this->app->bound(Post::class))->toBeTrue()
+        ->and($this->app->isShared(Post::class))->toBeTrue();
 });
