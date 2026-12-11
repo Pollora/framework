@@ -435,7 +435,7 @@ describe('Bootstrap raw Blade templates', function (): void {
             // Stands for the exit that follows the redirect
             throw new RuntimeException("redirect {$status} {$location}");
         });
-        $script = $_SERVER['SCRIPT_FILENAME'] ?? null;
+        $server = $_SERVER;
         // A script that is not Laravel's front controller: WordPress serves the request
         $_SERVER['SCRIPT_FILENAME'] = __FILE__;
 
@@ -444,7 +444,7 @@ describe('Bootstrap raw Blade templates', function (): void {
 
             expect(fn () => ($added[0][1])('/theme/views/page.blade.php'))->toThrow(RuntimeException::class, 'redirect 302 https://example.test/');
         } finally {
-            $_SERVER['SCRIPT_FILENAME'] = $script;
+            $_SERVER = $server;
         }
     });
 });
@@ -454,6 +454,7 @@ describe('Bootstrap register', function (): void {
         $server = $_SERVER;
         config()->set('app.url', 'https://register.test');
         config()->set('wordpress.constants', []);
+
         $this->app->instance('request', Request::create('/'));
         URL::shouldReceive('forceScheme')->once()->with('https');
         contentRecordFilters();
@@ -461,18 +462,19 @@ describe('Bootstrap register', function (): void {
         try {
             contentBootstrap(console: true)->register();
 
-            $host = $_SERVER['HTTP_HOST'];
+            $after = $_SERVER;
         } finally {
             $_SERVER = $server;
         }
 
         expect($this->constants->queued)->toMatchArray(['WP_PATH' => 'public/cms/', 'WP_HOME' => 'https://register.test', 'WP_USE_THEMES' => false])
-            ->and($host)->toBe('register.test');
+            ->and($after)->toHaveKey('HTTP_HOST', 'register.test');
     });
 
     it('keeps the scheme of a site served over http', function (): void {
         config()->set('app.url', 'http://register.test');
         config()->set('wordpress.constants', []);
+
         $this->app->instance('request', Request::create('/'));
         URL::shouldReceive('forceScheme')->never();
         contentRecordFilters();
@@ -483,8 +485,9 @@ describe('Bootstrap register', function (): void {
     });
 
     it('filters the home of a network whose application URL is not set', function (): void {
-        config()->set('app.url', null);
+        config()->set('app.url');
         config()->set('wordpress.constants', ['multisite' => true]);
+
         $added = contentRecordFilters();
 
         contentInvoke(contentBootstrap(), 'fixMultisiteHome');
