@@ -117,6 +117,31 @@ final class HookDiscovery implements DiscoveryInterface
     }
 
     /**
+     * A discovered item, when it holds what apply() needs.
+     *
+     * @return array{type: string, class: class-string, method: string, attribute: \ReflectionAttribute<object>, reflection_method: \ReflectionMethod}|null
+     */
+    private function hookItem(mixed $item): ?array
+    {
+        if (! is_array($item)
+            || ! is_string($item['type'] ?? null)
+            || ! is_string($item['class'] ?? null) || ! class_exists($item['class'])
+            || ! is_string($item['method'] ?? null)
+            || ! ($item['attribute'] ?? null) instanceof \ReflectionAttribute
+            || ! ($item['reflection_method'] ?? null) instanceof \ReflectionMethod) {
+            return null;
+        }
+
+        return [
+            'type' => $item['type'],
+            'class' => $item['class'],
+            'method' => $item['method'],
+            'attribute' => $item['attribute'],
+            'reflection_method' => $item['reflection_method'],
+        ];
+    }
+
+    /**
      * {@inheritDoc}
      *
      * Applies discovered hook methods by registering them through the Hook services.
@@ -125,13 +150,19 @@ final class HookDiscovery implements DiscoveryInterface
     public function apply(): void
     {
         foreach ($this->getItems() as $discoveredItem) {
+            $item = $this->hookItem($discoveredItem);
+
+            if ($item === null) {
+                continue;
+            }
+
             [
                 'type' => $hookType,
                 'class' => $className,
                 'method' => $methodName,
                 'attribute' => $hookAttribute,
                 'reflection_method' => $reflectionMethod
-            ] = $discoveredItem;
+            ] = $item;
 
             try {
                 if ($hookType === 'action') {

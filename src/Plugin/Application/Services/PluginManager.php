@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Pollora\Plugin\Application\Services;
 
+use Illuminate\Contracts\Config\Repository as ConfigRepository;
 use Illuminate\Contracts\Translation\Translator;
 use Illuminate\Support\Str;
 use Pollora\Application\Application\Services\ConsoleDetectionService;
@@ -14,6 +15,7 @@ use Pollora\Plugin\Domain\Contracts\PluginModuleInterface;
 use Pollora\Plugin\Domain\Exceptions\PluginException;
 use Pollora\Plugin\Domain\Models\PluginMetadata;
 use Pollora\Plugin\Domain\Support\PluginCollection;
+use Pollora\Support\Domain\Value;
 use Psr\Container\ContainerInterface;
 
 /**
@@ -158,7 +160,10 @@ class PluginManager
         }
 
         // Fall back to configuration or WordPress default location
-        return rtrim((string) $this->app->get('config')->get('plugin.path', public_path('content/plugins')), '/');
+        $config = $this->app->get('config');
+        $path = $config instanceof ConfigRepository ? $config->get('plugin.path', public_path('content/plugins')) : public_path('content/plugins');
+
+        return rtrim(Value::string($path), '/');
     }
 
     /**
@@ -174,7 +179,7 @@ class PluginManager
 
         $activePlugins = get_option('active_plugins', []);
 
-        return empty($activePlugins) ? false : $activePlugins[0];
+        return is_array($activePlugins) && isset($activePlugins[0]) && is_string($activePlugins[0]) ? $activePlugins[0] : false;
     }
 
     /**
@@ -232,13 +237,27 @@ class PluginManager
     }
 
     /**
+     * The modules of the plugin repository, which holds plugin modules only.
+     *
+     * @param  array<mixed>  $modules
+     * @return array<array-key, PluginModuleInterface>
+     */
+    private function onlyPlugins(array $modules): array
+    {
+        /** @var array<array-key, PluginModuleInterface> $plugins */
+        $plugins = $modules;
+
+        return $plugins;
+    }
+
+    /**
      * Get all available plugins as array.
      *
      * @return array<array-key, PluginModuleInterface> Plugin modules array
      */
     public function getAllPluginsAsArray(): array
     {
-        return $this->repository?->all() ?? [];
+        return $this->onlyPlugins($this->repository?->all() ?? []);
     }
 
     /**
@@ -248,7 +267,7 @@ class PluginManager
      */
     public function getEnabledPlugins(): array
     {
-        return $this->repository?->allEnabled() ?? [];
+        return $this->onlyPlugins($this->repository?->allEnabled() ?? []);
     }
 
     /**
@@ -258,7 +277,7 @@ class PluginManager
      */
     public function getDisabledPlugins(): array
     {
-        return $this->repository?->allDisabled() ?? [];
+        return $this->onlyPlugins($this->repository?->allDisabled() ?? []);
     }
 
     /**

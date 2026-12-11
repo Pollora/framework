@@ -14,6 +14,7 @@ use Pollora\Plugin\Domain\Exceptions\PluginException;
 use Pollora\Plugin\Domain\Support\PluginCollection;
 use Pollora\Plugin\Infrastructure\Models\LaravelPluginModule;
 use Pollora\Plugin\Infrastructure\Services\WordPressPluginParser;
+use Pollora\Support\Domain\Value;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -346,7 +347,7 @@ class PluginRepository implements ModuleRepositoryInterface
         }
 
         // Fall back to configuration
-        return rtrim((string) $this->app['config']->get('plugin.path', base_path('plugins')), '/');
+        return rtrim(Value::string($this->app['config']->get('plugin.path', base_path('plugins'))), '/');
     }
 
     /**

@@ -78,7 +78,7 @@ class PluginListCommand extends Command
     /**
      * Get filtered and sorted plugins.
      *
-     * @return array<mixed> Filtered and sorted plugin modules
+     * @return array<array-key, PluginModuleInterface> Filtered and sorted plugin modules
      */
     protected function getFilteredAndSortedPlugins(): array
     {
@@ -96,7 +96,7 @@ class PluginListCommand extends Command
         // Apply sorting
         $collection = $this->applySorting($collection);
 
-        return $collection->toArray();
+        return $collection->all();
     }
 
     /**
@@ -188,7 +188,7 @@ class PluginListCommand extends Command
     /**
      * Output plugins as table.
      *
-     * @param  array<mixed>  $plugins  Plugin modules
+     * @param  array<array-key, PluginModuleInterface>  $plugins  Plugin modules
      */
     protected function outputAsTable(array $plugins): void
     {
@@ -213,7 +213,7 @@ class PluginListCommand extends Command
     /**
      * Output plugins as list.
      *
-     * @param  array<mixed>  $plugins  Plugin modules
+     * @param  array<array-key, PluginModuleInterface>  $plugins  Plugin modules
      */
     protected function outputAsList(array $plugins): void
     {
@@ -238,7 +238,7 @@ class PluginListCommand extends Command
     /**
      * Output plugins as JSON.
      *
-     * @param  array<mixed>  $plugins  Plugin modules
+     * @param  array<array-key, PluginModuleInterface>  $plugins  Plugin modules
      */
     protected function outputAsJson(array $plugins): void
     {
@@ -272,7 +272,7 @@ class PluginListCommand extends Command
     /**
      * Display summary information.
      *
-     * @param  array<mixed>  $plugins  Plugin modules
+     * @param  array<array-key, PluginModuleInterface>  $plugins  Plugin modules
      */
     protected function displaySummary(array $plugins): void
     {
@@ -318,7 +318,7 @@ class PluginListCommand extends Command
     /**
      * Get active filters as array.
      *
-     * @return array<mixed> Active filters
+     * @return list<string> Active filters
      */
     protected function getActiveFilters(): array
     {

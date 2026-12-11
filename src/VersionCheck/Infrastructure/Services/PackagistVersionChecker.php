@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Pollora\VersionCheck\Infrastructure\Services;
 
 use Composer\InstalledVersions;
+use Pollora\Support\Domain\Value;
 use Pollora\VersionCheck\Domain\Contracts\VersionCheckerInterface;
 
 /**
@@ -98,7 +99,7 @@ class PackagistVersionChecker implements VersionCheckerInterface
             return null;
         }
 
-        return $this->extractLatestStableVersion($data);
+        return $this->extractLatestStableVersion(Value::map($data));
     }
 
     /**
@@ -112,10 +113,10 @@ class PackagistVersionChecker implements VersionCheckerInterface
      */
     private function extractLatestStableVersion(array $data): ?string
     {
-        $packages = $data['packages'][self::PACKAGE_NAME] ?? [];
+        $packages = Value::array(Value::array($data['packages'] ?? [])[self::PACKAGE_NAME] ?? []);
 
         foreach ($packages as $release) {
-            $version = $release['version'] ?? '';
+            $version = Value::string(Value::array($release)['version'] ?? '');
 
             if (str_contains($version, 'dev')) {
                 continue;

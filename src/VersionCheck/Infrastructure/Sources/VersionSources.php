@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Pollora\VersionCheck\Infrastructure\Sources;
 
+use Pollora\Support\Domain\Value;
 use Pollora\VersionCheck\Domain\Contracts\VersionSource;
 use Pollora\VersionCheck\Domain\Contracts\VersionSourceResolver;
 
@@ -107,6 +108,7 @@ class VersionSources implements VersionSourceResolver
 
         $composer = is_file($this->composerJsonPath) ? json_decode((string) file_get_contents($this->composerJsonPath), true) : null;
         $repositories = is_array($composer) ? (array) ($composer['repositories'] ?? []) : [];
+        $listed = [];
 
         foreach ($repositories as $name => $repository) {
             if ((in_array($name, ['packagist.org', 'packagist'], true) && $repository === false)
@@ -115,6 +117,12 @@ class VersionSources implements VersionSourceResolver
             }
         }
 
-        return $this->repositories = array_values(array_filter($repositories, static fn (mixed $repository): bool => is_array($repository) && isset($repository['type'])));
+        foreach ($repositories as $repository) {
+            if (is_array($repository) && isset($repository['type'])) {
+                $listed[] = Value::map($repository);
+            }
+        }
+
+        return $this->repositories = $listed;
     }
 }

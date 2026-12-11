@@ -317,6 +317,16 @@ describe('pollora:media:migrate', function (): void {
             ->and($output)->toContain('posts.post_content')
             ->and($output)->toContain('would replace 1 row(s)');
     });
+
+    it('fails, naming the cause, when the WordPress database is not available to replace the URLs', function (): void {
+        unset($GLOBALS['wpdb']);
+        $this->app->instance('config', new Repository(['media' => ['disk' => 'cdn'], 'app' => ['url' => 'http://app.test/']]));
+
+        [$code, $output] = runMediaConsoleCommand(new MediaMigrateCommand, $this->app, ['--from' => 'old', '--to' => 'new', '--replace-urls' => true]);
+
+        expect($code)->toBe(1)
+            ->and($output)->toContain('The WordPress database is not available');
+    });
 });
 
 describe('pollora:media:visibility', function (): void {

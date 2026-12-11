@@ -126,7 +126,7 @@ class ModuleAssetManager
     /**
      * Get asset configuration for a module.
      *
-     * @return array<string, mixed>
+     * @return array{hot_file: string, build_directory: string, manifest_path: string, base_path: string, module_path: string, module_type: string}
      */
     protected function getAssetConfiguration(string $moduleName, string $modulePath, string $moduleType): array
     {
@@ -174,7 +174,9 @@ class ModuleAssetManager
 
             if (is_array($directives) && class_exists(Blade::class)) {
                 foreach ($directives as $name => $directive) {
-                    Blade::directive($name, $directive);
+                    if (is_string($name) && is_callable($directive)) {
+                        Blade::directive($name, $directive);
+                    }
                 }
             }
         } catch (\Throwable $throwable) {
