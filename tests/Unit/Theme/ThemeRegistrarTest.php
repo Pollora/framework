@@ -2,9 +2,14 @@
 
 declare(strict_types=1);
 
+use Brain\Monkey\Functions;
 use Illuminate\Container\Container;
+use Pollora\Modules\Domain\Contracts\ModuleRepositoryInterface;
 use Pollora\Theme\Application\Services\ThemeRegistrar;
 use Pollora\Theme\Domain\Contracts\ThemeModuleInterface;
+use Pollora\Theme\Infrastructure\Models\LaravelThemeModule;
+use Pollora\Theme\Infrastructure\Repositories\ThemeRepository;
+use Pollora\Theme\Infrastructure\Services\ThemeAutoloader;
 use Pollora\Theme\Infrastructure\Services\WordPressThemeParser;
 use Psr\Log\LoggerInterface;
 
@@ -84,6 +89,74 @@ describe('ThemeRegistrar', function (): void {
     });
 });
 
+describe('ThemeRegistrar::register()', function (): void {
+    it('reads style.css once whether or not the theme directory ends with a slash', function (): void {
+        Functions\when('get_stylesheet_directory')->justReturn('/path/to/theme/');
+        $parser = Mockery::mock(WordPressThemeParser::class);
+        $parser->shouldReceive('parseThemeHeaders')->once()->with('/path/to/theme/style.css')->andReturn([]);
+
+        (new ThemeRegistrar(new Container, $parser))->register();
+    });
+
+    it('hands the theme to the theme autoloader when one is bound', function (): void {
+        $container = new Container;
+        $autoloader = Mockery::mock(ThemeAutoloader::class);
+        $autoloader->shouldReceive('registerThemeModule')->once()->with(Mockery::type(LaravelThemeModule::class));
+        $container->instance(ThemeAutoloader::class, $autoloader);
+        $parser = Mockery::mock(WordPressThemeParser::class)->shouldIgnoreMissing();
+
+        (new ThemeRegistrar($container, $parser))->register();
+    });
+
+    it('registers then boots the theme it creates', function (): void {
+        $calls = new ArrayObject;
+        $parser = Mockery::mock(WordPressThemeParser::class)->shouldIgnoreMissing();
+        $registrar = new class(new Container, $parser, $calls) extends ThemeRegistrar
+        {
+            /** @param  ArrayObject<int, string>  $calls */
+            public function __construct(Container $app, WordPressThemeParser $parser, private readonly ArrayObject $calls)
+            {
+                parent::__construct($app, $parser);
+            }
+
+            protected function createThemeModule(string $themeName, string $themePath): LaravelThemeModule
+            {
+                return new class($themeName, $themePath, $this->app, $this->calls) extends LaravelThemeModule
+                {
+                    /** @param  ArrayObject<int, string>  $calls */
+                    public function __construct(string $name, string $path, Container $app, private readonly ArrayObject $calls)
+                    {
+                        parent::__construct($name, $path, $app);
+                    }
+
+                    public function register(): void
+                    {
+                        $this->calls[] = 'register';
+                    }
+
+                    public function boot(): void
+                    {
+                        $this->calls[] = 'boot';
+                    }
+                };
+            }
+        };
+
+        $registrar->register();
+
+        expect($calls->getArrayCopy())->toBe(['register', 'boot']);
+    });
+
+    it('empties the theme repository cache when the active theme is reset', function (): void {
+        $container = new Container;
+        $repository = Mockery::mock(ThemeRepository::class);
+        $repository->shouldReceive('resetCache')->once();
+        $container->instance(ModuleRepositoryInterface::class, $repository);
+
+        (new ThemeRegistrar($container, Mockery::mock(WordPressThemeParser::class)))->resetActiveTheme();
+    });
+});
+
 describe('ThemeRegistrar discovery log', function (): void {
     /**
      * @return array{0: ThemeRegistrar, 1: ArrayObject<int, string>} A registrar and the lines it logged
@@ -132,10 +205,12 @@ describe('ThemeRegistrar discovery log', function (): void {
             }
         }, 'hooks', $theme);
         $registrar->discovered('not an object', 'blocks', $theme);
+        $registrar->discovered(new stdClass, 'routes', $theme);
 
         expect($lines->getArrayCopy())->toBe([
             'Discovered hooks in theme demo: Theme\\Demo\\Hooks',
             'Discovered blocks in theme demo: unknown',
+            'Discovered routes in theme demo: unknown',
         ]);
     });
 
