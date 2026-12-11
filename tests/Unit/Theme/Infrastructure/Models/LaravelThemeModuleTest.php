@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Illuminate\Config\Repository;
 use Illuminate\Container\Container;
 use Illuminate\Filesystem\Filesystem;
+use Illuminate\Foundation\Application;
 use Mockery as m;
 use Pollora\Hook\Domain\Contract\Action;
 use Pollora\Hook\Domain\Contract\HookInterface;
@@ -77,7 +78,7 @@ describe('LaravelThemeModule paths', function (): void {
     });
 
     it('derives the cached services path from the snake-cased theme name', function (): void {
-        $app = m::mock(Container::class);
+        $app = m::mock(Application::class);
         $app->shouldReceive('getCachedServicesPath')->andReturn('/bootstrap/cache/services.php');
         $app->shouldReceive('getCachedConfigPath')->andReturn('/bootstrap/cache/config.php');
         $previous = Container::getInstance();
@@ -92,6 +93,20 @@ describe('LaravelThemeModule paths', function (): void {
         }
 
         expect($path)->toBe('/bootstrap/cache/my_theme_theme.php');
+    });
+
+    it('says the application is needed when it was built with a bare container', function (): void {
+        $previous = Container::getInstance();
+        $global = new Container;
+        $global->instance('config', new Repository);
+        Container::setInstance($global);
+
+        try {
+            expect(fn (): string => (new LaravelThemeModule('MyTheme', '/t', new Container))->getCachedServicesPath())
+                ->toThrow(LogicException::class, 'The cached services path of the theme "MyTheme" needs the Laravel application, Illuminate\\Container\\Container given.');
+        } finally {
+            Container::setInstance($previous);
+        }
     });
 });
 
