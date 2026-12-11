@@ -221,6 +221,8 @@ class WordPressInstallLoaderService
      */
     private function getCookiePath(string $appUrl): string
     {
-        return preg_replace('|https?://[^/]+|i', '', rtrim($appUrl, '/').'/');
+        $path = rtrim($appUrl, '/').'/';
+
+        return preg_replace('|https?://[^/]+|i', '', $path) ?? $path;
     }
 }
