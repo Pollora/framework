@@ -10,6 +10,13 @@ parameters:
 
     treatPhpDocTypesAsCertain: false
 
+    # Larastan only allows env() under config_path(). The configuration files of the
+    # modules (src/<Module>/config) are merged with mergeConfigFrom(), so they are
+    # read once and cached by config:cache like the application's own.
+    configDirectories:
+        - %currentWorkingDirectory%/config
+        - %currentWorkingDirectory%/src/*/config
+
     paths:
         - src/
 
