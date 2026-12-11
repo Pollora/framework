@@ -44,6 +44,14 @@ describe('Attachment metadata', function (): void {
             ->and($attachment->getSizes())->toBe(['thumbnail' => ['file' => 'photo-150x150.jpg']]);
     });
 
+    it('gives the dimensions as integers, and none when the stored value is not a number', function (): void {
+        $numeric = attachmentWithMeta(['_wp_attachment_metadata' => serialize(['width' => '640', 'height' => 'tall', 'sizes' => 'broken'])]);
+
+        expect($numeric->getWidth())->toBe(640)
+            ->and($numeric->getHeight())->toBeNull()
+            ->and($numeric->getSizes())->toBe([]);
+    });
+
     it('has no metadata, size or dimension when WordPress stored none', function (): void {
         $attachment = attachmentWithMeta([]);
 
