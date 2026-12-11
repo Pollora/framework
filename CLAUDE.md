@@ -27,7 +27,7 @@ ddev exec --dir /var/www/html/vendor/pollora/framework composer refacto         
 ### Key Quality Standards
 - **Type Coverage**: two measures, both enforced by the CI. Pest's plugin must report at least 98% (`composer test:type-coverage`, Code Quality job). The Harness ratchet also counts every declaration statically (`type_coverage` in `.harness.json`) and fails a change that takes it below the recorded floor
 - **Line Coverage**: tracked, not a fixed target. The Harness ratchet (`coverage` in `.harness.json`) fails a change that lowers it, so a pull request that adds code adds the tests that keep the figure up
-- **Static Analysis**: PHPStan level 7 with WordPress and Laravel extensions
+- **Static Analysis**: PHPStan level 8 with WordPress and Laravel extensions
 - **Code Style**: Laravel Pint for PHP formatting, Prettier for JS/MD/YAML
 - **Refactoring**: Rector with Laravel-specific rules
 
