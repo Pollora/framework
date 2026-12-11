@@ -27,7 +27,7 @@ use Pollora\Theme\Domain\Support\ThemeConfig;
  */
 class ThemeInitializer implements ThemeComponent
 {
-    /** @var string|null */
+    /** @var string Set by the constructor, then by the active theme */
     protected $themeRoot;
 
     /** @var object|null */
@@ -143,10 +143,11 @@ class ThemeInitializer implements ThemeComponent
         // No need to manage $GLOBALS['wp_theme_directories'] here
 
         // Use the interface to get the theme instance
-        $this->wp_theme = $this->wpTheme->getTheme();
+        $theme = $this->wpTheme->getTheme();
+        $this->wp_theme = $theme;
 
         // Use our specialized container interface
-        $this->app->bindShared('wp.theme', fn (): object => $this->wp_theme);
+        $this->app->bindShared('wp.theme', fn (): object => $theme);
     }
 
     /**

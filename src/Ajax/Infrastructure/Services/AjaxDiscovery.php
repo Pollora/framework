@@ -71,6 +71,11 @@ final class AjaxDiscovery implements DiscoveryInterface
             return;
         }
 
+        // Without a reflection cache there is nothing to read the methods with: the class is skipped, as one that cannot be reflected
+        if (! $reflectionCache instanceof ReflectionCacheInterface) {
+            return;
+        }
+
         try {
             $className = $structure->namespace.'\\'.$structure->name;
 

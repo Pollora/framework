@@ -6,6 +6,8 @@ namespace Pollora\Discovery\Domain\Services;
 
 use Pollora\Discovery\Domain\Contracts\ReflectionCacheInterface;
 use Pollora\Entity\Application\Service\EntityRegistrationService;
+use Pollora\Entity\Domain\Model\Entity;
+use Pollora\Entity\Port\Out\EntityRegistryPort;
 use Pollora\Translation\Infrastructure\Adapters\TranslatingEntityRegistry;
 
 /**
@@ -38,6 +40,10 @@ trait HasConfiguringSupport
     protected function processConfiguring(string $className, string $slug, ?string $singular = null, ?string $plural = null, array $args = [], int $priority = 5, ?ReflectionCacheInterface $reflectionCache = null): ?object
     {
         try {
+            if (! $reflectionCache instanceof ReflectionCacheInterface) {
+                throw new \LogicException('configuring() is read through a reflection cache, and none was given.');
+            }
+
             $reflectionClass = $reflectionCache->getClassReflection($className);
 
             if (! $reflectionClass->isInstantiable()) {
@@ -77,6 +83,10 @@ trait HasConfiguringSupport
      */
     protected function applySmartMerge(object $configuredEntity, array $attributeArgs): void
     {
+        if (! method_exists($configuredEntity, 'getArgs') || ! method_exists($configuredEntity, 'setRawArgs')) {
+            throw new \LogicException(sprintf('The configured %s cannot take the attribute arguments: it needs getArgs() and setRawArgs(), as post types and taxonomies have.', $configuredEntity::class));
+        }
+
         // Get the args built from entity properties via ArgumentHelper
         $entityArgs = $configuredEntity->getArgs() ?? [];
 
@@ -100,7 +110,13 @@ trait HasConfiguringSupport
      */
     protected function registerEntity(object $entity, string $registryClass): void
     {
-        $registry = new TranslatingEntityRegistry(new $registryClass);
+        $adapter = new $registryClass;
+
+        if (! $entity instanceof Entity || ! $adapter instanceof EntityRegistryPort) {
+            throw new \LogicException(sprintf('Only an %s can be registered, through an %s; %s and %s given.', Entity::class, EntityRegistryPort::class, $entity::class, $registryClass));
+        }
+
+        $registry = new TranslatingEntityRegistry($adapter);
         $registrationService = new EntityRegistrationService($registry);
         $registrationService->registerEntity($entity);
     }

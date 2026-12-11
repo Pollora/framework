@@ -76,6 +76,8 @@ final readonly class LoginConfiguration
 
     /**
      * Whether a logo was named at all.
+     *
+     * @phpstan-assert-if-true !null $this->logo
      */
     public function hasLogo(): bool
     {

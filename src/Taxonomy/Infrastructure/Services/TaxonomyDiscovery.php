@@ -165,6 +165,10 @@ final class TaxonomyDiscovery implements ConfigurableDiscoveryInterface, Discove
     private function processTaxonomy(string $className, ?ReflectionCacheInterface $reflectionCache = null): void
     {
         try {
+            if (! $reflectionCache instanceof ReflectionCacheInterface) {
+                throw new \LogicException('The taxonomy discovery reads the classes through a reflection cache, and none was given.');
+            }
+
             $reflectionClass = $reflectionCache->getClassReflection($className);
             $taxonomyAttributes = $reflectionCache->getClassAttributes($className, Taxonomy::class);
 
@@ -280,10 +284,10 @@ final class TaxonomyDiscovery implements ConfigurableDiscoveryInterface, Discove
      *
      * @param  string  $className  The class name to process
      * @param  TaxonomyConfiguration  $config  The current configuration
-     * @param  ReflectionCacheInterface|null  $reflectionCache  Optional reflection cache
+     * @param  ReflectionCacheInterface  $reflectionCache  Reflection cache
      * @return TaxonomyConfiguration The updated configuration
      */
-    private function processMethodLevelAttributes(string $className, TaxonomyConfiguration $config, ?ReflectionCacheInterface $reflectionCache = null): TaxonomyConfiguration
+    private function processMethodLevelAttributes(string $className, TaxonomyConfiguration $config, ReflectionCacheInterface $reflectionCache): TaxonomyConfiguration
     {
         try {
             foreach ($reflectionCache->getPublicMethods($className) as $method) {
@@ -366,9 +370,9 @@ final class TaxonomyDiscovery implements ConfigurableDiscoveryInterface, Discove
      *
      * @param  string  $className  The class name to process
      * @param  TaxonomyConfiguration  $config  The current configuration
-     * @param  ReflectionCacheInterface|null  $reflectionCache  Optional reflection cache
+     * @param  ReflectionCacheInterface  $reflectionCache  Reflection cache
      */
-    private function processAdditionalArgs(string $className, TaxonomyConfiguration $config, ?ReflectionCacheInterface $reflectionCache = null): void
+    private function processAdditionalArgs(string $className, TaxonomyConfiguration $config, ReflectionCacheInterface $reflectionCache): void
     {
         try {
             $reflectionClass = $reflectionCache->getClassReflection($className);

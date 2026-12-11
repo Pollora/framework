@@ -162,6 +162,10 @@ final class PostTypeDiscovery implements ConfigurableDiscoveryInterface, Discove
     private function processPostType(string $className, ?ReflectionCacheInterface $reflectionCache = null): void
     {
         try {
+            if (! $reflectionCache instanceof ReflectionCacheInterface) {
+                throw new \LogicException('The post type discovery reads the classes through a reflection cache, and none was given.');
+            }
+
             $reflectionClass = $reflectionCache->getClassReflection($className);
             $postTypeAttributes = $reflectionCache->getClassAttributes($className, PostType::class);
 
@@ -275,10 +279,10 @@ final class PostTypeDiscovery implements ConfigurableDiscoveryInterface, Discove
      *
      * @param  string  $className  The class name to process
      * @param  PostTypeConfiguration  $config  The current configuration
-     * @param  ReflectionCacheInterface|null  $reflectionCache  Optional reflection cache
+     * @param  ReflectionCacheInterface  $reflectionCache  Reflection cache
      * @return PostTypeConfiguration The updated configuration
      */
-    private function processMethodLevelAttributes(string $className, PostTypeConfiguration $config, ?ReflectionCacheInterface $reflectionCache = null): PostTypeConfiguration
+    private function processMethodLevelAttributes(string $className, PostTypeConfiguration $config, ReflectionCacheInterface $reflectionCache): PostTypeConfiguration
     {
         try {
             foreach ($reflectionCache->getPublicMethods($className) as $method) {
@@ -361,9 +365,9 @@ final class PostTypeDiscovery implements ConfigurableDiscoveryInterface, Discove
      *
      * @param  string  $className  The class name to process
      * @param  PostTypeConfiguration  $config  The current configuration
-     * @param  ReflectionCacheInterface|null  $reflectionCache  Optional reflection cache
+     * @param  ReflectionCacheInterface  $reflectionCache  Reflection cache
      */
-    private function processAdditionalArgs(string $className, PostTypeConfiguration $config, ?ReflectionCacheInterface $reflectionCache = null): void
+    private function processAdditionalArgs(string $className, PostTypeConfiguration $config, ReflectionCacheInterface $reflectionCache): void
     {
         try {
             $reflectionClass = $reflectionCache->getClassReflection($className);

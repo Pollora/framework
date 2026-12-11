@@ -116,7 +116,8 @@ class WordPressThemeAdapter implements WordPressThemeInterface
         }
 
         try {
-            $theme = \wp_get_theme($themeName);
+            // WordPress reads an empty stylesheet as the active theme, as it would null
+            $theme = \wp_get_theme($themeName ?? '');
 
             // Verify we got a valid theme object
             return $theme instanceof \WP_Theme ? $theme : $this->createFallbackThemeObject();
@@ -227,7 +228,7 @@ class WordPressThemeAdapter implements WordPressThemeInterface
         $sanitized = str_replace('\\', '/', $sanitized);
 
         // Remove multiple consecutive slashes
-        $sanitized = preg_replace('#/+#', '/', $sanitized);
+        $sanitized = preg_replace('#/+#', '/', $sanitized) ?? $sanitized;
 
         // Real path resolution if possible
         if (file_exists($sanitized)) {

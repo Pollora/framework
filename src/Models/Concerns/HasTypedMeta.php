@@ -110,12 +110,14 @@ trait HasTypedMeta
     public function getAttribute($key): mixed
     {
         $schema = $this->typedMetaSchemaFor($key);
+        $definition = $schema?->find($key);
 
-        if (! $schema instanceof MetaSchema) {
+        // typedMetaSchemaFor() only gives a schema that declares the key
+        if (! $schema instanceof MetaSchema || ! $definition instanceof MetaDefinition) {
             return parent::getAttribute($key);
         }
 
-        $property = $schema->find($key)->property;
+        $property = $definition->property;
 
         if (array_key_exists($property, $this->pendingTypedMeta[$schema->declaringClass] ?? [])) {
             return $this->pendingTypedMeta[$schema->declaringClass][$property];
@@ -136,12 +138,12 @@ trait HasTypedMeta
     public function setAttribute($key, $value): mixed
     {
         $schema = $this->typedMetaSchemaFor($key);
+        $definition = $schema?->find($key);
 
-        if (! $schema instanceof MetaSchema) {
+        // typedMetaSchemaFor() only gives a schema that declares the key
+        if (! $schema instanceof MetaSchema || ! $definition instanceof MetaDefinition) {
             return parent::setAttribute($key, $value);
         }
-
-        $definition = $schema->find($key);
 
         if (resolve(MetaValueCaster::class)->toStorage($definition, $value) !== null) {
             resolve(MetaValidatorInterface::class)->validate($definition, $value);

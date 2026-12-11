@@ -62,7 +62,7 @@ class AdminNotice
 
         $latest = $this->comparator->getLatestVersion();
 
-        if ($this->isDismissed($latest)) {
+        if ($latest === null || $this->isDismissed($latest)) {
             return;
         }
 
