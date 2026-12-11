@@ -230,3 +230,134 @@ describe('WordPress unavailable', function (): void {
         expect($response->getContent())->toBe('raw content');
     });
 });
+
+/**
+ * Stub the WordPress hook functions, with a shutdown action running $shutdown.
+ */
+function stubShutdownHooks(Closure $shutdown): void
+{
+    Brain\Monkey\Functions\when('do_action')->alias(function (string $hook) use ($shutdown): void {
+        if ($hook === 'shutdown') {
+            $shutdown();
+        }
+    });
+    Brain\Monkey\Functions\when('remove_action')->justReturn(true);
+    Brain\Monkey\Functions\when('remove_all_actions')->justReturn(true);
+}
+
+describe('shutdown output placement', function (): void {
+    it('inserts the output right before the last </body>, keeping the page around it', function (): void {
+        stubShutdownHooks(function (): void {
+            echo '<div id="qm"></div>';
+        });
+
+        $response = $this->middleware->handle(
+            Request::create('/test'),
+            fn (): Response => new SymfonyResponse('<html><body><p>Hello</p></BODY></html>', 200, ['Content-Type' => 'text/html; charset=UTF-8'])
+        );
+
+        expect($response->getContent())->toBe('<html><body><p>Hello</p><div id="qm"></div></BODY></html>');
+    });
+
+    it('appends the output to a page without </body>', function (): void {
+        stubShutdownHooks(function (): void {
+            echo '<div id="qm"></div>';
+        });
+
+        $response = $this->middleware->handle(
+            Request::create('/test'),
+            fn (): Response => new SymfonyResponse('<p>Fragment</p>', 200, ['Content-Type' => 'text/html'])
+        );
+
+        expect($response->getContent())->toBe('<p>Fragment</p><div id="qm"></div>');
+    });
+
+    it('treats a response without a content type as HTML', function (): void {
+        stubShutdownHooks(function (): void {
+            echo '<div id="qm"></div>';
+        });
+
+        $response = $this->middleware->handle(
+            Request::create('/test'),
+            fn (): Response => new SymfonyResponse('<body></body>')
+        );
+
+        expect($response->getContent())->toBe('<body><div id="qm"></div></body>');
+    });
+
+    it('leaves a response whose content type header is empty of value alone', function (): void {
+        stubShutdownHooks(function (): void {
+            echo '<div id="qm"></div>';
+        });
+        $inner = new SymfonyResponse('<body></body>');
+        $inner->headers->set('Content-Type', null);
+
+        $response = $this->middleware->handle(Request::create('/test'), fn (): Response => $inner);
+
+        expect($response->getContent())->toBe('<body></body>');
+    });
+
+    it('leaves an HTML page untouched when shutdown prints nothing', function (): void {
+        stubShutdownHooks(function (): void {});
+
+        $response = $this->middleware->handle(
+            Request::create('/test'),
+            fn (): Response => new SymfonyResponse('<html><body>Hello</body></html>', 200, ['Content-Type' => 'text/html'])
+        );
+
+        expect($response->getContent())->toBe('<html><body>Hello</body></html>');
+    });
+
+    it('returns a response that is not a Symfony response as it is', function (): void {
+        stubShutdownHooks(function (): void {
+            echo '<div id="qm"></div>';
+        });
+
+        expect($this->middleware->handle(Request::create('/test'), fn (): string => 'plain'))->toBe('plain');
+    });
+});
+
+describe('shutdown output buffers', function (): void {
+    it("captures the output in its own buffer, leaving the caller's buffer as it was", function (): void {
+        stubShutdownHooks(function (): void {
+            echo '<div id="qm"></div>';
+        });
+
+        ob_start();
+        echo 'printed earlier';
+        $level = ob_get_level();
+        $response = $this->middleware->handle(
+            Request::create('/test'),
+            fn (): Response => new SymfonyResponse('<body></body>', 200, ['Content-Type' => 'text/html'])
+        );
+        $levelAfter = ob_get_level();
+        $printed = ob_get_clean();
+
+        expect($response->getContent())->toBe('<body><div id="qm"></div></body>')
+            ->and($levelAfter)->toBe($level)
+            ->and($printed)->toBe('printed earlier');
+    });
+
+    it('keeps the output of buffers a shutdown callback left open', function (): void {
+        stubShutdownHooks(function (): void {
+            echo '<div id="outer">';
+            ob_start();
+            echo '<div id="nested"></div>';
+            ob_start();
+            echo '<div id="deepest"></div>';
+        });
+
+        ob_start();
+        $level = ob_get_level();
+        $response = $this->middleware->handle(
+            Request::create('/test'),
+            fn (): Response => new SymfonyResponse('<body></body>', 200, ['Content-Type' => 'text/html'])
+        );
+        $levelAfter = ob_get_level();
+        $printed = ob_get_clean();
+
+        expect($response->getContent())->toBe('<body><div id="outer"><div id="nested"></div><div id="deepest"></div></body>')
+            ->and($levelAfter)->toBe($level)
+            ->and($printed)->toBe('');
+    });
+});
