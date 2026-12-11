@@ -11,6 +11,7 @@ class ThemeMetadata
 {
     protected ?string $parentTheme = null;
 
+    /** @var array<string, mixed> */
     protected array $config = [];
 
     /**
@@ -130,7 +131,7 @@ class ThemeMetadata
     /**
      * Get the theme configuration.
      *
-     * @return array The configuration array.
+     * @return array<string, mixed> The configuration array.
      */
     public function getConfig(): array
     {
@@ -140,7 +141,7 @@ class ThemeMetadata
     /**
      * Get the path for a specific item within the theme.
      *
-     * @param  string|array|null  $pathParts  A single path segment or an array of segments.
+     * @param  string|array<mixed>|null  $pathParts  A single path segment or an array of segments.
      * @return string The resolved full path.
      */
     public function getPathForItem(string|array|null $pathParts = null): string
@@ -184,6 +185,8 @@ class ThemeMetadata
 
     /**
      * Wrap a value in an array if it's not already an array
+     *
+     * @return array<mixed>
      */
     protected function wrapInArray(mixed $value): array
     {

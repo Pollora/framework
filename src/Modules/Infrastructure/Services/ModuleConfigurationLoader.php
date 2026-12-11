@@ -17,6 +17,7 @@ use Psr\Log\LoggerInterface;
  */
 class ModuleConfigurationLoader
 {
+    /** @var Action */
     public $action;
 
     protected Action $actionService;

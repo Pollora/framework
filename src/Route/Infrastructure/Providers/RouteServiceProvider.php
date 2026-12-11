@@ -180,7 +180,7 @@ class RouteServiceProvider extends ServiceProvider
      */
     protected function registerWpMatchMacro(): void
     {
-        Route::macro('wpMatch', function (array|string $methods, string $condition, ...$args) {
+        Route::macro('wpMatch', function (array|string $methods, string $condition, ...$args): WordPressRouteInterface {
             if ($args === []) {
                 throw new \InvalidArgumentException('The wp route requires at least a condition and a callback.');
             }
@@ -200,6 +200,11 @@ class RouteServiceProvider extends ServiceProvider
 
             // Create the route with specific HTTP methods
             $route = Route::addRoute($methods, $uri, $action);
+
+            if (! $route instanceof WordPressRouteInterface) {
+                throw new \LogicException(sprintf('Route::wp() needs the routes of the Pollora router (%s), %s given: the router was replaced after RouteServiceProvider registered it.', ExtendedRouter::class, $route::class));
+            }
+
             $route->setIsWordPressRoute(true);
             $route->setCondition($resolvedCondition);
 
@@ -224,11 +229,11 @@ class RouteServiceProvider extends ServiceProvider
      */
     protected function registerWpMacro(): void
     {
-        Route::macro('wp', fn (string $condition, ...$args) => Route::wpMatch(
+        Route::macro('wp', fn (string $condition, ...$args) => Route::macroCall('wpMatch', [
             ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS', 'HEAD'],
             $condition,
-            ...$args
-        ));
+            ...$args,
+        ]));
     }
 
     /**

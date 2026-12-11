@@ -238,10 +238,10 @@ class GravityFormsEventDispatcher extends AbstractEventDispatcher
      */
     public function handleGformPostFormDuplicated(int $form_id, int $new_id): void
     {
-        $form = \GFAPI::get_form($form_id);
-        $duplicate = \GFAPI::get_form($new_id);
+        $form = $this->loadForm($form_id);
+        $duplicate = $this->loadForm($new_id);
 
-        if (is_array($form) && is_array($duplicate)) {
+        if ($form !== null && $duplicate !== null) {
             $this->dispatch(FormDuplicated::class, [$form, $duplicate]);
         }
     }
@@ -399,10 +399,29 @@ class GravityFormsEventDispatcher extends AbstractEventDispatcher
      */
     private function dispatchForm(string $event, int $form_id): void
     {
-        $form = \GFAPI::get_form($form_id);
-        if (is_array($form)) {
+        $form = $this->loadForm($form_id);
+        if ($form !== null) {
             $this->dispatch($event, [$form]);
         }
+    }
+
+    /**
+     * Load a form by ID, or null when it does not exist.
+     *
+     * The Gravity Forms hooks this class listens to only fire with the plugin
+     * loaded; the class check makes that explicit to static analysis.
+     *
+     * @return array<mixed>|null
+     */
+    private function loadForm(int $form_id): ?array
+    {
+        if (! class_exists('GFAPI')) {
+            return null;
+        }
+
+        $form = \GFAPI::get_form($form_id);
+
+        return is_array($form) ? $form : null;
     }
 
     /**
@@ -414,7 +433,7 @@ class GravityFormsEventDispatcher extends AbstractEventDispatcher
      */
     private function loadEntry(int|string|null $entry_id): ?array
     {
-        if ($entry_id === null) {
+        if ($entry_id === null || ! class_exists('GFAPI')) {
             return null;
         }
 

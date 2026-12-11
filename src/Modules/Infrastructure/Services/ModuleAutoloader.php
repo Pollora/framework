@@ -34,6 +34,7 @@ class ModuleAutoloader
 
     protected ClassLoader $loader;
 
+    /** @var array<int, string> */
     protected array $registeredNamespaces = [];
 
     public function __construct(
@@ -154,6 +155,8 @@ class ModuleAutoloader
 
     /**
      * Get all registered namespaces.
+     *
+     * @return array<mixed>
      */
     public function getRegisteredNamespaces(): array
     {

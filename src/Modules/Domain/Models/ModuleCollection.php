@@ -7,6 +7,9 @@ namespace Pollora\Modules\Domain\Models;
 use Illuminate\Support\Collection;
 use Pollora\Modules\Domain\Contracts\ModuleInterface;
 
+/**
+ * @extends Collection<array-key, ModuleInterface>
+ */
 class ModuleCollection extends Collection
 {
     /**
@@ -72,6 +75,8 @@ class ModuleCollection extends Collection
 
     /**
      * Get the collection as an array suitable for WordPress themes.
+     *
+     * @return array<mixed>
      */
     public function toThemeArray(): array
     {
