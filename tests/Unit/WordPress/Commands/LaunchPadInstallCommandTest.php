@@ -16,37 +16,6 @@ use Pollora\WordPress\Commands\LaunchPadInstallCommand;
 use Symfony\Component\Console\Input\ArrayInput;
 use Symfony\Component\Console\Output\BufferedOutput;
 
-/** The salts of a project that needs none: the command's own tests cover them. */
-function noSaltsToWrite(): SaltsService
-{
-    $salts = Mockery::mock(SaltsService::class);
-    $salts->shouldReceive('canWrite')->andReturnFalse();
-
-    return $salts;
-}
-
-/** The test process has no TTY of its own: say whether the command has one. */
-function installCommandOnTerminal(InstallationService $installation, DatabaseService $database, bool $terminal): LaunchPadInstallCommand
-{
-    return new class($installation, $database, noSaltsToWrite(), $terminal) extends LaunchPadInstallCommand
-    {
-        public function __construct(InstallationService $installation, DatabaseService $database, SaltsService $salts, private readonly bool $terminal)
-        {
-            parent::__construct($installation, $database, $salts);
-
-            // Laravel reads the signature from the class's own attributes
-            $original = new LaunchPadInstallCommand($installation, $database, $salts);
-            $this->setName('pollora:install');
-            $this->setDefinition($original->getDefinition());
-        }
-
-        protected function hasTerminal(): bool
-        {
-            return $this->terminal;
-        }
-    };
-}
-
 /**
  * Run pollora:install against a console application where pollora:make:theme and
  * migrate are replaced by commands recording the input they receive.
