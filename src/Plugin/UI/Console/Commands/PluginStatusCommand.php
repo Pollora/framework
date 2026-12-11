@@ -10,6 +10,7 @@ use Illuminate\Console\Command;
 use Pollora\Console\Support\ConsoleInput;
 use Pollora\Plugin\Application\Services\PluginManager;
 use Pollora\Plugin\Domain\Contracts\PluginModuleInterface;
+use Pollora\Support\Domain\Value;
 
 /**
  * Command to display plugin status information.
@@ -132,7 +133,7 @@ class PluginStatusCommand extends Command
     /**
      * Get filtered plugins based on command options.
      *
-     * @return array<mixed> Filtered plugin modules
+     * @return array<array-key, PluginModuleInterface> Filtered plugin modules
      */
     protected function getFilteredPlugins(): array
     {
@@ -164,7 +165,7 @@ class PluginStatusCommand extends Command
      */
     protected function displayPluginDetails(array $info): void
     {
-        $this->info('Plugin Details: '.$info['name']);
+        $this->info('Plugin Details: '.Value::string($info['name']));
         $this->newLine();
 
         $this->table(
@@ -194,7 +195,7 @@ class PluginStatusCommand extends Command
     /**
      * Display plugins summary.
      *
-     * @param  array<mixed>  $plugins  Plugin modules
+     * @param  array<array-key, PluginModuleInterface>  $plugins  Plugin modules
      */
     protected function displayPluginsSummary(array $plugins): void
     {
@@ -213,7 +214,7 @@ class PluginStatusCommand extends Command
     /**
      * Display plugins in table format.
      *
-     * @param  array<mixed>  $plugins  Plugin modules
+     * @param  array<array-key, PluginModuleInterface>  $plugins  Plugin modules
      */
     protected function displayPluginsTable(array $plugins): void
     {
@@ -239,7 +240,7 @@ class PluginStatusCommand extends Command
     /**
      * Display plugins with detailed information.
      *
-     * @param  array<mixed>  $plugins  Plugin modules
+     * @param  array<array-key, PluginModuleInterface>  $plugins  Plugin modules
      */
     protected function displayPluginsDetailed(array $plugins): void
     {
@@ -277,7 +278,7 @@ class PluginStatusCommand extends Command
     /**
      * Output plugins as JSON.
      *
-     * @param  array<mixed>  $plugins  Plugin modules
+     * @param  array<array-key, PluginModuleInterface>  $plugins  Plugin modules
      */
     protected function outputPluginsAsJson(array $plugins): void
     {

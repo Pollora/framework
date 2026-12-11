@@ -12,6 +12,7 @@ use Illuminate\Support\Str;
 use Pollora\Hook\Domain\Contract\Action;
 use Pollora\Plugin\Domain\Models\PluginModule;
 use Pollora\Plugin\Infrastructure\Services\PluginAutoloader;
+use Pollora\Support\Domain\Value;
 
 /**
  * Laravel-specific plugin module implementation.
@@ -200,7 +201,7 @@ class LaravelPluginModule extends PluginModule
      */
     public function getProviders(): array
     {
-        return $this->get('providers', []);
+        return Value::stringList($this->get('providers', []));
     }
 
     /**
@@ -210,7 +211,7 @@ class LaravelPluginModule extends PluginModule
      */
     public function getAliases(): array
     {
-        return $this->get('aliases', []);
+        return Value::stringMap($this->get('aliases', []));
     }
 
     /**
@@ -220,7 +221,7 @@ class LaravelPluginModule extends PluginModule
      */
     public function getFiles(): array
     {
-        return $this->get('files', []);
+        return Value::stringList($this->get('files', []));
     }
 
     /**
