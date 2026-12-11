@@ -111,7 +111,7 @@ class WordPressGuard implements StatefulGuard
     /**
      * Attempt to authenticate a user once without logging them in.
      *
-     * @param  array  $credentials  User credentials
+     * @param  array<mixed>  $credentials  User credentials
      * @return bool True if authentication successful
      */
     public function once(array $credentials = []): bool

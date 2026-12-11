@@ -24,6 +24,7 @@ use Pollora\Asset\Domain\Models\AssetContainer;
  */
 class ViteManager implements ViteManagerInterface
 {
+    /** @var string|null Unused by the manager, kept as public API */
     public $buildDirectory;
 
     /**
@@ -56,8 +57,8 @@ class ViteManager implements ViteManagerInterface
      *
      * Without a build, there are none: see isMissingBuild().
      *
-     * @param  array  $entrypoints  List of entry points to process
-     * @return array Array of asset URLs grouped by type (js/css)
+     * @param  array<int, string>  $entrypoints  List of entry points to process
+     * @return array<mixed> Array of asset URLs grouped by type (js/css)
      *
      * @throws AssetException When entrypoints array is empty
      */
