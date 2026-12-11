@@ -64,7 +64,9 @@ final class RequestDiagnostics
      */
     public static function startedAt(array $server, float $now): float
     {
-        return (float) ($server['REQUEST_TIME_FLOAT'] ?? $now);
+        $started = $server['REQUEST_TIME_FLOAT'] ?? null;
+
+        return is_numeric($started) ? (float) $started : $now;
     }
 
     /**

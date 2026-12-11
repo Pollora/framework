@@ -22,6 +22,7 @@ use Pollora\Discovery\Infrastructure\Services\ReflectionCache;
 use Pollora\Discovery\Infrastructure\Services\ServiceProviderDiscovery;
 use Pollora\Discovery\UI\Console\DiscoveryClearCommand;
 use Pollora\Discovery\UI\Console\DiscoveryCommand;
+use Pollora\Support\Domain\Value;
 
 /**
  * Discovery Service Provider
@@ -111,15 +112,20 @@ final class DiscoveryServiceProvider extends ServiceProvider
      */
     private function registerDiscoveryEngine(): void
     {
-        $this->app->singleton(DiscoveryEngineInterface::class, fn (Container $app): DiscoveryEngine => new DiscoveryEngine(
-            resolver: $app->make(InstanceResolverInterface::class),
-            reflectionCache: $app->make(ReflectionCacheInterface::class),
-            instancePool: $app->make(InstancePool::class),
-            cacheManager: $app->make(DiscoveryCacheManager::class),
-            registrar: new DiscoveryRegistrar($app),
-            skipClasses: (array) config('discovery.skip_classes', []),
-            skipPaths: (array) config('discovery.skip_paths', []),
-        ));
+        $this->app->singleton(function (Container $app): \Pollora\Discovery\Domain\Contracts\DiscoveryEngineInterface {
+            /** @var array<class-string> $skipClasses Names of classes to leave out; they need not be loadable */
+            $skipClasses = Value::stringList((array) config('discovery.skip_classes', []));
+
+            return new DiscoveryEngine(
+                resolver: $app->make(InstanceResolverInterface::class),
+                reflectionCache: $app->make(ReflectionCacheInterface::class),
+                instancePool: $app->make(InstancePool::class),
+                cacheManager: $app->make(DiscoveryCacheManager::class),
+                registrar: new DiscoveryRegistrar($app),
+                skipClasses: $skipClasses,
+                skipPaths: Value::stringList((array) config('discovery.skip_paths', [])),
+            );
+        });
     }
 
     /**

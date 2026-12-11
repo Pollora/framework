@@ -14,6 +14,7 @@ use Pollora\Login\Domain\Models\LoginStylesheet;
 use Pollora\Login\Infrastructure\Repositories\ThemeJsonDesignSettings;
 use Pollora\Login\Infrastructure\Services\LoginScreen;
 use Pollora\Login\Infrastructure\Services\LogoResolver;
+use Pollora\Support\Domain\Value;
 
 /**
  * Wires the login screen customisation, and stays out of the way otherwise.
@@ -40,7 +41,7 @@ class LoginServiceProvider extends ServiceProvider
         $this->app->singleton(function (Application $app): LoginConfiguration {
             $config = $app->make('config')->get('theme.login');
 
-            return LoginConfiguration::fromArray(is_array($config) ? $config : null);
+            return LoginConfiguration::fromArray(is_array($config) ? Value::map($config) : null);
         });
 
         // Resolved late, inside the login request: get_stylesheet_directory()
