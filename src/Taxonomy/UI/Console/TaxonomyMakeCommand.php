@@ -118,6 +118,8 @@ class TaxonomyMakeCommand extends AbstractGeneratorCommand
 
     /**
      * Format an array of strings as a PHP array representation.
+     *
+     * @param  array<int, string>  $items
      */
     protected function formatAsPhpArray(array $items): string
     {
