@@ -86,12 +86,14 @@ describe('BindWordPressParametersUseCase callable kinds', function (): void {
 
     it('asks WordPress for nothing when the callable cannot be read (a plain function name)', function (): void {
         $this->typeResolver->shouldNotReceive('resolve');
+        $logger = m::mock(LoggerInterface::class);
+        $logger->shouldNotReceive('error');
 
         $route = new Route(['GET'], '/post', fn (): string => 'x');
         $route->bind(Request::create('/post'));
         $route->setAction([...$route->getAction(), 'uses' => 'strtoupper']);
 
-        $this->useCase->execute($route);
+        (new BindWordPressParametersUseCase($this->typeResolver, $logger))->execute($route);
 
         expect($route->parameter('post'))->toBeNull();
     });
@@ -106,6 +108,68 @@ describe('BindWordPressParametersUseCase callable kinds', function (): void {
         $route = new Route(['GET'], '/post', fn (): string => 'x');
         $route->bind(Request::create('/post'));
         $route->setAction([...$route->getAction(), 'uses' => [RouteActionsWithPost::class, 'ghost']]);
+
+        (new BindWordPressParametersUseCase($this->typeResolver, $logger))->execute($route);
+
+        expect($route->parameter('post'))->toBeNull();
+    });
+
+    it('asks WordPress for nothing, and logs nothing, for a static method named as a string', function (): void {
+        $this->typeResolver->shouldNotReceive('resolve');
+        $logger = m::mock(LoggerInterface::class);
+        $logger->shouldNotReceive('error');
+
+        $route = new Route(['GET'], '/post', fn (): string => 'x');
+        $route->bind(Request::create('/post'));
+        $route->setAction([...$route->getAction(), 'uses' => RouteActionsWithPost::class.'::anything']);
+
+        (new BindWordPressParametersUseCase($this->typeResolver, $logger))->execute($route);
+
+        expect($route->parameter('post'))->toBeNull();
+    });
+
+    it('logs nothing for a controller action PHP cannot call', function (): void {
+        $this->typeResolver->shouldNotReceive('resolve');
+        $logger = m::mock(LoggerInterface::class);
+        $logger->shouldNotReceive('error');
+
+        $route = new Route(['GET'], '/post', fn (): string => 'x');
+        $route->bind(Request::create('/post'));
+        $route->setAction([...$route->getAction(), 'uses' => 'App\\Missing\\Controller@show']);
+
+        (new BindWordPressParametersUseCase($this->typeResolver, $logger))->execute($route);
+
+        expect($route->parameter('post'))->toBeNull();
+    });
+});
+
+describe('BindWordPressParametersUseCase parameter order', function (): void {
+    it('still binds a WordPress object that follows a parameter it skips', function (Closure $action): void {
+        $post = new WP_Post;
+        $this->typeResolver->shouldReceive('resolve')->once()->with('WP_Post')->andReturn($post);
+        $logger = m::mock(LoggerInterface::class);
+        $logger->shouldNotReceive('error');
+
+        $route = new Route(['GET'], '/post', $action);
+        $route->bind(Request::create('/post'));
+
+        (new BindWordPressParametersUseCase($this->typeResolver, $logger))->execute($route);
+
+        expect($route->parameter('post'))->toBe($post);
+    })->with([
+        'an untyped parameter' => [fn ($untyped, WP_Post $post): string => 'show'],
+        'a union type' => [fn (WP_Post|WP_Term|null $either, WP_Post $post): string => 'show'],
+        'a builtin type' => [fn (int $page, WP_Post $post): string => 'show'],
+    ]);
+
+    it('logs the failure with the exception and the route URI', function (): void {
+        $failure = new RuntimeException('WP not loaded');
+        $this->typeResolver->shouldReceive('resolve')->andThrow($failure);
+        $logger = m::mock(LoggerInterface::class);
+        $logger->shouldReceive('error')->once()->with('Failed to bind WordPress parameters', ['exception' => $failure, 'route_uri' => 'post']);
+
+        $route = new Route(['GET'], '/post', fn (WP_Post $post): string => 'show');
+        $route->bind(Request::create('/post'));
 
         (new BindWordPressParametersUseCase($this->typeResolver, $logger))->execute($route);
 
