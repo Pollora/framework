@@ -216,7 +216,8 @@ class Bootstrap
             return false;
         }
 
-        $uri = parse_url((string) request()->server('REQUEST_URI', ''), PHP_URL_PATH) ?? '';
+        $uri = parse_url($this->serverString('REQUEST_URI'), PHP_URL_PATH);
+        $uri = is_string($uri) ? $uri : '';
 
         return str_starts_with($uri, '/api/');
     }
@@ -420,7 +421,7 @@ class Bootstrap
     private function defineWordPressConstants(): void
     {
         // Define default constants
-        Constant::queue('WP_USE_THEMES', ! $this->consoleDetectionService->isConsole() && ! str_starts_with((string) request()->server('REQUEST_URI'), '/cms/'));
+        Constant::queue('WP_USE_THEMES', ! $this->consoleDetectionService->isConsole() && ! str_starts_with($this->serverString('REQUEST_URI'), '/cms/'));
 
         Constant::queue('WP_AUTO_UPDATE_CORE', false);
         // Constant::queue('DISALLOW_FILE_MODS', true);
@@ -536,7 +537,18 @@ class Bootstrap
         $_SERVER['HTTP_HOST'] = Multisite::consoleHost($appUrl);
         $_SERVER['REQUEST_URI'] ??= Multisite::consoleRequestUri($appUrl);
 
-        $this->explainSilentConsoleRedirect(Request::server('HTTP_HOST'));
+        $this->explainSilentConsoleRedirect($this->serverString('HTTP_HOST'));
+    }
+
+    /**
+     * A server variable of the current request as a string: '' when it is
+     * missing, or not a string.
+     */
+    private function serverString(string $key): string
+    {
+        $value = Request::server($key);
+
+        return is_string($value) ? $value : '';
     }
 
     /**
@@ -550,7 +562,10 @@ class Bootstrap
     private function explainSilentConsoleRedirect(string $host): void
     {
         register_shutdown_function(static function () use ($host): void {
-            if (! Multisite::isRedirectStatus(http_response_code())) {
+            // Without an argument http_response_code() gives the status, or false outside a web server.
+            $status = http_response_code();
+
+            if (! Multisite::isRedirectStatus(is_int($status) ? $status : false)) {
                 return;
             }
 

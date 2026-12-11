@@ -79,7 +79,9 @@ class ModuleTemplate
             $this->defaultTemplatePath(),
             $modulePath,
             $replacements,
-            fn (object $item): bool => $withAssets || ! $this->isAssetFile($item->getRelativePathname()),
+            fn (object $item): bool => $withAssets
+                || ! method_exists($item, 'getRelativePathname')
+                || ! $this->isAssetFile($item->getRelativePathname()),
         );
 
         $this->scaffolder->ensureDirectoryExists($modulePath.'/resources/views/blocks');

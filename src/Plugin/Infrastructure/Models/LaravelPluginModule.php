@@ -157,7 +157,7 @@ class LaravelPluginModule extends PluginModule
             return;
         }
 
-        $configFiles = glob($configPath.'/*.php');
+        $configFiles = glob($configPath.'/*.php') ?: [];
         $translationDependentConfigs = ['admin-menu.php', 'settings.php'];
 
         foreach ($configFiles as $configFile) {
@@ -302,7 +302,7 @@ class LaravelPluginModule extends PluginModule
     {
         $migrationsPath = $this->getMigrationsPath();
 
-        return is_dir($migrationsPath) && count(glob($migrationsPath.'/*.php')) > 0;
+        return is_dir($migrationsPath) && (glob($migrationsPath.'/*.php') ?: []) !== [];
     }
 
     /**

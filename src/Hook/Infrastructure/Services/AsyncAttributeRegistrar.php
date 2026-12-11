@@ -174,12 +174,17 @@ final readonly class AsyncAttributeRegistrar
             $pending->asUser($attribute->asUser);
         }
 
-        if ($attribute->capture !== null) {
-            $pending->capture([$instance, $attribute->capture]);
+        // Both names were checked to be public methods of the handler's class (see above)
+        $capture = [$instance, $attribute->capture];
+
+        if ($attribute->capture !== null && is_callable($capture)) {
+            $pending->capture($capture);
         }
 
-        if ($attribute->when !== null) {
-            $pending->when([$instance, $attribute->when]);
+        $when = [$instance, $attribute->when];
+
+        if ($attribute->when !== null && is_callable($when)) {
+            $pending->when($when);
         }
 
         if ($attribute->keepMissing) {

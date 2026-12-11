@@ -105,7 +105,7 @@ class MediaServiceProvider extends ServiceProvider
         $events = $this->app->make('events');
 
         $action->add('pollora/media/stored', static fn (string $path, int $size) => $events->dispatch(new MediaStored($path, $size)), 10, 2);
-        $action->add('pollora/media/deleted', static fn (int $attachmentId, array $paths) => $events->dispatch(new MediaDeleted($attachmentId, $paths)), 10, 2);
+        $action->add('pollora/media/deleted', static fn (int $attachmentId, array $paths) => $events->dispatch(new MediaDeleted($attachmentId, array_values(array_map(strval(...), $paths)))), 10, 2);
         $action->add('pollora/media/visibility_changed', static fn (int $attachmentId, bool $private) => $events->dispatch(new MediaVisibilityChanged($attachmentId, $private)), 10, 2);
     }
 
