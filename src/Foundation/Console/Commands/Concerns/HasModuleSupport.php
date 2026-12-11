@@ -22,7 +22,7 @@ trait HasModuleSupport
     /**
      * Get the module options for the command.
      *
-     * @return array<int, array<int, mixed>>
+     * @return list<array{0: non-empty-string, 1: null, 2: int<0, 31>, 3: string}>
      */
     protected function getModuleOptions(): array
     {
