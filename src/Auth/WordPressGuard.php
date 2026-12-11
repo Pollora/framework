@@ -112,11 +112,12 @@ class WordPressGuard implements StatefulGuard
      * Attempt to authenticate a user once without logging them in.
      *
      * @param  array  $credentials  User credentials
-     * @return bool True if authentication successful
+     * @return bool True if authentication successful; false too when the user model cannot find the user WordPress accepted
      */
     public function once(array $credentials = []): bool
     {
-        if ($this->validate($credentials)) {
+        // WordPress may accept a user the user model cannot find (another connection or table prefix)
+        if ($this->validate($credentials) && $this->lastAttempted instanceof User) {
             $this->setUser($this->lastAttempted);
 
             return true;
