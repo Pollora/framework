@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Pollora\Plugin\Infrastructure\Services;
 
+use Pollora\Support\Domain\Value;
+
 /**
  * WordPress plugin header parser service.
  *
@@ -51,7 +53,7 @@ class WordPressPluginParser
         $pluginData = $this->getFileData($pluginFile, $this->defaultHeaders);
 
         // Clean up boolean values
-        $pluginData['Network'] = $this->parseBooleanValue($pluginData['Network'] ?? '');
+        $pluginData['Network'] = $this->parseBooleanValue(Value::string($pluginData['Network'] ?? ''));
 
         // Clean up empty values
         $pluginData = array_filter($pluginData, fn ($value): bool => $value !== '' && $value !== null);
@@ -77,7 +79,7 @@ class WordPressPluginParser
         $pluginData = $this->getFileData($pluginFile, $headers);
 
         // Clean up boolean values
-        $pluginData['Network'] = $this->parseBooleanValue($pluginData['Network'] ?? '');
+        $pluginData['Network'] = $this->parseBooleanValue(Value::string($pluginData['Network'] ?? ''));
 
         // Clean up empty values
         $pluginData = array_filter($pluginData, fn ($value): bool => $value !== '' && $value !== null);
@@ -110,7 +112,7 @@ class WordPressPluginParser
         $headers = [];
 
         foreach ($defaultHeaders as $field => $regex) {
-            if (preg_match('/^[ \t\/*#@]*'.preg_quote((string) $regex, '/').':(.*)$/mi', $fileData, $match) && $match[1]) {
+            if (preg_match('/^[ \t\/*#@]*'.preg_quote(Value::string($regex), '/').':(.*)$/mi', $fileData, $match) && $match[1]) {
                 $headers[$field] = $this->cleanupHeaderValue($match[1]);
             } else {
                 $headers[$field] = '';
@@ -265,7 +267,7 @@ class WordPressPluginParser
     {
         $headers = $this->parsePluginHeaders($pluginFile);
 
-        return $headers['Version'] ?? null;
+        return Value::nullableString($headers['Version'] ?? null);
     }
 
     /**
@@ -278,7 +280,7 @@ class WordPressPluginParser
     {
         $headers = $this->parsePluginHeaders($pluginFile);
 
-        return $headers['TextDomain'] ?? null;
+        return Value::nullableString($headers['TextDomain'] ?? null);
     }
 
     /**
@@ -291,7 +293,7 @@ class WordPressPluginParser
     {
         $headers = $this->parsePluginHeaders($pluginFile);
 
-        return $headers['RequiresWP'] ?? null;
+        return Value::nullableString($headers['RequiresWP'] ?? null);
     }
 
     /**
@@ -304,6 +306,6 @@ class WordPressPluginParser
     {
         $headers = $this->parsePluginHeaders($pluginFile);
 
-        return $headers['RequiresPHP'] ?? null;
+        return Value::nullableString($headers['RequiresPHP'] ?? null);
     }
 }
