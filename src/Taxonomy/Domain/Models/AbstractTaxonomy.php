@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Pollora\Taxonomy\Domain\Models;
 
 use Pollora\Support\Domain\StringHelper;
+use Pollora\Support\Domain\Value;
 use Pollora\Taxonomy\Domain\Contracts\LabelTranslatorInterface;
 use Pollora\Taxonomy\Domain\Contracts\TaxonomyAttributeInterface;
 
@@ -120,7 +121,9 @@ abstract class AbstractTaxonomy implements TaxonomyAttributeInterface
      */
     public function getObjectType(): array|string
     {
-        return $this->attributeArgs['object_type'] ?? $this->objectType;
+        $objectType = $this->attributeArgs['object_type'] ?? $this->objectType;
+
+        return is_string($objectType) ? $objectType : Value::stringList($objectType);
     }
 
     /**

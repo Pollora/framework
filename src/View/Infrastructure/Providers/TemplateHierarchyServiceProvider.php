@@ -6,6 +6,7 @@ namespace Pollora\View\Infrastructure\Providers;
 
 use Illuminate\Foundation\Application;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\View\Factory;
 use Pollora\Filesystem\Filesystem;
 use Pollora\Hook\Domain\Contract\Action;
 use Pollora\Hook\Domain\Contract\Filter;
@@ -56,7 +57,7 @@ class TemplateHierarchyServiceProvider extends ServiceProvider
 
         // Template Finder Interface
         $this->app->bind(TemplateFinderInterface::class, fn (Application $app): FileSystemTemplateFinder => new FileSystemTemplateFinder(
-            $app->get('view')->getFinder(),
+            $this->viewFactory($app)->getFinder(),
             $app->make(Filesystem::class)
         ));
 
@@ -64,9 +65,19 @@ class TemplateHierarchyServiceProvider extends ServiceProvider
         $this->app->bind(TemplateHierarchyFilterInterface::class, fn (Application $app): WordPressTemplateHierarchyFilter => new WordPressTemplateHierarchyFilter(
             $app->make(TemplateFinderInterface::class),
             $app->make(ResolveBladeTemplateUseCase::class),
-            $app->get('view')->getFinder(),
+            $this->viewFactory($app)->getFinder(),
             $app->make(MakeTemplateIncludableUseCase::class)
         ));
+    }
+
+    /**
+     * The view factory the container binds as `view`.
+     */
+    private function viewFactory(Application $app): Factory
+    {
+        $view = $app->get('view');
+
+        return $view instanceof Factory ? $view : throw new \LogicException('The "view" binding is not the Laravel view factory.');
     }
 
     /**
@@ -77,13 +88,13 @@ class TemplateHierarchyServiceProvider extends ServiceProvider
         // Resolve Blade Template Use Case
         $this->app->bind(ResolveBladeTemplateUseCase::class, fn (Application $app): ResolveBladeTemplateUseCase => new ResolveBladeTemplateUseCase(
             $app->make(TemplateFinderInterface::class),
-            $app->get('view')
+            $this->viewFactory($app)
         ));
 
         // Make Template Includable Use Case
         $this->app->bind(MakeTemplateIncludableUseCase::class, fn (Application $app): MakeTemplateIncludableUseCase => new MakeTemplateIncludableUseCase(
             $app->make(TemplateFinderInterface::class),
-            $app->get('view')
+            $this->viewFactory($app)
         ));
 
         // Register Template Hierarchy Filters Use Case

@@ -15,6 +15,7 @@ use Pollora\Events\WordPress\Installer\Theme\ThemeActivated;
 use Pollora\Events\WordPress\Installer\Theme\ThemeDeleted;
 use Pollora\Events\WordPress\Installer\Theme\ThemeInstalled;
 use Pollora\Events\WordPress\Installer\Theme\ThemeUpdated;
+use Pollora\Support\Domain\Value;
 use WP_Upgrader;
 
 /**
@@ -93,7 +94,7 @@ class InstallerEventDispatcher extends AbstractEventDispatcher
             }
         } elseif ($action === 'update') {
             if ($type === 'plugin') {
-                $slugs = isset($extra['bulk']) && $extra['bulk'] ? $extra['plugins'] : array_filter([$extra['plugin'] ?? null]);
+                $slugs = array_values(array_filter(Value::stringList(isset($extra['bulk']) && $extra['bulk'] ? ($extra['plugins'] ?? []) : [$extra['plugin'] ?? null])));
                 $_plugins = $this->getPlugins();
 
                 foreach ($slugs as $slug) {
@@ -106,11 +107,11 @@ class InstallerEventDispatcher extends AbstractEventDispatcher
                     ]);
                 }
             } else {
-                $slugs = isset($extra['bulk']) && $extra['bulk'] ? $extra['themes'] : array_filter([$extra['theme'] ?? null]);
+                $slugs = array_values(array_filter(Value::stringList(isset($extra['bulk']) && $extra['bulk'] ? ($extra['themes'] ?? []) : [$extra['theme'] ?? null])));
 
                 foreach ($slugs as $slug) {
                     $theme = wp_get_theme($slug);
-                    $stylesheet = $theme['Stylesheet Dir'].'/style.css';
+                    $stylesheet = Value::string($theme['Stylesheet Dir']).'/style.css';
                     $theme_data = get_file_data($stylesheet, ['Version' => 'Version']);
 
                     $this->dispatch(ThemeUpdated::class, [
@@ -252,13 +253,14 @@ class InstallerEventDispatcher extends AbstractEventDispatcher
      */
     public function handlePreSetSiteTransientUpdatePlugins(mixed $value)
     {
-        $pluginsToDelete = get_option('pollora_plugins_to_delete');
+        $pluginsToDelete = Value::array(get_option('pollora_plugins_to_delete'));
         if (! filter_input(INPUT_POST, 'verify-delete') || ! $pluginsToDelete) {
             return $value;
         }
 
         foreach ($pluginsToDelete as $plugin => $data) {
-            $name = $data['Name'];
+            $data = Value::array($data);
+            $name = Value::string($data['Name'] ?? '');
             $networkWide = isset($data['Network']) && $data['Network'];
 
             $this->dispatch(PluginDeleted::class, [

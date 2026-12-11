@@ -13,6 +13,7 @@ use Pollora\Hook\Async\Async;
 use Pollora\Hook\Async\Exceptions\DriverUnavailable;
 use Pollora\Hook\Async\QueuedHandler;
 use Pollora\Hook\Infrastructure\Services\AsyncInspector;
+use Pollora\Support\Domain\Value;
 
 /**
  * Asynchronous actions reach a driver, and something runs what they queue.
@@ -161,6 +162,7 @@ final readonly class AsyncActionsCheck implements CheckInterface
             return [];
         }
 
+        $connection = Value::string($connection);
         $driver = $this->config->get(sprintf('queue.connections.%s.driver', $connection));
 
         if (! is_string($driver)) {
@@ -206,7 +208,7 @@ final readonly class AsyncActionsCheck implements CheckInterface
         }
 
         if (in_array('queue', $drivers, true)) {
-            $connection = (string) ($this->config->get('hooks.async.queue.connection') ?? $this->config->get('queue.default'));
+            $connection = Value::string($this->config->get('hooks.async.queue.connection') ?? $this->config->get('queue.default'));
             $waiting = $this->inspector->waitingJobs($connection, self::QUEUE_GRACE);
 
             if ($waiting !== null && $waiting['count'] > 0) {
