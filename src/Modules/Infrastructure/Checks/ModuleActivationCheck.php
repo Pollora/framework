@@ -125,7 +125,7 @@ final readonly class ModuleActivationCheck implements CheckInterface
         return match (true) {
             $connector instanceof JsonStateConnector => basename($connector->path()),
             $connector instanceof DatabaseStateConnector => 'the '.$connector->option().' option',
-            default => $connector->label(),
+            default => method_exists($connector, 'label') ? (string) $connector->label() : $connector::class,
         };
     }
 

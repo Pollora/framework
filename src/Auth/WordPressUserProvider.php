@@ -26,7 +26,10 @@ class WordPressUserProvider implements UserProvider
      */
     public function retrieveById($identifier): ?Authenticatable
     {
-        return User::find($identifier);
+        $user = User::find($identifier);
+
+        // An array of IDs finds a collection, which is no user
+        return $user instanceof User ? $user : null;
     }
 
     /**

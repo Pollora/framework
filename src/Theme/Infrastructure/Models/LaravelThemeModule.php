@@ -142,7 +142,7 @@ class LaravelThemeModule extends ThemeModule
             return;
         }
 
-        $configFiles = glob($configPath.'/*.php');
+        $configFiles = glob($configPath.'/*.php') ?: [];
 
         $translationDependentConfigs = ['login.php', 'menus.php', 'sidebars.php', 'templates.php'];
 
@@ -270,7 +270,7 @@ class LaravelThemeModule extends ThemeModule
     {
         $migrationsPath = $this->getMigrationsPath();
 
-        return is_dir($migrationsPath) && count(glob($migrationsPath.'/*.php')) > 0;
+        return is_dir($migrationsPath) && (glob($migrationsPath.'/*.php') ?: []) !== [];
     }
 
     /**

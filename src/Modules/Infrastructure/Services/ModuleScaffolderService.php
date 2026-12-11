@@ -7,6 +7,7 @@ namespace Pollora\Modules\Infrastructure\Services;
 use Illuminate\Support\Facades\File;
 use Pollora\Modules\Domain\Exceptions\ModuleScaffoldException;
 use Symfony\Component\Console\Output\OutputInterface;
+use Symfony\Component\Finder\SplFileInfo as FinderFile;
 
 /**
  * Shared service for scaffolding module directory structures.
@@ -189,7 +190,7 @@ class ModuleScaffolderService
     /**
      * Determine the target path for a file, applying stub renaming and replacements.
      *
-     * @param  object  $item  SplFileInfo file item
+     * @param  \SplFileInfo  $item  File item
      * @param  string  $destination  Base destination directory
      * @param  string  $relativePath  File's relative path within source
      * @param  array<string, string>  $replacements  Placeholder replacements for filenames
@@ -231,7 +232,7 @@ class ModuleScaffolderService
     /**
      * Handle file copy with optional overwrite confirmation.
      *
-     * @param  object  $item  SplFileInfo file item
+     * @param  \SplFileInfo  $item  File item
      * @param  string  $targetPath  Target file path
      * @param  array<string, string>  $replacements  Placeholder replacements
      * @param  bool  $force  Force overwrite without confirmation
@@ -261,10 +262,15 @@ class ModuleScaffolderService
         }
 
         $finfo = finfo_open(FILEINFO_MIME_TYPE);
+
+        if ($finfo === false) {
+            return false;
+        }
+
         $mimeType = finfo_file($finfo, $filePath);
         finfo_close($finfo);
 
-        return in_array($mimeType, self::TEXT_MIME_TYPES, true) || str_starts_with($mimeType, 'text/');
+        return is_string($mimeType) && (in_array($mimeType, self::TEXT_MIME_TYPES, true) || str_starts_with($mimeType, 'text/'));
     }
 
     /**
@@ -290,7 +296,7 @@ class ModuleScaffolderService
     /**
      * Process a single file with placeholder replacements.
      */
-    private function processFileWithReplacements(object $item, string $destination, array $replacements): void
+    private function processFileWithReplacements(FinderFile $item, string $destination, array $replacements): void
     {
         $relativePath = $item->getRelativePath();
         $targetInfo = $this->getTargetPathInfo($item, $destination, $relativePath, $replacements);
@@ -307,7 +313,7 @@ class ModuleScaffolderService
     /**
      * Process a single file without replacements.
      */
-    private function processFile(object $item, string $destination): void
+    private function processFile(FinderFile $item, string $destination): void
     {
         $relativePath = $item->getRelativePath();
         $targetInfo = $this->getTargetPathInfo($item, $destination, $relativePath, []);

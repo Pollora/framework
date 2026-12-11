@@ -98,7 +98,7 @@ class ModuleStates
                 'enabled' => (bool) $module->isEnabled(),
                 'locked' => $locked,
                 'toggleable' => $reason === null,
-                'reason' => $reason,
+                'reason' => is_string($reason) ? $reason : null,
             ];
         }
 

@@ -99,7 +99,7 @@ class WordPressPluginParser
             return [];
         }
 
-        $fileData = fread($fp, 8192);
+        $fileData = (string) fread($fp, 8192);
         fclose($fp);
 
         // Make sure we catch CR-only line endings
@@ -178,7 +178,7 @@ class WordPressPluginParser
         }
 
         // Check for PHP opening tag
-        $content = file_get_contents($pluginFile);
+        $content = (string) file_get_contents($pluginFile);
         if (! str_starts_with($content, '<?php')) {
             $errors[] = 'Plugin file must start with <?php tag';
         }
