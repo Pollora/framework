@@ -49,18 +49,6 @@ parameters:
 			path: src/Events/WordPress/Plugins/GravityForms/GravityFormsEventDispatcher.php
 
 		-
-			message: '#^Call to an undefined method Illuminate\\Container\\Container\:\:getCachedConfigPath\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: src/Plugin/Infrastructure/Models/LaravelPluginModule.php
-
-		-
-			message: '#^Call to an undefined method Illuminate\\Container\\Container\:\:getCachedServicesPath\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: src/Plugin/Infrastructure/Models/LaravelPluginModule.php
-
-		-
 			message: '#^Property Pollora\\Proxy\\WordPressDatabase\:\:\$dbh \(mysqli\|false\|null\) does not accept PDO\.$#'
 			identifier: assign.propertyType
 			count: 1
@@ -107,18 +95,6 @@ parameters:
 			identifier: constant.notFound
 			count: 1
 			path: src/Support/WordPress.php
-
-		-
-			message: '#^Call to an undefined method Illuminate\\Container\\Container\:\:getCachedConfigPath\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: src/Theme/Infrastructure/Models/LaravelThemeModule.php
-
-		-
-			message: '#^Call to an undefined method Illuminate\\Container\\Container\:\:getCachedServicesPath\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: src/Theme/Infrastructure/Models/LaravelThemeModule.php
 
 		-
 			message: '#^Call to an undefined method Illuminate\\Contracts\\View\\View\:\:makeLoader\(\)\.$#'
