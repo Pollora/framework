@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Pollora\BlockPattern\Domain\Models;
 
+use Pollora\Support\Domain\Value;
+
 /**
  * Domain model representing a block pattern.
  *
@@ -129,7 +131,7 @@ class Pattern
     /**
      * Convert the domain object to an array representation for registration.
      *
-     * @return array<string, mixed>
+     * @return array{slug: string, title: string, content: string, description?: string, categories?: array<int, string>, keywords?: array<int, string>, blockTypes?: array<int, string>, postTypes?: array<int, string>, inserter?: bool, viewportWidth?: int}
      */
     public function toArray(): array
     {
@@ -178,17 +180,19 @@ class Pattern
      */
     public static function fromArray(array $data, string $content): self
     {
+        $list = static fn (string $key): ?array => isset($data[$key]) ? Value::stringList($data[$key]) : null;
+
         return new self(
-            $data['slug'],
-            $data['title'],
+            Value::string($data['slug'] ?? ''),
+            Value::string($data['title'] ?? ''),
             $content,
-            $data['description'] ?? null,
-            $data['categories'] ?? null,
-            $data['keywords'] ?? null,
-            $data['blockTypes'] ?? null,
-            $data['postTypes'] ?? null,
-            $data['inserter'] ?? null,
-            $data['viewportWidth'] ?? null
+            Value::nullableString($data['description'] ?? null),
+            $list('categories'),
+            $list('keywords'),
+            $list('blockTypes'),
+            $list('postTypes'),
+            isset($data['inserter']) ? (bool) $data['inserter'] : null,
+            is_numeric($data['viewportWidth'] ?? null) ? (int) $data['viewportWidth'] : null
         );
     }
 }
