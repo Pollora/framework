@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Pollora\Theme\Infrastructure\Services;
 
 use Illuminate\Container\Container;
+use Pollora\Support\Domain\Value;
 use Pollora\Theme\Domain\Contracts\ThemeModuleInterface;
 use Pollora\Theme\Domain\Exceptions\ThemeException;
 use Pollora\Theme\Domain\Models\ThemeModule;
@@ -144,7 +145,7 @@ class WordPressThemeParser
      */
     public function getParentTheme(array $headers): ?string
     {
-        return $headers['Template'] ?? null;
+        return Value::nullableString($headers['Template'] ?? null);
     }
 
     /**

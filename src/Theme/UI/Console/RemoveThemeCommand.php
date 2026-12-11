@@ -8,6 +8,7 @@ use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Filesystem\Filesystem;
 use Pollora\Console\Support\ConsoleInput;
+use Pollora\Support\Domain\Value;
 
 /**
  * Console command used to remove an existing theme from the filesystem.
@@ -64,7 +65,7 @@ class RemoveThemeCommand extends BaseThemeCommand
      */
     protected function getAssetsPath(): string
     {
-        $assetsPath = $this->config->get('theme.assets_path', 'themes');
+        $assetsPath = Value::string($this->config->get('theme.assets_path', 'themes'), 'themes');
 
         return public_path($assetsPath.'/'.$this->getTheme()->getName());
     }

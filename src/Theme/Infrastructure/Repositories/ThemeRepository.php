@@ -10,6 +10,7 @@ use Pollora\Collection\Domain\Contracts\CollectionInterface;
 use Pollora\Modules\Domain\Contracts\ModuleInterface;
 use Pollora\Modules\Domain\Contracts\ModuleRepositoryInterface;
 use Pollora\Modules\Domain\Exceptions\ModuleException;
+use Pollora\Support\Domain\Value;
 use Pollora\Theme\Domain\Contracts\ThemeModuleInterface;
 use Pollora\Theme\Domain\Contracts\ThemeRegistrarInterface;
 use Pollora\Theme\Infrastructure\Services\WordPressThemeParser;
@@ -25,7 +26,7 @@ use Psr\Log\LoggerInterface;
  */
 class ThemeRepository implements ModuleRepositoryInterface
 {
-    /** @var array<mixed> */
+    /** @var array<string, ModuleInterface> */
     protected array $cachedThemes = [];
 
     protected bool $cacheLoaded = false;
@@ -37,7 +38,7 @@ class ThemeRepository implements ModuleRepositoryInterface
     ) {}
 
     /**
-     * @return array<mixed>
+     * @return array<string, ModuleInterface>
      */
     public function all(): array
     {
@@ -78,7 +79,7 @@ class ThemeRepository implements ModuleRepositoryInterface
     }
 
     /**
-     * @return array<mixed>
+     * @return array<string, ModuleInterface>
      */
     public function getByStatus(bool $status): array
     {
@@ -86,7 +87,7 @@ class ThemeRepository implements ModuleRepositoryInterface
     }
 
     /**
-     * @return array<mixed>
+     * @return array<string, ModuleInterface>
      */
     public function allEnabled(): array
     {
@@ -94,7 +95,7 @@ class ThemeRepository implements ModuleRepositoryInterface
     }
 
     /**
-     * @return array<mixed>
+     * @return array<string, ModuleInterface>
      */
     public function allDisabled(): array
     {
@@ -102,15 +103,15 @@ class ThemeRepository implements ModuleRepositoryInterface
     }
 
     /**
-     * @return array<mixed>
+     * @return array<string, ModuleInterface>
      */
     public function getOrdered(string $direction = 'asc'): array
     {
         $themes = $this->allEnabled();
 
         uasort($themes, function (ModuleInterface $a, ModuleInterface $b) use ($direction): int {
-            $priorityA = (int) $a->get('priority', 0);
-            $priorityB = (int) $b->get('priority', 0);
+            $priorityA = Value::int($a->get('priority', 0));
+            $priorityB = Value::int($b->get('priority', 0));
 
             if ($priorityA === $priorityB) {
                 return 0;
@@ -127,7 +128,7 @@ class ThemeRepository implements ModuleRepositoryInterface
     }
 
     /**
-     * @return array<mixed>
+     * @return array<string, ModuleInterface>
      */
     public function scan(): array
     {

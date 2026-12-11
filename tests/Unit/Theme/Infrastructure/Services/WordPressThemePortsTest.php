@@ -37,6 +37,18 @@ describe('WordPressThemeFeatureRegistrar', function (): void {
 
         (new WordPressThemeFeatureRegistrar)->addImageSize('card', 640, 480, true);
     });
+
+    it('passes a crop position to add_image_size() and falls back to the centre for an unknown one', function (): void {
+        Functions\expect('add_image_size')->once()->with('hero', 1200, 0, ['left', 'center']);
+
+        (new WordPressThemeFeatureRegistrar)->addImageSize('hero', '1200', -5, ['left', 'diagonal']);
+    });
+
+    it('turns a crop flag into a boolean', function (): void {
+        Functions\expect('add_image_size')->once()->with('thumb', 150, 150, true);
+
+        (new WordPressThemeFeatureRegistrar)->addImageSize('thumb', 150, 150, 1);
+    });
 });
 
 describe('WordPressContentUrlResolver', function (): void {

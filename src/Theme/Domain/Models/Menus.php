@@ -17,6 +17,7 @@ use Pollora\Config\Domain\Contracts\ConfigRepositoryInterface;
 use Pollora\Hook\Domain\Contract\Action;
 use Pollora\Hook\Domain\Contract\Filter;
 use Pollora\Services\Translater;
+use Pollora\Support\Domain\Value;
 use Pollora\Theme\Domain\Contracts\ThemeComponent;
 use Pollora\Theme\Domain\Contracts\ThemeFeatureRegistrarInterface;
 use Pollora\Theme\Domain\Support\ThemeConfig;
@@ -74,9 +75,8 @@ class Menus implements ThemeComponent
      */
     public function registerMenus(): void
     {
-        $menus = (array) ThemeConfig::get('menus', []);
-        $translater = new Translater($menus, 'menus');
-        $menus = $translater->translate(['*']);
+        $translater = new Translater(Value::map(ThemeConfig::get('menus', [])), 'menus');
+        $menus = Value::stringMap($translater->translate(['*']));
 
         $this->app->get(ThemeFeatureRegistrarInterface::class)->registerNavMenus($menus);
     }
@@ -164,6 +164,8 @@ class Menus implements ThemeComponent
         if ($config !== null && $config !== []) {
             // Process each configuration rule
             foreach ($config as $rule) {
+                $rule = Value::array($rule);
+
                 if ($this->shouldApplyRule($rule, $depth, $order)) {
                     $attributes = $this->applyRule($attributes, $rule);
                 }
@@ -226,14 +228,14 @@ class Menus implements ThemeComponent
     {
         // Handle classes
         if (isset($rule['class'])) {
-            $newClasses = is_array($rule['class']) ? $rule['class'] : explode(' ', (string) $rule['class']);
-            $currentClasses = isset($attributes['class']) ? explode(' ', (string) $attributes['class']) : [];
-            $attributes['class'] = implode(' ', array_filter(array_merge($currentClasses, $newClasses), static fn (string $class): bool => $class !== ''));
+            $newClasses = is_array($rule['class']) ? $rule['class'] : explode(' ', Value::string($rule['class']));
+            $currentClasses = isset($attributes['class']) ? explode(' ', Value::string($attributes['class'])) : [];
+            $attributes['class'] = implode(' ', array_filter(array_map(Value::string(...), array_merge($currentClasses, $newClasses)), static fn (string $class): bool => $class !== ''));
         }
 
         // Handle other attributes
         if (isset($rule['attrs'])) {
-            return array_merge($attributes, $rule['attrs']);
+            return array_merge($attributes, Value::array($rule['attrs']));
         }
 
         return $attributes;

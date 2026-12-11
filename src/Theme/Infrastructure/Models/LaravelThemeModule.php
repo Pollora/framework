@@ -10,6 +10,7 @@ use Illuminate\Foundation\Application;
 use Illuminate\Support\Env;
 use Illuminate\Support\Str;
 use Pollora\Hook\Domain\Contract\Action;
+use Pollora\Support\Domain\Value;
 use Pollora\Theme\Domain\Models\ThemeModule;
 use Pollora\Theme\Infrastructure\Services\ThemeAutoloader;
 
@@ -192,7 +193,7 @@ class LaravelThemeModule extends ThemeModule
      */
     public function getProviders(): array
     {
-        return $this->get('providers', []);
+        return Value::stringList($this->get('providers', []));
     }
 
     /**
@@ -202,7 +203,7 @@ class LaravelThemeModule extends ThemeModule
      */
     public function getAliases(): array
     {
-        return $this->get('aliases', []);
+        return Value::stringMap($this->get('aliases', []));
     }
 
     /**
@@ -212,7 +213,7 @@ class LaravelThemeModule extends ThemeModule
      */
     public function getFiles(): array
     {
-        return $this->get('files', []);
+        return Value::stringList($this->get('files', []));
     }
 
     /**

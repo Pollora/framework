@@ -13,6 +13,7 @@ use Pollora\Collection\Domain\Contracts\CollectionInterface;
 use Pollora\Foundation\Support\IncludesFiles;
 use Pollora\Modules\Domain\Contracts\ModuleRepositoryInterface;
 use Pollora\Modules\Infrastructure\Services\ModuleAssetManager;
+use Pollora\Support\Domain\Value;
 use Pollora\Theme\Domain\Contracts\ThemeModuleInterface;
 use Pollora\Theme\Domain\Contracts\ThemeRegistrarInterface;
 use Pollora\Theme\Domain\Contracts\ThemeService;
@@ -200,7 +201,7 @@ class ThemeManager implements ThemeService
 
     protected function getThemesPath(): string
     {
-        return rtrim((string) $this->app->make('config')->get('theme.path', base_path('themes')), '/');
+        return rtrim(Value::string($this->app->make('config')->get('theme.path', base_path('themes'))), '/');
     }
 
     public function active(): ?string

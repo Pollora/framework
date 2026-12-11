@@ -6,6 +6,7 @@ namespace Pollora\Theme\Infrastructure\Providers;
 
 use Illuminate\Contracts\Container\Container;
 use Illuminate\Contracts\Debug\ExceptionHandler;
+use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Http\Request;
 use Illuminate\Support\ServiceProvider;
 use Pollora\Collection\Domain\Contracts\CollectionFactoryInterface;
@@ -15,6 +16,7 @@ use Pollora\Config\Infrastructure\Providers\ConfigServiceProvider;
 use Pollora\Hook\Domain\Contract\Action;
 use Pollora\Hook\Domain\Contract\Filter;
 use Pollora\Modules\Infrastructure\Providers\ModuleServiceProvider;
+use Pollora\Support\Domain\Value;
 use Pollora\Theme\Application\Services\ThemeManager;
 use Pollora\Theme\Application\Services\ThemeRegistrar;
 use Pollora\Theme\Domain\Contracts\ContainerInterface;
@@ -368,7 +370,7 @@ class ThemeServiceProvider extends ServiceProvider
         $normalizedRoots = [];
 
         foreach ($roots as $themeSlug => $themePath) {
-            $normalizedRoots[$themeSlug] = $this->resolveThemePath($themePath);
+            $normalizedRoots[$themeSlug] = $this->resolveThemePath(Value::string($themePath));
         }
 
         return $normalizedRoots;
@@ -595,6 +597,7 @@ class ThemeServiceProvider extends ServiceProvider
      */
     private function createDomainContainer(Container $app): ContainerInterface
     {
+        /** @var Application $app The container of a service provider is the application */
         return new DomainContainerAdapter($app);
     }
 }
