@@ -5,8 +5,8 @@ declare(strict_types=1);
 use Brain\Monkey\Functions;
 use Illuminate\Contracts\View\Factory as ViewFactory;
 use Illuminate\View\View;
+use Illuminate\View\ViewFinderInterface;
 use Pollora\Hook\Domain\Contract\Filter;
-use Pollora\Theme\Domain\Contracts\ThemeService;
 use Pollora\View\Application\UseCases\MakeTemplateIncludableUseCase;
 use Pollora\View\Application\UseCases\RegisterTemplateHierarchyFiltersUseCase;
 use Pollora\View\Application\UseCases\ResolveBladeTemplateUseCase;
@@ -62,7 +62,7 @@ it('makes a template includable only while template_redirect runs', function (bo
     $filter = new WordPressTemplateHierarchyFilter(
         $this->finder,
         Mockery::mock(ResolveBladeTemplateUseCase::class),
-        Mockery::mock(ThemeService::class),
+        Mockery::mock(ViewFinderInterface::class),
         $this->useCase,
     );
 

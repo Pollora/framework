@@ -4,9 +4,8 @@ declare(strict_types=1);
 
 use Brain\Monkey\Functions;
 use Illuminate\Filesystem\Filesystem;
+use Illuminate\View\ViewFinderInterface;
 use Mockery as m;
-use Pollora\Theme\Domain\Contracts\ThemeService;
-use Pollora\Theme\Domain\Models\ThemeMetadata;
 use Pollora\View\Application\UseCases\MakeTemplateIncludableUseCase;
 use Pollora\View\Application\UseCases\ResolveBladeTemplateUseCase;
 use Pollora\View\Domain\Contracts\TemplateFinderInterface;
@@ -15,13 +14,13 @@ use Pollora\View\Infrastructure\Services\WordPressTemplateHierarchyFilter;
 function hierarchyFilter(
     ?TemplateFinderInterface $finder = null,
     ?ResolveBladeTemplateUseCase $resolve = null,
-    ?ThemeService $themes = null,
+    ?ViewFinderInterface $views = null,
     ?MakeTemplateIncludableUseCase $includable = null,
 ): WordPressTemplateHierarchyFilter {
     return new WordPressTemplateHierarchyFilter(
         $finder ?? m::mock(TemplateFinderInterface::class),
         $resolve ?? m::mock(ResolveBladeTemplateUseCase::class),
-        $themes ?? m::mock(ThemeService::class),
+        $views ?? m::mock(ViewFinderInterface::class),
         $includable ?? m::mock(MakeTemplateIncludableUseCase::class),
     );
 }
@@ -40,20 +39,6 @@ function hierarchyViewsDir(array $files): string
     }
 
     return $dir;
-}
-
-/**
- * @param  array<int, string>  $parentNames  Closest ancestor first, as ThemeService returns them
- */
-function hierarchyThemes(string $themesDirectory, array $parentNames = []): ThemeService
-{
-    $parentThemes = array_map(fn (string $name): ThemeMetadata => new ThemeMetadata($name, $themesDirectory), $parentNames);
-
-    $themes = m::mock(ThemeService::class);
-    $themes->allows('theme')->andReturn(new ThemeMetadata('child', $themesDirectory));
-    $themes->allows('getParentThemes')->andReturn($parentThemes);
-
-    return $themes;
 }
 
 function hierarchyRemove(string $dir): void
@@ -142,16 +127,13 @@ describe('WordPressTemplateHierarchyFilter theme templates', function (): void {
             return true;
         });
         $this->dir = hierarchyViewsDir([
-            'child/resources/views/landing.blade.php' => "{{-- Template Name: Landing --}}\n<div></div>",
-            'child/resources/views/sub/product.blade.php' => "{{-- Template Name:  Product page  --}}\n{{-- Template Post Type: product, page --}}",
-            'child/resources/views/plain.blade.php' => '<div>no header</div>',
-            'child/resources/views/legacy.php' => '{{-- Template Name: Not Blade --}}',
-            'child/root.blade.php' => '{{-- Template Name: Theme root --}}',
-            'child/node_modules/package/stray.blade.php' => '{{-- Template Name: Dependency --}}',
-            'parent/resources/views/landing.blade.php' => '{{-- Template Name: Parent landing --}}',
-            'parent/resources/views/about.blade.php' => '{{-- Template Name: About --}}',
+            'landing.blade.php' => "{{-- Template Name: Landing --}}\n<div></div>",
+            'sub/product.blade.php' => "{{-- Template Name:  Product page  --}}\n{{-- Template Post Type: product, page --}}",
+            'plain.blade.php' => '<div>no header</div>',
+            'legacy.php' => '{{-- Template Name: Not Blade --}}',
         ]);
-        $this->themes = hierarchyThemes($this->dir);
+        $this->views = m::mock(ViewFinderInterface::class);
+        $this->views->shouldReceive('getPaths')->andReturn([$this->dir, '/does/not/exist']);
     });
 
     afterEach(function (): void {
@@ -159,7 +141,7 @@ describe('WordPressTemplateHierarchyFilter theme templates', function (): void {
     });
 
     it('adds the Blade templates declared for the post type to the WordPress ones', function (): void {
-        $filter = hierarchyFilter(themes: $this->themes);
+        $filter = hierarchyFilter(views: $this->views);
 
         expect($filter->extendThemeTemplates(['existing.php' => 'Existing'], null, null, 'page'))
             ->toEqual(['existing.php' => 'Existing', 'landing.blade.php' => 'Landing', 'sub/product.blade.php' => 'Product page'])
@@ -169,47 +151,73 @@ describe('WordPressTemplateHierarchyFilter theme templates', function (): void {
     });
 
     it('lists every declared template when no post type is given', function (): void {
-        expect(hierarchyFilter(themes: $this->themes)->extendThemeTemplates([], null, null, ''))
+        expect(hierarchyFilter(views: $this->views)->extendThemeTemplates([], null, null, ''))
             ->toEqual(['landing.blade.php' => 'Landing', 'sub/product.blade.php' => 'Product page']);
     });
 
-    it('reads only the views of the theme, not its root or its dependencies', function (): void {
-        $templates = hierarchyFilter(themes: $this->themes)->extendThemeTemplates([], null, null, '');
-
-        expect($templates)->not->toHaveKeys([
-            'root.blade.php',
-            'node_modules/package/stray.blade.php',
-            'resources/views/landing.blade.php',
+    it('reads a theme root one level deep, without its node_modules nor its views a second time', function (): void {
+        $theme = hierarchyViewsDir([
+            'style.css' => '/* Theme Name: Child */',
+            'root.blade.php' => '{{-- Template Name: At the root --}}',
+            'templates/landing.blade.php' => '{{-- Template Name: One level down --}}',
+            'templates/deep/too-deep.blade.php' => '{{-- Template Name: Two levels down --}}',
+            'node_modules/package/stray.blade.php' => '{{-- Template Name: Dependency --}}',
+            'resources/views/about.blade.php' => '{{-- Template Name: About --}}',
         ]);
+        $views = m::mock(ViewFinderInterface::class);
+        $views->shouldReceive('getPaths')->andReturn([$theme.'/resources/views', $theme]);
+
+        try {
+            expect(hierarchyFilter(views: $views)->extendThemeTemplates([], null, null, ''))->toEqual([
+                'root.blade.php' => 'At the root',
+                'templates/landing.blade.php' => 'One level down',
+                'about.blade.php' => 'About',
+            ]);
+        } finally {
+            hierarchyRemove($theme);
+        }
     });
 
-    it('lets the active theme override a template of its parent theme', function (): void {
-        $filter = hierarchyFilter(themes: hierarchyThemes($this->dir, ['parent']));
-
-        expect($filter->extendThemeTemplates([], null, null, 'page'))->toEqual([
-            'landing.blade.php' => 'Landing',
-            'about.blade.php' => 'About',
-            'sub/product.blade.php' => 'Product page',
+    it('never enters a node_modules directory of a views path', function (): void {
+        $views = hierarchyViewsDir([
+            'landing.blade.php' => '{{-- Template Name: Landing --}}',
+            'node_modules/package/stray.blade.php' => '{{-- Template Name: Dependency --}}',
+            'vendor/package/overridden.blade.php' => '{{-- Template Name: Overridden package view --}}',
         ]);
+        $finder = m::mock(ViewFinderInterface::class);
+        $finder->shouldReceive('getPaths')->andReturn([$views]);
+
+        try {
+            expect(hierarchyFilter(views: $finder)->extendThemeTemplates([], null, null, ''))->toEqual([
+                'landing.blade.php' => 'Landing',
+                'vendor/package/overridden.blade.php' => 'Overridden package view',
+            ]);
+        } finally {
+            hierarchyRemove($views);
+        }
     });
 
-    it('lists no template when no theme is active', function (): void {
-        $themes = m::mock(ThemeService::class);
-        $themes->allows('theme')->andReturnNull();
+    it('names a template after the view path the view finder reads first', function (): void {
+        $themes = hierarchyViewsDir([
+            'child/landing.blade.php' => '{{-- Template Name: Child landing --}}',
+            'parent/landing.blade.php' => '{{-- Template Name: Parent landing --}}',
+            'parent/about.blade.php' => '{{-- Template Name: About --}}',
+        ]);
+        $views = m::mock(ViewFinderInterface::class);
+        $views->shouldReceive('getPaths')->andReturn([$themes.'/child', $themes.'/parent']);
 
-        expect(hierarchyFilter(themes: $themes)->extendThemeTemplates([], null, null, 'page'))->toBe([]);
-    });
-
-    it('lists no template for a theme without a views directory', function (): void {
-        $themes = m::mock(ThemeService::class);
-        $themes->allows('theme')->andReturn(new ThemeMetadata('bare', $this->dir));
-        $themes->allows('getParentThemes')->andReturn([]);
-
-        expect(hierarchyFilter(themes: $themes)->extendThemeTemplates([], null, null, 'page'))->toBe([]);
+        try {
+            expect(hierarchyFilter(views: $views)->extendThemeTemplates([], null, null, ''))->toEqual([
+                'landing.blade.php' => 'Child landing',
+                'about.blade.php' => 'About',
+            ]);
+        } finally {
+            hierarchyRemove($themes);
+        }
     });
 
     it('serves a post type from the cache once it has been scanned', function (): void {
-        $filter = hierarchyFilter(themes: $this->themes);
+        $filter = hierarchyFilter(views: $this->views);
         $filter->extendThemeTemplates([], null, null, 'page');
 
         expect($this->cache['pollora/theme_templates']['page'])->toEqual(['landing.blade.php' => 'Landing', 'sub/product.blade.php' => 'Product page']);
@@ -239,7 +247,7 @@ describe('WordPressTemplateHierarchyFilter theme templates', function (): void {
             }
         };
 
-        hierarchyFilter(themes: $this->themes)->extendThemeTemplates([], $theme, null, 'page');
+        hierarchyFilter(views: $this->views)->extendThemeTemplates([], $theme, null, 'page');
 
         expect($theme->calls)->toBe(['load_textdomain', 'get:TextDomain']);
     });
