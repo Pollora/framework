@@ -164,7 +164,7 @@ class Mailer
         // Normalize headers to array format for consistent processing
         $headerArray = is_array($headers)
             ? $headers
-            : array_filter(preg_split('/\r?\n/', $headers));
+            : array_filter(preg_split('/\r?\n/', $headers) ?: []);
 
         // Process each header individually
         foreach ($headerArray as $header) {

@@ -344,7 +344,7 @@ class ThemeServiceProvider extends ServiceProvider
      */
     private function handleThemeRootsTransient(array|bool $roots): array|bool
     {
-        if (! $roots) {
+        if (! is_array($roots) || $roots === []) {
             return $roots;
         }
 

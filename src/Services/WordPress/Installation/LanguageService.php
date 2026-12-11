@@ -54,7 +54,8 @@ class LanguageService
     {
         $languages = $this->getAvailableLanguages();
 
-        return search(
+        // search() gives back the option key, which PHP turns into an int when it looks like one
+        return (string) search(
             label: 'Select site language (type to search)',
             options: function (string $value) use ($languages) {
                 if ($value === '' || $value === '0') {
