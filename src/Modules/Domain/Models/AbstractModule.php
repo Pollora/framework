@@ -9,6 +9,7 @@ use Pollora\Support\Domain\StringHelper;
 
 abstract class AbstractModule implements \Stringable, ModuleInterface
 {
+    /** @var array<string, mixed> */
     protected array $metadata = [];
 
     public function __construct(
@@ -70,6 +71,9 @@ abstract class AbstractModule implements \Stringable, ModuleInterface
         return $this->get('description', '');
     }
 
+    /**
+     * @param  array<string, mixed>  $metadata
+     */
     protected function setMetadata(array $metadata): static
     {
         $this->metadata = $metadata;
@@ -77,6 +81,9 @@ abstract class AbstractModule implements \Stringable, ModuleInterface
         return $this;
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     protected function getMetadata(): array
     {
         return $this->metadata;

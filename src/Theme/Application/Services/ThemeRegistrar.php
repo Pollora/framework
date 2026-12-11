@@ -165,6 +165,8 @@ class ThemeRegistrar implements ThemeRegistrarInterface
 
     /**
      * Process a discovered structure for the theme.
+     *
+     * @param  mixed  $structure  What the discovery returned for $scoutType
      */
     protected function processDiscoveredStructure($structure, string $scoutType, ThemeModuleInterface $theme): void
     {
