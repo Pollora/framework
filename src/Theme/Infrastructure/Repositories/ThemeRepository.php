@@ -25,6 +25,7 @@ use Psr\Log\LoggerInterface;
  */
 class ThemeRepository implements ModuleRepositoryInterface
 {
+    /** @var array<mixed> */
     protected array $cachedThemes = [];
 
     protected bool $cacheLoaded = false;
@@ -35,6 +36,9 @@ class ThemeRepository implements ModuleRepositoryInterface
         protected CollectionFactoryInterface $collectionFactory
     ) {}
 
+    /**
+     * @return array<mixed>
+     */
     public function all(): array
     {
         if (! $this->cacheLoaded) {
@@ -73,21 +77,33 @@ class ThemeRepository implements ModuleRepositoryInterface
         return $this->find($name) instanceof ModuleInterface;
     }
 
+    /**
+     * @return array<mixed>
+     */
     public function getByStatus(bool $status): array
     {
         return array_filter($this->all(), fn (ModuleInterface $module): bool => $module->isEnabled() === $status);
     }
 
+    /**
+     * @return array<mixed>
+     */
     public function allEnabled(): array
     {
         return $this->getByStatus(true);
     }
 
+    /**
+     * @return array<mixed>
+     */
     public function allDisabled(): array
     {
         return $this->getByStatus(false);
     }
 
+    /**
+     * @return array<mixed>
+     */
     public function getOrdered(string $direction = 'asc'): array
     {
         $themes = $this->allEnabled();
@@ -110,6 +126,9 @@ class ThemeRepository implements ModuleRepositoryInterface
         return $themes;
     }
 
+    /**
+     * @return array<mixed>
+     */
     public function scan(): array
     {
         $this->loadThemes(true);
