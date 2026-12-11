@@ -27,8 +27,10 @@ use Pollora\Theme\Domain\Support\ThemeConfig;
  */
 class ThemeInitializer implements ThemeComponent
 {
+    /** @var string|null */
     protected $themeRoot;
 
+    /** @var object|null */
     protected $wp_theme;
 
     protected Action $action;
@@ -175,6 +177,8 @@ class ThemeInitializer implements ThemeComponent
 
     /**
      * Check if the theme is identical to the given theme
+     *
+     * @param  string  $childTheme  Stylesheet name of the theme to compare
      */
     public function isThemeIdentical($childTheme): bool
     {
@@ -184,6 +188,8 @@ class ThemeInitializer implements ThemeComponent
 
     /**
      * Merge configuration from a file
+     *
+     * @param  string  $path  Path of the PHP configuration file
      */
     protected function mergeConfigFrom($path, string $key): void
     {

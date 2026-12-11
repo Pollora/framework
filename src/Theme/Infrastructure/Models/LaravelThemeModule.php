@@ -17,6 +17,8 @@ class LaravelThemeModule extends ThemeModule
 {
     /**
      * Configurations that are delayed until WordPress is ready for translations.
+     *
+     * @var array<mixed>
      */
     protected array $delayedConfigs = [];
 
@@ -167,6 +169,8 @@ class LaravelThemeModule extends ThemeModule
 
     /**
      * Get theme service providers.
+     *
+     * @return array<int, string>
      */
     public function getProviders(): array
     {
@@ -175,6 +179,8 @@ class LaravelThemeModule extends ThemeModule
 
     /**
      * Get theme aliases.
+     *
+     * @return array<string, string> Class by alias
      */
     public function getAliases(): array
     {
@@ -183,6 +189,8 @@ class LaravelThemeModule extends ThemeModule
 
     /**
      * Get theme files to load.
+     *
+     * @return array<int, string>
      */
     public function getFiles(): array
     {
