@@ -12,6 +12,7 @@ use Pollora\Role\Application\Services\RoleReference;
 use Pollora\Role\Application\Services\RoleRegistry;
 use Pollora\Role\Domain\Models\RoleDefinition;
 use Pollora\Role\Domain\Services\RoleCompiler;
+use Pollora\Support\Domain\Value;
 
 /**
  * Shows the effective capabilities of a role, each with where it comes from,
@@ -52,12 +53,12 @@ class RoleShowCommand extends Command
         $marker = is_array($role[RoleCompiler::MARKER] ?? null) ? $role[RoleCompiler::MARKER] : [];
         $capabilities = [];
 
-        foreach (array_keys(array_filter($role['capabilities'] ?? [])) as $capability) {
+        foreach (array_keys(array_filter(Value::array($role['capabilities'] ?? []))) as $capability) {
             $capabilities[] = ['capability' => $capability, 'from' => $this->origin($capability, $definition, $roles, $marker, $declaredCapabilities)];
         }
 
         usort($capabilities, static fn (array $a, array $b): int => strcmp($a['capability'], $b['capability']));
-        $removed = $definition instanceof RoleDefinition ? $definition->changes->removals : array_keys($marker['removed'] ?? []);
+        $removed = $definition instanceof RoleDefinition ? $definition->changes->removals : array_keys(Value::array($marker['removed'] ?? []));
 
         $result = [
             'slug' => $slug,
@@ -102,13 +103,13 @@ class RoleShowCommand extends Command
         if ($definition instanceof RoleDefinition) {
             return match (true) {
                 in_array($capability, $definition->changes->grants, true) => 'granted by '.class_basename($definition->declaringClass),
-                $definition->inherits !== null && ! empty($roles[$definition->inherits]['capabilities'][$capability]) => 'inherited from '.$definition->inherits,
+                $definition->inherits !== null && ! empty(Value::array(Value::array($roles[$definition->inherits] ?? [])['capabilities'] ?? [])[$capability]) => 'inherited from '.$definition->inherits,
                 default => 'added by the code (#[ModifyRole], super role)',
             };
         }
 
         return match (true) {
-            in_array($capability, $marker['granted'] ?? [], true) => in_array($capability, $declaredCapabilities, true) ? 'super role: declared by the project' : 'granted by #[ModifyRole]',
+            in_array($capability, Value::array($marker['granted'] ?? []), true) => in_array($capability, $declaredCapabilities, true) ? 'super role: declared by the project' : 'granted by #[ModifyRole]',
             default => 'stored',
         };
     }
