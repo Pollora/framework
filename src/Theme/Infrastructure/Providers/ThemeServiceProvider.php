@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Pollora\Theme\Infrastructure\Providers;
 
+use Illuminate\Contracts\Container\Container;
 use Illuminate\Contracts\Debug\ExceptionHandler;
 use Illuminate\Http\Request;
 use Illuminate\Support\ServiceProvider;
@@ -236,7 +237,7 @@ class ThemeServiceProvider extends ServiceProvider
     private function registerCoreServices(): void
     {
         // Domain container adapter - bridges domain and Laravel container
-        $this->app->singleton(ContainerInterface::class, fn ($app): ContainerInterface => $this->createDomainContainer($app));
+        $this->app->singleton(ContainerInterface::class, fn (Container $app): ContainerInterface => $this->createDomainContainer($app));
 
         // Theme registrar for self-registration pattern
         $this->app->singleton(ThemeRegistrarInterface::class, fn ($app): ThemeRegistrar => new ThemeRegistrar(
@@ -589,10 +590,10 @@ class ThemeServiceProvider extends ServiceProvider
      * Factory method to create the adapter that bridges the domain
      * container interface with Laravel's container implementation.
      *
-     * @param  mixed  $app  Laravel application container
+     * @param  Container  $app  Laravel application container
      * @return ContainerInterface Domain container adapter instance
      */
-    private function createDomainContainer($app): ContainerInterface
+    private function createDomainContainer(Container $app): ContainerInterface
     {
         return new DomainContainerAdapter($app);
     }

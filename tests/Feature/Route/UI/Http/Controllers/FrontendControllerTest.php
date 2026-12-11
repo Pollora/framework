@@ -211,6 +211,37 @@ describe('FrontendController', function (): void {
         expect($response->getContent())->toBe('Not Found');
     });
 
+    it('renders the first 404 view the finder knows, with a 404 status', function (bool $applicationView, string $expected): void {
+        Brain\Monkey\Functions\when('wp_using_themes')->justReturn(true);
+        Brain\Monkey\Functions\stubs([
+            'is_embed' => false, 'is_404' => true, 'is_search' => false, 'is_front_page' => false,
+            'is_home' => false, 'is_privacy_policy' => false, 'is_post_type_archive' => false,
+            'is_tax' => false, 'is_attachment' => false, 'is_single' => false, 'is_page' => false,
+            'is_singular' => false, 'is_category' => false, 'is_tag' => false, 'is_author' => false,
+            'is_date' => false, 'is_archive' => false,
+        ]);
+        Brain\Monkey\Functions\when('get_404_template')->justReturn('');
+        Brain\Monkey\Functions\when('get_index_template')->justReturn('/theme/index.php');
+        Brain\Monkey\Functions\when('apply_filters')->alias(fn ($filter, $value) => $value);
+
+        $this->templateFinder->shouldReceive('getViewNameFromPath')->with('/theme/index.php')->andReturn('index');
+
+        View::shouldReceive('exists')->with('errors.404')->andReturn($applicationView);
+        View::shouldReceive('replaceNamespace')->andReturnNull();
+        View::shouldReceive('addNamespace')->andReturnNull();
+        View::shouldReceive('exists')->with('errors::404')->andReturn(true);
+        View::shouldReceive('make')->with($expected)->once()->andReturn("rendered {$expected}");
+
+        $response = $this->controller->handle(Request::create('/nonexistent'));
+
+        expect($response)->toBeInstanceOf(Response::class)
+            ->and($response->getStatusCode())->toBe(404)
+            ->and($response->getContent())->toBe("rendered {$expected}");
+    })->with([
+        'the application view first' => [true, 'errors.404'],
+        "then Laravel's own" => [false, 'errors::404'],
+    ]);
+
     it('remembers the condition and the Blade view that answered', function (): void {
         $answering = new AnsweringTemplate;
         $controller = new FrontendController($this->templateFinder, $answering);

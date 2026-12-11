@@ -15,7 +15,7 @@
         "phpstan_level": 5,
         "phpstan_baseline": 52,
         "coverage": 94,
-        "type_coverage": 97.9,
+        "type_coverage": 98.2,
         "exempted_rules": 2
     },
     "mutation": {
