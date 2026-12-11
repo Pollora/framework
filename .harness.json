@@ -13,7 +13,7 @@
     ],
     "ratchet": {
         "phpstan_level": 5,
-        "phpstan_baseline": 23,
+        "phpstan_baseline": 14,
         "coverage": 94,
         "type_coverage": 98.2,
         "exempted_rules": 2
