@@ -1,34 +1,10 @@
 parameters:
 	ignoreErrors:
 		-
-			message: '#^Call to an undefined method Illuminate\\Foundation\\Vite\:\:getAssetUrls\(\)\.$#'
-			identifier: method.notFound
-			count: 2
-			path: src/Asset/Infrastructure/Services/ViteManager.php
-
-		-
-			message: '#^Call to an undefined method Pollora\\Asset\\Infrastructure\\Services\\ViteManager\:\:assetPath\(\)\.$#'
-			identifier: method.notFound
-			count: 2
-			path: src/Asset/Infrastructure/Services/ViteManager.php
-
-		-
-			message: '#^Call to an undefined method Pollora\\Asset\\Infrastructure\\Services\\ViteManager\:\:manifest\(\)\.$#'
-			identifier: method.notFound
+			message: '#^Dead catch \- ReflectionException is never thrown in the try block\.$#'
+			identifier: catch.neverThrown
 			count: 1
-			path: src/Asset/Infrastructure/Services/ViteManager.php
-
-		-
-			message: '#^Access to an undefined property WP_Upgrader_Skin\:\:\$plugin\.$#'
-			identifier: property.notFound
-			count: 1
-			path: src/Events/WordPress/Installer/InstallerEventDispatcher.php
-
-		-
-			message: '#^Access to an undefined property WP_Upgrader_Skin\:\:\$theme\.$#'
-			identifier: property.notFound
-			count: 1
-			path: src/Events/WordPress/Installer/InstallerEventDispatcher.php
+			path: src/Discovery/Domain/Services/HasConfiguringSupport.php
 
 		-
 			message: '#^Call to static method get_entry\(\) on an unknown class GFAPI\.$#'
@@ -41,36 +17,6 @@ parameters:
 			identifier: class.notFound
 			count: 3
 			path: src/Events/WordPress/Plugins/GravityForms/GravityFormsEventDispatcher.php
-
-		-
-			message: '#^Call to an undefined method Illuminate\\Container\\Container\:\:getCachedConfigPath\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: src/Plugin/Infrastructure/Models/LaravelPluginModule.php
-
-		-
-			message: '#^Call to an undefined method Illuminate\\Container\\Container\:\:getCachedServicesPath\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: src/Plugin/Infrastructure/Models/LaravelPluginModule.php
-
-		-
-			message: '#^Called ''env'' outside of the config directory which returns null when the config is cached, use ''config''\.$#'
-			identifier: larastan.noEnvCallsOutsideOfConfig
-			count: 10
-			path: src/Media/config/media.php
-
-		-
-			message: '#^Called ''env'' outside of the config directory which returns null when the config is cached, use ''config''\.$#'
-			identifier: larastan.noEnvCallsOutsideOfConfig
-			count: 14
-			path: src/Plugin/config/plugin.php
-
-		-
-			message: '#^Dead catch \- ReflectionException is never thrown in the try block\.$#'
-			identifier: catch.neverThrown
-			count: 1
-			path: src/PostType/Infrastructure/Services/PostTypeDiscovery.php
 
 		-
 			message: '#^Property Pollora\\Proxy\\WordPressDatabase\:\:\$dbh \(mysqli\|false\|null\) does not accept PDO\.$#'
@@ -109,34 +55,10 @@ parameters:
 			path: src/Services/WordPress/Installation/WordPressInstallLoaderService.php
 
 		-
-			message: '#^Access to an undefined property WP_Post\:\:\$children\.$#'
-			identifier: property.notFound
-			count: 2
-			path: src/Support/RecursiveMenuIterator.php
-
-		-
 			message: '#^Constant WPINC not found\.$#'
 			identifier: constant.notFound
 			count: 1
 			path: src/Support/WordPress.php
-
-		-
-			message: '#^Dead catch \- ReflectionException is never thrown in the try block\.$#'
-			identifier: catch.neverThrown
-			count: 1
-			path: src/Taxonomy/Infrastructure/Services/TaxonomyDiscovery.php
-
-		-
-			message: '#^Call to an undefined method Illuminate\\Container\\Container\:\:getCachedConfigPath\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: src/Theme/Infrastructure/Models/LaravelThemeModule.php
-
-		-
-			message: '#^Call to an undefined method Illuminate\\Container\\Container\:\:getCachedServicesPath\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: src/Theme/Infrastructure/Models/LaravelThemeModule.php
 
 		-
 			message: '#^Call to an undefined method Illuminate\\Contracts\\View\\View\:\:makeLoader\(\)\.$#'

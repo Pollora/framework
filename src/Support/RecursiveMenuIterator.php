@@ -91,7 +91,7 @@ final class RecursiveMenuIterator extends AbstractRecursiveIterator
      */
     public function hasChildren(): bool
     {
-        return ! $this->current()->children->isEmpty();
+        return ! $this->currentChildren()->isEmpty();
     }
 
     /**
@@ -101,6 +101,17 @@ final class RecursiveMenuIterator extends AbstractRecursiveIterator
      */
     public function getChildren(): self
     {
-        return new self($this->current()->children);
+        return new self($this->currentChildren());
+    }
+
+    /**
+     * The child items buildMenuTree() attached to the current item, none
+     * when it attached nothing (an item of a collection given as it is).
+     */
+    private function currentChildren(): Collection
+    {
+        $item = $this->current();
+
+        return property_exists($item, 'children') && $item->children instanceof Collection ? $item->children : collect([]);
     }
 }

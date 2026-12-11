@@ -83,6 +83,13 @@ describe('paths', function (): void {
 
         expect($this->module->getCachedServicesPath())->toEndWith('/cache/acme_plugin.php');
     });
+
+    it('says the application is needed when it was built with a bare container', function (): void {
+        $module = new LaravelPluginModule('acme', $this->root.'/acme', new Container);
+
+        expect(fn (): string => $module->getCachedServicesPath())
+            ->toThrow(LogicException::class, 'The cached services path of the plugin "acme" needs the Laravel application, Illuminate\\Container\\Container given.');
+    });
 });
 
 describe('what the plugin ships', function (): void {

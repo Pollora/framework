@@ -168,9 +168,17 @@ it('puts the drop-in in the content directory of WordPress, or of the project', 
 it('registers the four commands and the config to publish', function (): void {
     expect(array_keys(Artisan::all()))->toContain('pollora:object-cache:enable', 'pollora:object-cache:disable', 'pollora:object-cache:status', 'pollora:object-cache:flush');
 
+    // Published into a directory of its own: Testbench's config directory is shared by the workers of a parallel run,
+    // and a worker booting while the file is there would try to load it after it is removed.
+    $configPath = sys_get_temp_dir().'/pollora-object-cache-config-'.bin2hex(random_bytes(4));
+    mkdir($configPath);
+    $this->app->useConfigPath($configPath);
+    $this->app->register(ObjectCacheServiceProvider::class, true);
+
     $this->artisan('vendor:publish', ['--tag' => 'object-cache-config', '--force' => true])->assertExitCode(0);
-    expect(file_exists(config_path('object-cache.php')))->toBeTrue();
-    unlink(config_path('object-cache.php'));
+    expect(file_exists($configPath.'/object-cache.php'))->toBeTrue();
+    unlink($configPath.'/object-cache.php');
+    rmdir($configPath);
 });
 
 it('installs the drop-in, says it is already there, and warns when Redis does not answer', function (): void {
