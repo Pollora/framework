@@ -19,7 +19,7 @@ trait HasThemeSupport
     /**
      * Get the console command options for theme support.
      *
-     * @return array The theme-related command options
+     * @return array<int, array<int, mixed>> The theme-related command options
      */
     protected function getThemeOptions(): array
     {
