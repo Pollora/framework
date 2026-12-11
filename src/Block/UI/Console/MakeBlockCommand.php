@@ -8,6 +8,7 @@ use Illuminate\Console\Attributes\Aliases;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Command;
 use Illuminate\Support\Str;
+use Pollora\Console\Exceptions\StubNotReadableException;
 use Pollora\Console\Support\ConsoleInput;
 use Pollora\Foundation\Console\Commands\Concerns\HasModuleSupport;
 use Pollora\Foundation\Console\Commands\Concerns\HasPluginSupport;
@@ -683,7 +684,7 @@ class MakeBlockCommand extends Command
         $content = file_get_contents($path);
 
         if ($content === false) {
-            throw new \RuntimeException(sprintf('Unable to read the block stub "%s".', $path));
+            throw StubNotReadableException::for($path);
         }
 
         return $content;

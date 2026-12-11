@@ -14,6 +14,7 @@ use Pollora\Attributes\Action;
 use Pollora\Attributes\Async;
 use Pollora\Attributes\Filter;
 use Pollora\Console\AbstractGeneratorCommand;
+use Pollora\Console\Exceptions\StubNotReadableException;
 use Symfony\Component\Console\Input\InputOption;
 
 /**
@@ -50,7 +51,7 @@ class AttributeMakeCommand extends AbstractGeneratorCommand
         $stub = file_get_contents(__DIR__.'/stubs/hook-attribute.stub');
 
         if ($stub === false) {
-            throw new \RuntimeException('Unable to read the hook attribute stub.');
+            throw StubNotReadableException::for(__DIR__.'/stubs/hook-attribute.stub');
         }
 
         return $stub;

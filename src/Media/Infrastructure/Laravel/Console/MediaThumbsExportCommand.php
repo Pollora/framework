@@ -27,7 +27,7 @@ class MediaThumbsExportCommand extends Command
     public function handle(WordPressMedia $media): int
     {
         $exporter = $media->thumbnailExporter();
-        $driver = ConsoleInput::nullableString($this->option('driver')) ?: (string) $exporter->configuredDriver();
+        $driver = ConsoleInput::nullableString($this->option('driver')) ?: $exporter->configuredDriver();
         $execute = (bool) $this->option('execute');
 
         try {
