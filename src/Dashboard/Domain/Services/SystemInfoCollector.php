@@ -23,6 +23,11 @@ use Spatie\StructureDiscoverer\Cache\NullDiscoverCacheDriver;
  * Gathers version data, discovery statistics, cache state, modules,
  * WordPress config, and environment details for the admin dashboard
  * and CLI status command.
+ *
+ * @phpstan-type ClassItems array{count: int, items: list<array{class: string}>}
+ * @phpstan-type RegistrationItems array{count: int, items: list<array{class: string, slug: string, label: string}>}
+ * @phpstan-type DiscoveryInfo array{post_types: RegistrationItems, taxonomies: RegistrationItems, hooks: array{count: int, actions: int, filters: int}, rest_routes: ClassItems, wp_cli_commands: ClassItems, schedules: array{count: int, items: list<array{class: string, method: string}>}, service_providers: ClassItems}
+ * @phpstan-type SystemInfo array{framework: array{current: ?string, latest: ?string, update_available: bool, development: bool}, environment: array{php: string, laravel: string, wordpress: string}, wordpress: array{debug: bool, multisite: bool, permalink_structure: string}, discovery: DiscoveryInfo, performance: array<string, mixed>, cache: array{driver: string, enabled: bool}, modules: array{count: int, enabled: int, disabled: int, connector: string|null, items: list<array{name: string, status: string, description: string, priority: string, version: string|null, latest: string|null}>}, theme: array{name: string, version: string, template: string}, translations: array{override_active: bool, helper_file: string, wordpress_locale: string, laravel_locale: string}}
  */
 final readonly class SystemInfoCollector
 {
@@ -37,7 +42,7 @@ final readonly class SystemInfoCollector
     /**
      * Collect all system information.
      *
-     * @return array<string, mixed>
+     * @return SystemInfo
      */
     public function collect(): array
     {
@@ -183,7 +188,7 @@ final readonly class SystemInfoCollector
     }
 
     /**
-     * @return array<string, mixed>
+     * @return DiscoveryInfo
      */
     public function collectDiscoveryInfo(): array
     {
@@ -199,20 +204,41 @@ final readonly class SystemInfoCollector
     }
 
     /**
+     * The items a discovery found, leaving out those that are not arrays.
+     *
+     * @return list<array<mixed>>
+     */
+    private function discoveredItems(string $identifier): array
+    {
+        return array_values(array_filter($this->discoveryManager->getDiscoveredItems($identifier), is_array(...)));
+    }
+
+    /**
+     * @param  array<mixed>  $item
+     */
+    private function stringField(array $item, string $key): ?string
+    {
+        $value = $item[$key] ?? null;
+
+        return is_string($value) ? $value : null;
+    }
+
+    /**
      * @return array{count: int, items: list<array{class: string, slug: string, label: string}>}
      */
     private function collectPostTypeInfo(): array
     {
         try {
-            $items = $this->discoveryManager->getDiscoveredItems('post_types');
+            $items = $this->discoveredItems('post_types');
             $result = [];
 
             foreach ($items as $item) {
-                if (! isset($item['class'])) {
+                $class = $this->stringField($item, 'class');
+
+                if ($class === null) {
                     continue;
                 }
 
-                $class = $item['class'];
                 $attribute = $this->attributeOf($class, PostType::class);
                 $slug = $attribute?->resolveSlug($class) ?? StringHelper::kebab(class_basename($class));
                 $label = $this->getPostTypeLabel($slug, $class, $attribute?->plural);
@@ -236,15 +262,16 @@ final readonly class SystemInfoCollector
     private function collectTaxonomyInfo(): array
     {
         try {
-            $items = $this->discoveryManager->getDiscoveredItems('taxonomies');
+            $items = $this->discoveredItems('taxonomies');
             $result = [];
 
             foreach ($items as $item) {
-                if (! isset($item['class'])) {
+                $class = $this->stringField($item, 'class');
+
+                if ($class === null) {
                     continue;
                 }
 
-                $class = $item['class'];
                 $attribute = $this->attributeOf($class, Taxonomy::class);
                 $slug = $attribute?->resolveSlug($class) ?? StringHelper::kebab(class_basename($class));
                 $label = $this->getTaxonomyLabel($slug, $class, $attribute?->plural);
@@ -303,7 +330,7 @@ final readonly class SystemInfoCollector
     private function collectHookInfo(): array
     {
         try {
-            $items = $this->discoveryManager->getDiscoveredItems('hooks');
+            $items = $this->discoveredItems('hooks');
             $actions = 0;
             $filters = 0;
 
@@ -343,18 +370,18 @@ final readonly class SystemInfoCollector
     private function collectScheduleInfo(): array
     {
         try {
-            $items = $this->discoveryManager->getDiscoveredItems('schedules');
+            $items = $this->discoveredItems('schedules');
             $result = [];
 
             foreach ($items as $item) {
-                if (! isset($item['class'], $item['method'])) {
+                $class = $this->stringField($item, 'class');
+                $method = $this->stringField($item, 'method');
+
+                if ($class === null || $method === null) {
                     continue;
                 }
 
-                $result[] = [
-                    'class' => $item['class'],
-                    'method' => $item['method'],
-                ];
+                $result[] = ['class' => $class, 'method' => $method];
             }
 
             return ['count' => count($result), 'items' => $result];
@@ -377,12 +404,14 @@ final readonly class SystemInfoCollector
     private function collectDiscoveryItemsByClass(string $identifier): array
     {
         try {
-            $items = $this->discoveryManager->getDiscoveredItems($identifier);
+            $items = $this->discoveredItems($identifier);
             $result = [];
 
             foreach ($items as $item) {
-                if (isset($item['class'])) {
-                    $result[] = ['class' => $item['class']];
+                $class = $this->stringField($item, 'class');
+
+                if ($class !== null) {
+                    $result[] = ['class' => $class];
                 }
             }
 
@@ -441,7 +470,7 @@ final readonly class SystemInfoCollector
                     'status' => $module->isEnabled() ? 'enabled' : 'disabled',
                     'description' => $module->getDescription(),
                     // getPriority() is typed string and throws on a module.json without priority
-                    'priority' => (string) $module->get('priority', ''),
+                    'priority' => is_scalar($priority = $module->get('priority', '')) ? (string) $priority : '',
                     // Only modules installed by Composer have one
                     'version' => $versions[$module->getName()]['version'] ?? null,
                     'latest' => $versions[$module->getName()]['latest'] ?? null,
@@ -466,7 +495,9 @@ final readonly class SystemInfoCollector
     private function moduleVersions(): array
     {
         try {
-            return $this->container->get(ModuleVersions::class)->all();
+            $versions = $this->container->get(ModuleVersions::class);
+
+            return $versions instanceof ModuleVersions ? $versions->all() : [];
         } catch (\Throwable) {
             return [];
         }
@@ -478,7 +509,9 @@ final readonly class SystemInfoCollector
     private function moduleConnectorLabel(): ?string
     {
         try {
-            return $this->container->get(ModuleStates::class)->connector()->label();
+            $states = $this->container->get(ModuleStates::class);
+
+            return $states instanceof ModuleStates ? $states->connector()->label() : null;
         } catch (\Throwable) {
             return null;
         }

@@ -62,4 +62,44 @@ describe('ApplyApplicationRouteContext listener', function (): void {
         expect($GLOBALS['wp_query']->is_404)->toBeTrue()
             ->and($this->filters)->toBe([]);
     });
+
+    it('leaves the request alone when WordPress set up no query', function (): void {
+        unset($GLOBALS['wp_query']);
+
+        (new ApplyApplicationRouteContext)->handle(matchedRoute('dashboard', '/dashboard'));
+
+        expect($GLOBALS)->not->toHaveKey('wp_query')
+            ->and($this->filters)->toHaveKey('body_class');
+    });
+
+    it('adds no 404 state to a query object that has none', function (): void {
+        $GLOBALS['wp_query'] = new stdClass;
+
+        (new ApplyApplicationRouteContext)->handle(matchedRoute('dashboard', '/dashboard'));
+
+        expect(property_exists($GLOBALS['wp_query'], 'is_404'))->toBeFalse();
+    });
+
+    it('adds no class for a route that was never compiled', function (): void {
+        $route = new Route(['GET'], 'dashboard/{tab}', fn (): string => '');
+
+        (new ApplyApplicationRouteContext)->handle(new RouteMatched($route, Request::create('/dashboard/settings')));
+
+        expect(($this->filters['body_class'])(['wp-theme-buzz']))->toBe(['wp-theme-buzz']);
+    });
+
+    it('skips a parameter whose value is not text, keeping the classes in a list', function (): void {
+        $event = matchedRoute('dashboard/{tab}/edit', '/dashboard/settings/edit');
+        $event->route->setParameter('tab', 42);
+
+        (new ApplyApplicationRouteContext)->handle($event);
+
+        expect(($this->filters['body_class'])(['wp-theme-buzz']))->toBe(['dashboard', 'edit', 'wp-theme-buzz']);
+    });
+
+    it('lowercases a value and turns what a class cannot hold into dashes, without WordPress', function (): void {
+        (new ApplyApplicationRouteContext)->handle(matchedRoute('Dashboard/{tab}', '/Dashboard/%20My%20Tab%21%20'));
+
+        expect(($this->filters['body_class'])([]))->toBe(['dashboard', 'tab-my-tab-']);
+    });
 });
