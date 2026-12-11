@@ -45,7 +45,8 @@ describe('RegisterWordPressTypesUseCase', function (): void {
     it('resolves types safely without throwing', function (): void {
         $container = new Container;
 
-        $this->typeResolver->shouldReceive('resolvePost')->andThrow(new RuntimeException('WP not loaded'));
+        $failure = new RuntimeException('WP not loaded');
+        $this->typeResolver->shouldReceive('resolvePost')->andThrow($failure);
         $this->typeResolver->shouldReceive('resolveTerm')->andReturn(null);
         $this->typeResolver->shouldReceive('resolveUser')->andReturn(null);
         $this->typeResolver->shouldReceive('resolveQuery')->andReturn(null);
@@ -53,7 +54,7 @@ describe('RegisterWordPressTypesUseCase', function (): void {
 
         $this->logger->shouldReceive('error')
             ->once()
-            ->with('WordPress type resolution failed', m::type('array'));
+            ->with('WordPress type resolution failed', ['exception' => $failure]);
 
         $this->useCase->execute($container);
 
