@@ -51,6 +51,8 @@ interface ThemeService
 
     /**
      * Get a list of all available themes
+     *
+     * @return array<mixed>
      */
     public function getAvailableThemes(): array;
 

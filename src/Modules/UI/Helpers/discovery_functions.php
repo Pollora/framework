@@ -12,7 +12,7 @@ if (! function_exists('pollora_discover_module')) {
      *
      * @param  string  $modulePath  The module directory path
      * @param  callable|null  $processor  Optional processor function (unused in new system)
-     * @return array<string, array> Results grouped by discovery type
+     * @return array<string, array<mixed>> Results grouped by discovery type
      */
     function pollora_discover_module(string $modulePath, ?callable $processor = null): array
     {
@@ -38,7 +38,7 @@ if (! function_exists('pollora_discover_theme')) {
      *
      * @param  string  $themePath  The theme directory path
      * @param  callable|null  $processor  Optional processor function (unused in new system)
-     * @return array<string, array> Results grouped by discovery type
+     * @return array<string, array<mixed>> Results grouped by discovery type
      */
     function pollora_discover_theme(string $themePath, ?callable $processor = null): array
     {
@@ -64,7 +64,7 @@ if (! function_exists('pollora_discover_plugin')) {
      *
      * @param  string  $pluginPath  The plugin directory path
      * @param  callable|null  $processor  Optional processor function (unused in new system)
-     * @return array<string, array> Results grouped by discovery type
+     * @return array<string, array<mixed>> Results grouped by discovery type
      */
     function pollora_discover_plugin(string $pluginPath, ?callable $processor = null): array
     {
@@ -90,7 +90,7 @@ if (! function_exists('pollora_discover_in_path')) {
      *
      * @param  string  $path  The path to explore
      * @param  string  $scoutClass  The scout class to use (legacy support - ignored)
-     * @return array Array of discovered structures
+     * @return array<mixed> Array of discovered structures
      */
     function pollora_discover_in_path(string $path, string $scoutClass = ''): array
     {
@@ -115,7 +115,7 @@ if (! function_exists('pollora_discover_all_in_path')) {
      * Discover all structure types in a given path.
      *
      * @param  string  $path  The path to explore
-     * @return array<string, array> Results grouped by discovery type
+     * @return array<string, array<mixed>> Results grouped by discovery type
      */
     function pollora_discover_all_in_path(string $path): array
     {
@@ -142,7 +142,7 @@ if (! function_exists('pollora_debug_route_registration')) {
      * This function helps troubleshoot route registration issues between
      * modules and the WordPress fallback route.
      *
-     * @return array Debug information about route registration
+     * @return array<mixed> Debug information about route registration
      */
     function pollora_debug_route_registration(): array
     {
@@ -199,7 +199,7 @@ if (! function_exists('pollora_list_module_routes')) {
     /**
      * List all routes registered by modules.
      *
-     * @return array Array of module routes
+     * @return array<mixed> Array of module routes
      */
     function pollora_list_module_routes(): array
     {

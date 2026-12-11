@@ -32,7 +32,10 @@ class Templates implements ThemeComponent
     /**
      * Register all of the site's theme templates.
      *
-     * @return array An associative array of page templates, where the keys are the template slugs
+     * @param  array<string, string>  $pageTemplates  Template names by template file, from the theme_page_templates filter
+     * @param  \WP_Theme  $wp_themes  The theme the templates belong to
+     * @param  \WP_Post|null  $post  The post being edited, if any
+     * @return array<string, string> An associative array of page templates, where the keys are the template slugs
      */
     public function registerTemplates($pageTemplates, $wp_themes, $post): array
     {
@@ -49,8 +52,8 @@ class Templates implements ThemeComponent
      * Retrieves the page templates available for a specific post type.
      *
      * @param  string  $postType  The post type for which to retrieve the page templates.
-     * @return array An associative array of page templates, where the keys are the template slugs
-     *               and the values are the template labels.
+     * @return array<mixed> An associative array of page templates, where the keys are the template slugs
+     *                      and the values are the template labels.
      */
     public function getThemePageTemplates($postType): array
     {

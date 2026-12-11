@@ -125,6 +125,8 @@ class ModuleAssetManager
 
     /**
      * Get asset configuration for a module.
+     *
+     * @return array<string, mixed>
      */
     protected function getAssetConfiguration(string $moduleName, string $modulePath, string $moduleType): array
     {
@@ -237,7 +239,7 @@ class ModuleAssetManager
      *
      * @param  string  $modulePath  Path to the module
      * @param  string  $moduleType  Type of module (theme, plugin, etc.)
-     * @return array Array of view paths
+     * @return array<int, string> Array of view paths
      */
     protected function getModuleViewPaths(string $modulePath, string $moduleType): array
     {
