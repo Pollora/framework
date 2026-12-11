@@ -59,8 +59,8 @@ trait HasConfiguringSupport
 
             return $entity;
 
-        } catch (\ReflectionException|\Throwable $e) {
-            $this->logger?->error(sprintf('Failed to process configuring for %s', $className), ['exception' => $e]);
+        } catch (\Throwable $throwable) {
+            $this->logger?->error(sprintf('Failed to process configuring for %s', $className), ['exception' => $throwable]);
 
             return null;
         }
