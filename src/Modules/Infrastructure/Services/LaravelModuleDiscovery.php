@@ -21,7 +21,7 @@ use Psr\Log\LoggerInterface;
  */
 class LaravelModuleDiscovery implements ModuleDiscoveryInterface
 {
-    /** @var array<mixed> */
+    /** @var array<string, array{module: Module, engine: DiscoveryEngineInterface, path: string}> */
     protected array $discoveredModules = [];
 
     private ?LoggerInterface $logger = null;
@@ -95,7 +95,7 @@ class LaravelModuleDiscovery implements ModuleDiscoveryInterface
     /**
      * Get all enabled Laravel modules and their discovery data.
      *
-     * @return array<mixed>
+     * @return array<string, array<string, mixed>>
      */
     public function discoverAndReturnLaravelModules(): array
     {
@@ -152,7 +152,7 @@ class LaravelModuleDiscovery implements ModuleDiscoveryInterface
     /**
      * Get all enabled Laravel modules.
      *
-     * @return array<mixed>
+     * @return array<Module>
      */
     protected function getEnabledModules(): array
     {
@@ -257,7 +257,7 @@ class LaravelModuleDiscovery implements ModuleDiscoveryInterface
      * Run discovery on a specific module and return results.
      *
      * @param  Module  $module  The nwidart module
-     * @return array<mixed>
+     * @return array<string, mixed>
      */
     protected function discoverAndReturnModule($module): array
     {
