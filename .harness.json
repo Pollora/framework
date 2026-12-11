@@ -12,7 +12,7 @@
         }
     ],
     "ratchet": {
-        "phpstan_level": 6,
+        "phpstan_level": 7,
         "phpstan_baseline": 0,
         "coverage": 94,
         "type_coverage": 98.2,
