@@ -44,7 +44,10 @@ class WordPressGuard implements StatefulGuard
      */
     public function __construct(?UserProvider $provider = null)
     {
-        $this->provider = $provider;
+        // Without a provider the property keeps its null default, as GuardHelpers declares it untyped
+        if ($provider instanceof UserProvider) {
+            $this->provider = $provider;
+        }
     }
 
     /**

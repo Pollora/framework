@@ -214,7 +214,7 @@ class ModuleScaffolderService
         );
 
         $targetPath = $targetDir.'/'.$filename;
-        $targetPath = preg_replace('/\.stub$/', '.php', $targetPath);
+        $targetPath = preg_replace('/\.stub$/', '.php', $targetPath) ?? $targetPath;
 
         if ($pathResolver !== null && str_starts_with($relativePath, 'app/')) {
             $resolved = $pathResolver($relativePath, $targetDir, $targetPath);
