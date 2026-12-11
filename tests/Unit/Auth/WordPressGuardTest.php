@@ -76,7 +76,7 @@ describe('WordPressGuard', function (): void {
     });
 
     it('keeps the user it was given, without asking WordPress again', function (): void {
-        Brain\Monkey\Functions\when('wp_set_current_user')->justReturn(null);
+        Brain\Monkey\Functions\when('wp_set_current_user')->justReturn();
         Brain\Monkey\Functions\expect('is_user_logged_in')->never();
         $user = Mockery::mock(User::class)->makePartial();
         $user->ID = 7;
