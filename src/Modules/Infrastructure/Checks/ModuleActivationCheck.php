@@ -13,6 +13,7 @@ use Pollora\Doctor\Domain\Models\CheckResult;
 use Pollora\Modules\Infrastructure\Activation\ConnectorActivator;
 use Pollora\Modules\Infrastructure\Activation\DatabaseStateConnector;
 use Pollora\Modules\Infrastructure\Activation\JsonStateConnector;
+use Pollora\Support\Domain\Value;
 use Throwable;
 
 /**
@@ -62,7 +63,7 @@ final readonly class ModuleActivationCheck implements CheckInterface
         $usesConnectorActivator = $activator instanceof ConnectorActivator;
         $connector = $activator instanceof ConnectorActivator
             ? $activator->connector()
-            : new JsonStateConnector((string) $this->app->make('config')->get('modules.activators.file.statuses-file', $this->app->basePath('modules_statuses.json')));
+            : new JsonStateConnector(Value::string($this->app->make('config')->get('modules.activators.file.statuses-file', $this->app->basePath('modules_statuses.json'))));
 
         $warnings = [];
         $fixes = [];

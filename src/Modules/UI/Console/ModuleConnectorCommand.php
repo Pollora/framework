@@ -11,6 +11,7 @@ use Nwidart\Modules\Contracts\ActivatorInterface;
 use Pollora\Modules\Infrastructure\Activation\ConnectorActivator;
 use Pollora\Modules\Infrastructure\Activation\JsonStateConnector;
 use Pollora\Modules\Infrastructure\Activation\ModuleConnectors;
+use Pollora\Support\Domain\Value;
 use Throwable;
 
 /**
@@ -25,9 +26,9 @@ class ModuleConnectorCommand extends Command
     public function handle(): int
     {
         $current = $this->currentStates();
-        $currentName = (string) config('modules.connector', 'json');
+        $currentName = Value::string(config('modules.connector', 'json'), 'json');
 
-        $this->components->twoColumnDetail('Activator', (string) config('modules.activator'));
+        $this->components->twoColumnDetail('Activator', Value::string(config('modules.activator')));
         $this->components->twoColumnDetail('Connector', $this->usesConnectorActivator() ? $currentName : 'json (nwidart FileActivator)');
 
         foreach ($current as $module => $enabled) {
@@ -89,6 +90,6 @@ class ModuleConnectorCommand extends Command
             return $activator->connector()->all();
         }
 
-        return (new JsonStateConnector((string) config('modules.activators.file.statuses-file', base_path('modules_statuses.json'))))->all();
+        return (new JsonStateConnector(Value::string(config('modules.activators.file.statuses-file', base_path('modules_statuses.json')))))->all();
     }
 }
