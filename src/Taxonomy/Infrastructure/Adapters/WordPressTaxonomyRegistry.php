@@ -31,7 +31,7 @@ class WordPressTaxonomyRegistry implements TaxonomyRegistryInterface
             return false;
         }
 
-        $result = \register_taxonomy($slug, $objectType, $args);
+        $result = \register_taxonomy($slug, $objectType, $args); // @phpstan-ignore argument.type (the arguments are free-form project configuration; the stub lists only the documented keys)
 
         return ! \is_wp_error($result);
     }
