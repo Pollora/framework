@@ -7,6 +7,7 @@ namespace Pollora\Theme\UI\Console;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Filesystem\Filesystem;
+use Pollora\Console\Support\ConsoleInput;
 
 /**
  * Console command used to remove an existing theme from the filesystem.
@@ -22,7 +23,7 @@ class RemoveThemeCommand extends BaseThemeCommand
      */
     public function handle(): int
     {
-        $themeName = $this->argument('name');
+        $themeName = ConsoleInput::string($this->argument('name'));
 
         if (! $this->directoryExists()) {
             $this->error(sprintf('Theme "%s" does not exist.', $themeName));

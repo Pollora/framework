@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Pollora\Foundation\Console\Commands\Concerns;
 
 use InvalidArgumentException;
+use Pollora\Console\Support\ConsoleInput;
 use Pollora\Theme\Domain\Contracts\ThemeRegistrarInterface;
 use Symfony\Component\Console\Input\InputOption;
 
@@ -35,7 +36,7 @@ trait HasThemeSupport
      */
     protected function getThemeOption(): ?string
     {
-        return $this->option(static::THEME_OPTION);
+        return ConsoleInput::nullableString($this->option(static::THEME_OPTION));
     }
 
     /**

@@ -13,6 +13,7 @@ use Illuminate\Filesystem\Filesystem;
 use Pollora\Console\Concerns\PromptsForMissingOption;
 use Pollora\Console\Concerns\ReplacesExistingDirectory;
 use Pollora\Console\Contracts\PromptsForMissingOption as PromptsForMissingOptionContract;
+use Pollora\Console\Support\ConsoleInput;
 use Pollora\Modules\Infrastructure\Services\ModuleScaffolderService;
 use Pollora\Plugin\Domain\Models\PluginMetadata;
 use Pollora\Support\NpmRunner;
@@ -85,7 +86,7 @@ class MakePluginCommand extends Command implements PromptsForMissingInput, Promp
      */
     public function handle(): int
     {
-        $this->plugin = $this->makePlugin($this->argument('name'));
+        $this->plugin = $this->makePlugin(ConsoleInput::string($this->argument('name')));
 
         if (! $this->validatePluginName() || ! $this->canGeneratePlugin()) {
             return self::FAILURE;
@@ -99,7 +100,7 @@ class MakePluginCommand extends Command implements PromptsForMissingInput, Promp
             basePath: $this->getPluginsPath(),
             targetPath: $this->plugin->getBasePath(),
             replacements: $this->getReplacements(),
-            version: $this->option('repo-version'),
+            version: ConsoleInput::nullableString($this->option('repo-version')),
             output: $this->getOutput(),
             fileFilter: fn (object $item): bool => ! $this->shouldExcludeAssetFile($item),
             removeDirs: ['bin'],
@@ -122,7 +123,7 @@ class MakePluginCommand extends Command implements PromptsForMissingInput, Promp
      */
     protected function validatePluginName(): bool
     {
-        $message = $this->validateNameFormat($this->argument('name'));
+        $message = $this->validateNameFormat(ConsoleInput::string($this->argument('name')));
         if ($message !== null) {
             $this->error($message);
 
@@ -231,7 +232,7 @@ class MakePluginCommand extends Command implements PromptsForMissingInput, Promp
      */
     protected function shouldExcludeAssetFile(object $item): bool
     {
-        if ($this->shouldIncludeAssets()) {
+        if ($this->shouldIncludeAssets() || ! method_exists($item, 'getRelativePathname')) {
             return false;
         }
 
@@ -409,8 +410,10 @@ class MakePluginCommand extends Command implements PromptsForMissingInput, Promp
      */
     protected function promptForRepository(): ?string
     {
-        if ($this->option('repository')) {
-            return $this->option('repository');
+        $repository = ConsoleInput::nullableString($this->option('repository'));
+
+        if ($repository) {
+            return $repository;
         }
 
         $useRepository = select(
