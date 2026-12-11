@@ -18,7 +18,7 @@ interface PluginModuleInterface extends ModuleInterface
     /**
      * Get WordPress plugin data.
      *
-     * @return array Plugin data array containing standard WordPress plugin headers
+     * @return array<string, mixed> Plugin data array containing standard WordPress plugin headers
      */
     public function getPluginData(): array;
 
@@ -81,7 +81,7 @@ interface PluginModuleInterface extends ModuleInterface
     /**
      * Get plugin headers.
      *
-     * @return array Plugin headers array
+     * @return array<string, mixed> Plugin headers array
      */
     public function getHeaders(): array;
 

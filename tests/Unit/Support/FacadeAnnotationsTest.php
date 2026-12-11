@@ -41,7 +41,8 @@ function annotatedMethods(string $class): array
 {
     $doc = (new ReflectionClass($class))->getDocComment() ?: '';
 
-    preg_match_all('/@method\s+static\s+\S+\s+(\w+)\(/', $doc, $matches);
+    // The return type may hold spaces, as generics do: array<int, string>
+    preg_match_all('/@method\s+static\s+.+?\s+(\w+)\(/', $doc, $matches);
 
     return $matches[1];
 }

@@ -18,6 +18,9 @@ class TwoFactorConfigurationChanged extends TwoFactorEvent
 {
     /**
      * Constructor.
+     *
+     * @param  array<array-key, string>  $oldValue  Providers enabled before the change
+     * @param  array<array-key, string>  $newValue  Providers enabled after the change
      */
     public function __construct(
         WP_User $user,

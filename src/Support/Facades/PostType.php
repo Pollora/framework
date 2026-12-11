@@ -14,7 +14,7 @@ use Pollora\PostType\Domain\Contracts\PostTypeFactoryInterface;
  * (`setHierarchical()`, `supports()`...) belong to the post type object that `make()` returns,
  * not to the facade: `PostType::make('book')->setHierarchical(true)`.
  *
- * @method static \Pollora\Entity\Domain\Model\PostType make(string $slug, ?string $singular = null, ?string $plural = null, array $args = [], int $priority = 5)
+ * @method static \Pollora\Entity\Domain\Model\PostType make(string $slug, ?string $singular = null, ?string $plural = null, array<string, mixed> $args = [], int $priority = 5)
  *
  * @see PostTypeFactoryInterface
  * @see \Pollora\Entity\Domain\Model\PostType
