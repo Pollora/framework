@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased](https://github.com/Pollora/framework/compare/v13.46.0...develop)
 
+### Fixed
+
+- **`Auth::once()` with the `wp` guard returns `false` instead of throwing a `TypeError` when WordPress accepts the credentials of a user the `User` model cannot find** (the model reading another connection or table prefix than WordPress). `attempt()` already returned `false` in that case.
+
 ### Changed
 
 - Development only: the 404 fallback of `FrontendController` renders `errors.404`, then `errors::404`, through one private helper, so PHPStan no longer needs the ignored `view-string` rule for it (`phpstan-ignore-rules.neon` is now empty). A test pins that cascade. The static type coverage floor of the Harness ratchet is raised to 98.2 %.
