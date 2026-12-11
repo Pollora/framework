@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Pollora\View\Application\UseCases;
 
 use Illuminate\Contracts\View\Factory as ViewFactory;
+use Illuminate\View\View;
 use Pollora\View\Domain\Contracts\TemplateFinderInterface;
 
 /**
@@ -43,6 +44,11 @@ class MakeTemplateIncludableUseCase
             return $templatePath;
         }
 
-        return $this->viewFactory->make($viewName)->makeLoader();
+        $view = $this->viewFactory->make($viewName);
+
+        // makeLoader is a macro that Pollora\View\ViewServiceProvider registers on Laravel's view
+        $loader = $view instanceof View ? $view->macroCall('makeLoader', []) : null;
+
+        return is_string($loader) ? $loader : $templatePath;
     }
 }
