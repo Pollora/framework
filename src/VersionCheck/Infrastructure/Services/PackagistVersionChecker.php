@@ -107,7 +107,7 @@ class PackagistVersionChecker implements VersionCheckerInterface
      * Iterates through the package releases (ordered newest-first by Packagist)
      * and returns the first version that is not a dev, alpha, beta, or RC release.
      *
-     * @param  array  $data  Decoded JSON response from Packagist API
+     * @param  array<string, mixed>  $data  Decoded JSON response from Packagist API
      * @return string|null The latest stable version string, or null if none found
      */
     private function extractLatestStableVersion(array $data): ?string

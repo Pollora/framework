@@ -17,7 +17,7 @@ trait HasPluginSupport
     /**
      * Get the console command options for plugin support.
      *
-     * @return array The plugin-related command options
+     * @return array<int, array<int, mixed>> The plugin-related command options
      */
     protected function getPluginOptions(): array
     {

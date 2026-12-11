@@ -154,6 +154,8 @@ trait HasModuleSupport
 
     /**
      * Get the module configuration.
+     *
+     * @return array<mixed>
      */
     protected function resolveModuleLocation(): array
     {
