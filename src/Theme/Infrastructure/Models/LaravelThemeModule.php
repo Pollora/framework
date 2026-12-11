@@ -38,10 +38,25 @@ class LaravelThemeModule extends ThemeModule
     {
         // Check if we are running on a Laravel Vapor managed instance
         if (! is_null(config('vapor.maintenance_mode', Env::get('VAPOR_MAINTENANCE_MODE')))) {
-            return Str::replaceLast('config.php', $this->getSnakeName().'_theme.php', $this->app->getCachedConfigPath());
+            return Str::replaceLast('config.php', $this->getSnakeName().'_theme.php', $this->application()->getCachedConfigPath());
         }
 
-        return Str::replaceLast('services.php', $this->getSnakeName().'_theme.php', $this->app->getCachedServicesPath());
+        return Str::replaceLast('services.php', $this->getSnakeName().'_theme.php', $this->application()->getCachedServicesPath());
+    }
+
+    /**
+     * The container as the Laravel application it is at runtime: only the
+     * application knows where the cached manifests live.
+     *
+     * @throws \LogicException When the theme was built with a bare container
+     */
+    private function application(): Application
+    {
+        if (! $this->app instanceof Application) {
+            throw new \LogicException(sprintf('The cached services path of the %s "%s" needs the Laravel application, %s given.', 'theme', $this->getName(), $this->app::class));
+        }
+
+        return $this->app;
     }
 
     /**
