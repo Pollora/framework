@@ -301,6 +301,8 @@ class MakePluginCommand extends Command implements PromptsForMissingInput, Promp
 
     /**
      * Get placeholder replacements for scaffolding.
+     *
+     * @return array<mixed>
      */
     protected function getReplacements(): array
     {
@@ -342,6 +344,8 @@ class MakePluginCommand extends Command implements PromptsForMissingInput, Promp
 
     /**
      * Prompt for missing options using the returned questions.
+     *
+     * @return array<string, mixed>
      */
     protected function promptForMissingOptionsUsing(): array
     {

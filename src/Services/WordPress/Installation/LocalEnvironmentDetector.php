@@ -30,6 +30,8 @@ class LocalEnvironmentDetector
 
     /**
      * Configuration for common development environments
+     *
+     * @var array<mixed>
      */
     private static array $environments = [
         'ddev' => [
@@ -105,6 +107,9 @@ class LocalEnvironmentDetector
 
     /**
      * Build configuration from environment variables with fallbacks
+     *
+     * @param  array<string, mixed>  $config
+     * @return array<string, mixed>
      */
     private static function buildConfig(array $config): array
     {
