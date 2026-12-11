@@ -7,6 +7,7 @@ namespace Pollora\Plugin\UI\Console\Commands;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
+use Pollora\Console\Support\ConsoleInput;
 use Pollora\Plugin\Application\Services\PluginManager;
 use Pollora\Plugin\Domain\Contracts\PluginModuleInterface;
 
@@ -44,7 +45,7 @@ class PluginStatusCommand extends Command
      */
     public function handle(): int
     {
-        $pluginName = $this->argument('plugin');
+        $pluginName = ConsoleInput::nullableString($this->argument('plugin'));
 
         if ($pluginName) {
             return $this->showPluginDetails($pluginName);
@@ -73,7 +74,7 @@ class PluginStatusCommand extends Command
             $info = $this->pluginManager->getPluginInfo($pluginName);
 
             if ($this->option('json')) {
-                $this->line(json_encode($info, JSON_PRETTY_PRINT));
+                $this->line(json_encode($info, JSON_PRETTY_PRINT | JSON_THROW_ON_ERROR));
 
                 return self::SUCCESS;
             }
@@ -300,7 +301,7 @@ class PluginStatusCommand extends Command
             ];
         }
 
-        $this->line(json_encode($data, JSON_PRETTY_PRINT));
+        $this->line(json_encode($data, JSON_PRETTY_PRINT | JSON_THROW_ON_ERROR));
     }
 
     /**

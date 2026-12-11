@@ -8,6 +8,7 @@ use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 use Illuminate\Filesystem\Filesystem;
+use Pollora\Console\Support\ConsoleInput;
 use Pollora\Modules\Infrastructure\Services\ModuleTemplate;
 
 /**
@@ -33,10 +34,10 @@ class ModuleFrontendCommand extends Command
 
     public function handle(ModuleTemplate $template, Filesystem $files): int
     {
-        $module = $this->laravel->bound('modules') ? $this->laravel->make('modules')->find((string) $this->argument('module')) : null;
+        $module = $this->laravel->bound('modules') ? $this->laravel->make('modules')->find(ConsoleInput::string($this->argument('module'))) : null;
 
         if ($module === null) {
-            $this->components->error(sprintf('Module "%s" does not exist.', $this->argument('module')));
+            $this->components->error(sprintf('Module "%s" does not exist.', ConsoleInput::string($this->argument('module'))));
 
             return self::FAILURE;
         }

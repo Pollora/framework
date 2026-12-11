@@ -44,7 +44,13 @@ class WpCliMakeCommand extends AbstractGeneratorCommand
     {
         $stub = $this->option('subcommands') ? 'wp-cli-subcommands' : 'wp-cli-simple';
 
-        return file_get_contents(__DIR__.'/stubs/'.$stub.'.stub');
+        $content = file_get_contents(__DIR__.'/stubs/'.$stub.'.stub');
+
+        if ($content === false) {
+            throw new \RuntimeException(sprintf('Unable to read the WP-CLI command stub "%s".', $stub));
+        }
+
+        return $content;
     }
 
     /**

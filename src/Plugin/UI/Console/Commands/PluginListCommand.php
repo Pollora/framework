@@ -7,6 +7,7 @@ namespace Pollora\Plugin\UI\Console\Commands;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
+use Pollora\Console\Support\ConsoleInput;
 use Pollora\Plugin\Application\Services\PluginManager;
 use Pollora\Plugin\Domain\Contracts\PluginModuleInterface;
 use Pollora\Plugin\Domain\Support\PluginCollection;
@@ -88,7 +89,7 @@ class PluginListCommand extends Command
         $collection = $this->applyFilters($collection);
 
         // Apply search
-        if ($search = $this->option('search')) {
+        if ($search = ConsoleInput::nullableString($this->option('search'))) {
             $collection = $this->applySearch($collection, $search);
         }
 
@@ -126,7 +127,7 @@ class PluginListCommand extends Command
             $collection = $collection->filter(fn (PluginModuleInterface $plugin): bool => $plugin->isNetworkWide());
         }
 
-        if ($author = $this->option('author')) {
+        if ($author = ConsoleInput::nullableString($this->option('author'))) {
             return $collection->filter(fn (PluginModuleInterface $plugin): bool => $plugin->getAuthor() === $author);
         }
 
@@ -160,7 +161,7 @@ class PluginListCommand extends Command
     protected function applySorting(PluginCollection $collection): PluginCollection
     {
         $sortBy = $this->option('sort');
-        $direction = $this->option('direction');
+        $direction = ConsoleInput::string($this->option('direction'));
 
         return match ($sortBy) {
             'version' => $collection->sortBy(fn (PluginModuleInterface $plugin): string => $plugin->getVersion(), SORT_REGULAR, $direction === 'desc'),
@@ -265,7 +266,7 @@ class PluginListCommand extends Command
             ];
         }
 
-        $this->line(json_encode($data, JSON_PRETTY_PRINT));
+        $this->line(json_encode($data, JSON_PRETTY_PRINT | JSON_THROW_ON_ERROR));
     }
 
     /**
@@ -343,11 +344,11 @@ class PluginListCommand extends Command
             $filters[] = 'network-wide';
         }
 
-        if ($author = $this->option('author')) {
+        if ($author = ConsoleInput::nullableString($this->option('author'))) {
             $filters[] = 'author:'.$author;
         }
 
-        if ($search = $this->option('search')) {
+        if ($search = ConsoleInput::nullableString($this->option('search'))) {
             $filters[] = 'search:'.$search;
         }
 

@@ -60,7 +60,7 @@ class ThemeStatusCommand extends Command
 
     protected function displayThemeHeaders($theme): void
     {
-        if (! method_exists($theme, 'getHeaders')) {
+        if (! is_object($theme) || ! method_exists($theme, 'getHeaders')) {
             return;
         }
 

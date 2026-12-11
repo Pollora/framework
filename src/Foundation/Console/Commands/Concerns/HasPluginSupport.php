@@ -6,6 +6,7 @@ namespace Pollora\Foundation\Console\Commands\Concerns;
 
 use Illuminate\Support\Str;
 use InvalidArgumentException;
+use Pollora\Console\Support\ConsoleInput;
 use Symfony\Component\Console\Input\InputOption;
 
 trait HasPluginSupport
@@ -33,7 +34,7 @@ trait HasPluginSupport
      */
     protected function getPluginOption(): ?string
     {
-        return $this->option(static::PLUGIN_OPTION);
+        return ConsoleInput::nullableString($this->option(static::PLUGIN_OPTION));
     }
 
     /**

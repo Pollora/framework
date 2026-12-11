@@ -47,7 +47,13 @@ class AttributeMakeCommand extends AbstractGeneratorCommand
      */
     protected function getStub(): string
     {
-        return file_get_contents(__DIR__.'/stubs/hook-attribute.stub');
+        $stub = file_get_contents(__DIR__.'/stubs/hook-attribute.stub');
+
+        if ($stub === false) {
+            throw new \RuntimeException('Unable to read the hook attribute stub.');
+        }
+
+        return $stub;
     }
 
     /**
@@ -160,6 +166,12 @@ class AttributeMakeCommand extends AbstractGeneratorCommand
         }
 
         $lastClosingBracePosition = strrpos($existingContent, '}');
+
+        if ($lastClosingBracePosition === false) {
+            $this->error(sprintf("The file '%s' has no closing brace to add the method before.", $path));
+
+            return;
+        }
 
         $newContent = substr($existingContent, 0, $lastClosingBracePosition)."\n".$content.substr($existingContent, $lastClosingBracePosition);
 

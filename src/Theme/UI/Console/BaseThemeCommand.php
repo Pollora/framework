@@ -7,6 +7,7 @@ namespace Pollora\Theme\UI\Console;
 use Illuminate\Config\Repository;
 use Illuminate\Console\Command;
 use Illuminate\Filesystem\Filesystem;
+use Pollora\Console\Support\ConsoleInput;
 use Pollora\Theme\Domain\Exceptions\ThemeSetupException;
 use Pollora\Theme\Domain\Models\ThemeMetadata;
 
@@ -51,7 +52,7 @@ abstract class BaseThemeCommand extends Command
      */
     protected function getTheme(): ThemeMetadata
     {
-        return $this->themeInfo ??= $this->makeTheme($this->argument('name'));
+        return $this->themeInfo ??= $this->makeTheme(ConsoleInput::string($this->argument('name')));
     }
 
     /**
