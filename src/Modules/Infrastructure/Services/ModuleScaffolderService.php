@@ -289,6 +289,8 @@ class ModuleScaffolderService
 
     /**
      * Process a single file with placeholder replacements.
+     *
+     * @param  array<mixed>  $replacements
      */
     private function processFileWithReplacements(object $item, string $destination, array $replacements): void
     {

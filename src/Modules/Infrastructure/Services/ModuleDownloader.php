@@ -211,6 +211,8 @@ class ModuleDownloader
 
     /**
      * Get available releases/tags for the repository.
+     *
+     * @return array<mixed>
      */
     public function getAvailableVersions(): array
     {
@@ -227,6 +229,8 @@ class ModuleDownloader
 
     /**
      * Get repository information.
+     *
+     * @return array<string, mixed>
      */
     public function getRepositoryInfo(): array
     {
