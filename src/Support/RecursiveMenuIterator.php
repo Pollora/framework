@@ -55,7 +55,12 @@ final class RecursiveMenuIterator extends AbstractRecursiveIterator
         }
 
         $menu = wp_get_nav_menu_object($navLocations[$menuName]);
-        $items = collect(wp_get_nav_menu_items($menu))->keyBy('ID');
+
+        if ($menu === false) {
+            return collect([]);
+        }
+
+        $items = collect(wp_get_nav_menu_items($menu) ?: [])->keyBy('ID');
 
         $this->buildMenuTree($items);
 

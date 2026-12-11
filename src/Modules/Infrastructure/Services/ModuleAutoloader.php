@@ -34,7 +34,7 @@ class ModuleAutoloader
 
     protected ClassLoader $loader;
 
-    /** @var array<int, string> */
+    /** @var array<string, string> Source path by PSR-4 namespace */
     protected array $registeredNamespaces = [];
 
     public function __construct(
@@ -156,7 +156,7 @@ class ModuleAutoloader
     /**
      * Get all registered namespaces.
      *
-     * @return array<mixed>
+     * @return array<string, string> Source path by PSR-4 namespace
      */
     public function getRegisteredNamespaces(): array
     {
