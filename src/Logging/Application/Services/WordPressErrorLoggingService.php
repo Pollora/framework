@@ -69,7 +69,7 @@ class WordPressErrorLoggingService implements WordPressErrorReporterInterface
                 '#%d %s%s%s() in %s:%d',
                 $index,
                 $item['class'] ?? '',
-                isset($item['class']) ? $item['type'] : '',
+                isset($item['class']) ? $item['type'] ?? '' : '',
                 $item['function'],
                 $item['file'] ?? 'unknown',
                 $item['line'] ?? 0

@@ -46,7 +46,7 @@ class TwoFactorEventDispatcher extends AbstractEventDispatcher
      */
     public function handleTwoFactorUserAuthenticated(WP_User $user, ?object $provider = null): void
     {
-        $providerKey = $provider ? $provider->get_key() : 'unknown';
+        $providerKey = $provider !== null && method_exists($provider, 'get_key') ? (string) $provider->get_key() : 'unknown';
 
         $this->dispatch(TwoFactorAuthenticated::class, [$user, $providerKey]);
     }
@@ -59,7 +59,7 @@ class TwoFactorEventDispatcher extends AbstractEventDispatcher
      */
     public function handleWpLoginFailed(string $userLogin, WP_Error $error): void
     {
-        if (! str_starts_with($error->get_error_code(), 'two_factor_')) {
+        if (! str_starts_with((string) $error->get_error_code(), 'two_factor_')) {
             return;
         }
 

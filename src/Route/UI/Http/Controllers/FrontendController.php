@@ -89,7 +89,7 @@ class FrontendController
         if ($viewName && View::exists($viewName)) {
             $this->remember($templatePath, $viewName, TemplateOutcome::View);
 
-            return response(View::make($viewName), is_404() ? Response::HTTP_NOT_FOUND : Response::HTTP_OK);
+            return $this->viewResponse($viewName, is_404() ? Response::HTTP_NOT_FOUND : Response::HTTP_OK);
         }
 
         if (file_exists($templatePath) && $this->isAllowedTemplatePath($templatePath)) {
@@ -97,7 +97,7 @@ class FrontendController
 
             ob_start();
             include $templatePath;
-            $content = ob_get_clean();
+            $content = (string) ob_get_clean();
 
             // This is how a block theme's own 404.html reaches the page: WordPress
             // core resolves it to wp-includes/template-canvas.php, which is never a
@@ -170,7 +170,16 @@ class FrontendController
             return null;
         }
 
-        return response(View::make($view), Response::HTTP_NOT_FOUND);
+        return $this->viewResponse($view, Response::HTTP_NOT_FOUND);
+    }
+
+    /**
+     * Render a view the caller found with View::exists().
+     */
+    private function viewResponse(string $view, int $status): Response
+    {
+        /** @var view-string $view View::exists() found it */
+        return response(View::make($view), $status);
     }
 
     /**
