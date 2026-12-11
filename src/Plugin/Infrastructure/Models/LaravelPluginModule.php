@@ -51,25 +51,28 @@ class LaravelPluginModule extends PluginModule
     {
         // Check if we are running on a Laravel Vapor managed instance
         if (! is_null(config('vapor.maintenance_mode', Env::get('VAPOR_MAINTENANCE_MODE')))) {
-            return Str::replaceLast('config.php', $this->getSnakeName().'_plugin.php', $this->application()->getCachedConfigPath());
+            return Str::replaceLast('config.php', $this->getSnakeName().'_plugin.php', $this->cachePath(vapor: true));
         }
 
-        return Str::replaceLast('services.php', $this->getSnakeName().'_plugin.php', $this->application()->getCachedServicesPath());
+        return Str::replaceLast('services.php', $this->getSnakeName().'_plugin.php', $this->cachePath(vapor: false));
     }
 
     /**
-     * The container as the Laravel application it is at runtime: only the
-     * application knows where the cached manifests live.
+     * Where the application caches its configuration ($vapor) or its services
+     * manifest. Only the application knows: any container that answers
+     * getCachedConfigPath() and getCachedServicesPath() as it does is accepted.
      *
-     * @throws \LogicException When the plugin was built with a bare container
+     * @throws \LogicException When the plugin was built with a container that does not know
      */
-    private function application(): Application
+    private function cachePath(bool $vapor): string
     {
-        if (! $this->app instanceof Application) {
-            throw new \LogicException(sprintf('The cached services path of the %s "%s" needs the Laravel application, %s given.', 'plugin', $this->getName(), $this->app::class));
+        $app = $this->app;
+
+        if (! method_exists($app, 'getCachedConfigPath') || ! method_exists($app, 'getCachedServicesPath')) {
+            throw new \LogicException(sprintf('The cached services path of the %s "%s" needs the Laravel application, %s given.', 'plugin', $this->getName(), $app::class));
         }
 
-        return $this->app;
+        return $vapor ? $app->getCachedConfigPath() : $app->getCachedServicesPath();
     }
 
     /**
