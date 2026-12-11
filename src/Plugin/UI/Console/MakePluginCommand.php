@@ -16,6 +16,7 @@ use Pollora\Console\Contracts\PromptsForMissingOption as PromptsForMissingOption
 use Pollora\Console\Support\ConsoleInput;
 use Pollora\Modules\Infrastructure\Services\ModuleScaffolderService;
 use Pollora\Plugin\Domain\Models\PluginMetadata;
+use Pollora\Support\Domain\Value;
 use Pollora\Support\NpmRunner;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
@@ -303,7 +304,7 @@ class MakePluginCommand extends Command implements PromptsForMissingInput, Promp
     /**
      * Get placeholder replacements for scaffolding.
      *
-     * @return array<mixed>
+     * @return array<string, string>
      */
     protected function getReplacements(): array
     {
@@ -315,11 +316,11 @@ class MakePluginCommand extends Command implements PromptsForMissingInput, Promp
             '%plugin_function_name%' => $functionName,
             '%PLUGIN_FUNCTION_NAME%' => strtoupper($functionName),
             '%PLUGIN_NAME%' => strtoupper($functionName),
-            '%plugin_author%' => $this->option('plugin-author'),
-            '%plugin_author_uri%' => $this->option('plugin-author-uri'),
-            '%plugin_uri%' => $this->option('plugin-uri'),
-            '%plugin_description%' => $this->option('plugin-description'),
-            '%plugin_version%' => $this->option('plugin-version'),
+            '%plugin_author%' => ConsoleInput::string($this->option('plugin-author')),
+            '%plugin_author_uri%' => ConsoleInput::string($this->option('plugin-author-uri')),
+            '%plugin_uri%' => ConsoleInput::string($this->option('plugin-uri')),
+            '%plugin_description%' => ConsoleInput::string($this->option('plugin-description')),
+            '%plugin_version%' => ConsoleInput::string($this->option('plugin-version')),
             '%plugin_namespace%' => $this->plugin->getPluginNamespace(),
             '%plugin_slug%' => $this->plugin->getSlug(),
             '%plugin_basename%' => $this->plugin->getBasename(),
@@ -522,6 +523,6 @@ class MakePluginCommand extends Command implements PromptsForMissingInput, Promp
             return WP_PLUGIN_DIR;
         }
 
-        return $this->config->get('plugin.path', public_path('content/plugins'));
+        return Value::string($this->config->get('plugin.path', public_path('content/plugins')), public_path('content/plugins'));
     }
 }

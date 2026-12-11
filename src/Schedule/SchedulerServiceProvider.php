@@ -18,6 +18,7 @@ use Pollora\Schedule\Schedule as ScheduleApi;
 use Pollora\Schedule\UI\Console\ScheduleListCommand;
 use Pollora\Schedule\UI\Console\ScheduleMigrateCommand;
 use Pollora\Schedule\UI\Console\ScheduleRecoverCommand;
+use Pollora\Support\Domain\Value;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -80,7 +81,7 @@ class SchedulerServiceProvider extends ServiceProvider
         }
 
         $protected = $config->get('schedule.protected_hooks', []);
-        ScheduleApi::engine()->protect(...array_map(strval(...), is_array($protected) ? $protected : []));
+        ScheduleApi::engine()->protect(...Value::stringList($protected));
     }
 
     /**

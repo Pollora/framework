@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Pollora\Testing;
 
 use Pollora\Modules\Domain\Enums\ModuleType;
+use Pollora\Support\Domain\Value;
 
 /**
  * Registers again, in each later application of a test process, what `pollora_register()` was given while WordPress
@@ -87,7 +88,7 @@ final class ModuleRegistrations
         }
 
         foreach (self::LOAD_ACTIONS as $action) {
-            if (($GLOBALS['wp_actions'][$action] ?? 0) > 0) {
+            if (Value::int(Value::array($GLOBALS['wp_actions'] ?? null)[$action] ?? 0) > 0) {
                 $before->runCallbacksAddedTo($action);
             }
         }

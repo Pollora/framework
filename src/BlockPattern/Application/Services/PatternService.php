@@ -11,6 +11,7 @@ use Pollora\BlockPattern\Domain\Contracts\PatternServiceInterface;
 use Pollora\BlockPattern\Domain\Models\Pattern;
 use Pollora\BlockPattern\Domain\Support\PatternConstants;
 use Pollora\Config\Domain\Contracts\ConfigRepositoryInterface;
+use Pollora\Support\Domain\Value;
 use Pollora\Theme\Domain\Contracts\ThemeService;
 use Pollora\Theme\Domain\Models\ThemeMetadata;
 
@@ -71,8 +72,8 @@ class PatternService implements PatternServiceInterface
     {
         $categories = $this->config->get('theme.gutenberg.categories.patterns', []);
 
-        foreach ($categories as $slug => $attributes) {
-            $this->categoryRegistrar->registerCategory($slug, $attributes);
+        foreach (Value::array($categories) as $slug => $attributes) {
+            $this->categoryRegistrar->registerCategory((string) $slug, Value::map($attributes));
         }
     }
 
@@ -199,7 +200,7 @@ class PatternService implements PatternServiceInterface
         );
 
         foreach ($iterator as $file) {
-            if ($file->isFile() && $file->getExtension() === 'php') {
+            if ($file instanceof \SplFileInfo && $file->isFile() && $file->getExtension() === 'php') {
                 $this->processPatternFile($file->getPathname(), $theme);
             }
         }

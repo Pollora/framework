@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Pollora\Events\WordPress\Widget;
 
 use Pollora\Events\WordPress\AbstractEventDispatcher;
+use Pollora\Support\Domain\Value;
 
 /**
  * Event dispatcher for WordPress widget-related events.
@@ -73,10 +74,8 @@ class WidgetEventDispatcher extends AbstractEventDispatcher
                 continue;
             }
 
-            $oldSidebarWidgets = $oldWidgets[$sidebarId] ?? [];
-            if (! is_array($oldSidebarWidgets)) {
-                $oldSidebarWidgets = [];
-            }
+            $newSidebarWidgets = Value::stringList($newSidebarWidgets);
+            $oldSidebarWidgets = Value::stringList($oldWidgets[$sidebarId] ?? []);
 
             // Handle widget reordering: same widgets, different order
             if ($this->isReordered($oldSidebarWidgets, $newSidebarWidgets)) {
@@ -201,7 +200,7 @@ class WidgetEventDispatcher extends AbstractEventDispatcher
                 continue;
             }
 
-            foreach ($sidebarWidgets as $widgetId) {
+            foreach (Value::stringList($sidebarWidgets) as $widgetId) {
                 $locations[$widgetId] = $sidebarId;
             }
         }
@@ -249,7 +248,9 @@ class WidgetEventDispatcher extends AbstractEventDispatcher
         $instanceId = (int) $matches[2];
         $instances = get_option('widget_'.$widgetBase);
 
-        return $instances[$instanceId]['title'] ?? null;
+        $instance = Value::array($instances)[$instanceId] ?? null;
+
+        return is_array($instance) ? Value::nullableString($instance['title'] ?? null) : null;
     }
 
     /**

@@ -15,6 +15,7 @@ use Pollora\Plugin\Domain\Contracts\PluginModuleInterface;
 use Pollora\Plugin\Infrastructure\Models\LaravelPluginModule;
 use Pollora\Plugin\Infrastructure\Repositories\PluginRepository;
 use Pollora\Plugin\Infrastructure\Services\WordPressPluginParser;
+use Pollora\Support\Domain\Value;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -140,8 +141,8 @@ class PluginRegistrar
         $activePlugins = get_option('active_plugins', []);
         $registeredPlugins = [];
 
-        foreach ($activePlugins as $pluginBasename) {
-            $pluginName = dirname((string) $pluginBasename);
+        foreach (Value::array($activePlugins) as $pluginBasename) {
+            $pluginName = dirname(Value::string($pluginBasename));
             $pluginPath = WP_PLUGIN_DIR.'/'.$pluginName;
 
             if (is_dir($pluginPath) && $pluginName !== '.') {

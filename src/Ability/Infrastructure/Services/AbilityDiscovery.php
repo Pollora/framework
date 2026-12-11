@@ -97,10 +97,14 @@ final class AbilityDiscovery implements DiscoveryInterface
     public function apply(): void
     {
         foreach ($this->getItems() as $discoveredItem) {
-            [
-                'class' => $className,
-                'attribute' => $abilityAttribute,
-            ] = $discoveredItem;
+            if (! is_array($discoveredItem)
+                || ! is_string($discoveredItem['class'] ?? null)
+                || ! ($discoveredItem['attribute'] ?? null) instanceof \ReflectionAttribute) {
+                continue;
+            }
+
+            $className = $discoveredItem['class'];
+            $abilityAttribute = $discoveredItem['attribute'];
 
             try {
                 /** @var Ability $ability */

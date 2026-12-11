@@ -16,6 +16,13 @@ use WP_Post;
 final class RecursiveMenuIterator extends AbstractRecursiveIterator
 {
     /**
+     * Menu items, which are WordPress posts.
+     *
+     * @var Collection<array-key, WP_Post>
+     */
+    protected Collection $items;
+
+    /**
      * Create a new RecursiveMenuIterator instance.
      *
      * @param  string|Collection<array-key, WP_Post>  $menu  Menu name or collection of menu items
