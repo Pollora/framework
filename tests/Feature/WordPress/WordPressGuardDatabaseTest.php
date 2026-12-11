@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Brain\Monkey\Functions;
 use Pollora\Auth\WordPressGuard;
+use Pollora\Auth\WordPressUserProvider;
 use Pollora\Models\User;
 
 if (! class_exists('WP_User')) {
@@ -108,5 +109,17 @@ describe('WordPressGuard with a user table', function (): void {
             ->and($this->cookies)->toBe([])
             ->and($this->actions)->toBe([])
             ->and($this->current)->toBe([]);
+    });
+});
+
+describe('WordPressUserProvider with a user table', function (): void {
+    it('returns the user WordPress accepts the credentials of', function (): void {
+        Functions\expect('wp_authenticate')->once()->with('ada', 'secret')->andReturn((object) ['ID' => 7]);
+
+        $user = (new WordPressUserProvider)->retrieveByCredentials(['username' => 'ada', 'password' => 'secret']);
+
+        expect($user)->toBeInstanceOf(User::class)
+            ->and($user->ID)->toBe(7)
+            ->and($user->user_login)->toBe('ada');
     });
 });
