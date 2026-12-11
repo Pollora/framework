@@ -7,6 +7,7 @@ namespace Pollora\Theme\Domain\Models;
 use Pollora\Config\Domain\Contracts\ConfigRepositoryInterface;
 use Pollora\Hook\Domain\Contract\Action;
 use Pollora\Services\Translater;
+use Pollora\Support\Domain\Value;
 use Pollora\Theme\Domain\Contracts\ThemeComponent;
 use Pollora\Theme\Domain\Contracts\ThemeFeatureRegistrarInterface;
 use Pollora\Theme\Domain\Support\ThemeConfig;
@@ -36,14 +37,17 @@ class Sidebar implements ThemeComponent
      */
     public function registerSidebars(): void
     {
-        $sidebars = (array) ThemeConfig::get('sidebars', []);
-        $translater = new Translater($sidebars, 'sidebars');
+        $translater = new Translater(Value::map(ThemeConfig::get('sidebars', [])), 'sidebars');
         $sidebars = $translater->translate(['*.name', '*.description']);
 
         $features = $this->app->get(ThemeFeatureRegistrarInterface::class);
 
         foreach ($sidebars as $value) {
-            $features->registerSidebar($value);
+            if (is_string($value)) {
+                $features->registerSidebar($value);
+            } elseif (is_array($value)) {
+                $features->registerSidebar(Value::map($value));
+            }
         }
     }
 }

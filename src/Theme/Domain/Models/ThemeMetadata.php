@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Pollora\Theme\Domain\Models;
 
+use Pollora\Support\Domain\Value;
+
 /**
  * Represents metadata for a WordPress theme
  */
@@ -86,10 +88,10 @@ class ThemeMetadata
         $configPath = $this->getConfigPath();
 
         if (file_exists($configPath)) {
-            $config = json_decode((string) file_get_contents($configPath), true);
+            $config = Value::map(json_decode((string) file_get_contents($configPath), true));
 
             if (isset($config['parent'])) {
-                $this->parentTheme = $config['parent'];
+                $this->parentTheme = Value::nullableString($config['parent']);
             }
 
             $this->config = $config;
@@ -141,13 +143,13 @@ class ThemeMetadata
     /**
      * Get the path for a specific item within the theme.
      *
-     * @param  string|array<mixed>|null  $pathParts  A single path segment or an array of segments.
+     * @param  string|array<string>|null  $pathParts  A single path segment or an array of segments.
      * @return string The resolved full path.
      */
     public function getPathForItem(string|array|null $pathParts = null): string
     {
         $pathParts = $this->wrapInArray($pathParts);
-        $folders = implode('/', $pathParts);
+        $folders = implode('/', array_map(Value::string(...), $pathParts));
 
         return $this->getBasePath().'/'.$folders;
     }

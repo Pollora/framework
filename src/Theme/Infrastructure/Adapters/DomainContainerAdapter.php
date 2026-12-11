@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace Pollora\Theme\Infrastructure\Adapters;
 
+use Illuminate\Contracts\Config\Repository;
 use Illuminate\Contracts\Container\BindingResolutionException;
+use Illuminate\Contracts\Foundation\Application;
+use Illuminate\Support\ServiceProvider;
 use Pollora\Theme\Domain\Contracts\ContainerInterface;
 
 /**
@@ -29,11 +32,13 @@ class DomainContainerAdapter implements ContainerInterface
     /**
      * Create a new domain container adapter.
      *
-     * @param  mixed  $app  Laravel application container
+     * @param  Application  $app  Laravel application container
      */
     public function __construct(
         /**
          * Laravel application container instance.
+         *
+         * @var Application
          */
         protected mixed $app
     ) {}
@@ -83,6 +88,10 @@ class DomainContainerAdapter implements ContainerInterface
      */
     public function registerProvider(string|object $provider): void
     {
+        if (is_object($provider) && ! $provider instanceof ServiceProvider) {
+            throw new \InvalidArgumentException(sprintf('A service provider is registered by its class name or as a %s; %s given.', ServiceProvider::class, $provider::class));
+        }
+
         $this->app->register($provider);
     }
 
@@ -98,6 +107,10 @@ class DomainContainerAdapter implements ContainerInterface
      */
     public function bindShared(string $abstract, mixed $concrete): void
     {
+        if (! is_string($concrete) && ! $concrete instanceof \Closure && $concrete !== null) {
+            throw new \InvalidArgumentException(sprintf('A shared binding is a class name or a closure; %s given.', get_debug_type($concrete)));
+        }
+
         $this->app->singleton($abstract, $concrete);
     }
 
@@ -132,7 +145,7 @@ class DomainContainerAdapter implements ContainerInterface
      */
     public function getConfig(string $key, mixed $default = null): mixed
     {
-        return $this->app['config']->get($key, $default);
+        return $this->config()->get($key, $default);
     }
 
     /**
@@ -151,6 +164,17 @@ class DomainContainerAdapter implements ContainerInterface
      */
     public function setConfig(string $key, mixed $value): void
     {
-        $this->app['config']->set($key, $value);
+        $this->config()->set($key, $value);
+    }
+
+    private function config(): Repository
+    {
+        $config = $this->app->make('config');
+
+        if (! $config instanceof Repository) {
+            throw new \LogicException('The "config" binding of the container is not a configuration repository.');
+        }
+
+        return $config;
     }
 }

@@ -8,6 +8,7 @@ use Illuminate\Config\Repository;
 use Illuminate\Console\Command;
 use Illuminate\Filesystem\Filesystem;
 use Pollora\Console\Support\ConsoleInput;
+use Pollora\Support\Domain\Value;
 use Pollora\Theme\Domain\Exceptions\ThemeSetupException;
 use Pollora\Theme\Domain\Models\ThemeMetadata;
 
@@ -73,7 +74,7 @@ abstract class BaseThemeCommand extends Command
      */
     protected function getThemesPath(): string
     {
-        return $this->config->get('theme.path', base_path('themes'));
+        return Value::string($this->config->get('theme.path', base_path('themes')), base_path('themes'));
     }
 
     /**

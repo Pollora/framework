@@ -12,6 +12,7 @@ namespace Pollora\Theme\Domain\Models;
 
 use Pollora\Config\Domain\Contracts\ConfigRepositoryInterface;
 use Pollora\Hook\Domain\Contract\Action;
+use Pollora\Support\Domain\Value;
 use Pollora\Theme\Domain\Contracts\ThemeComponent;
 use Pollora\Theme\Domain\Contracts\ThemeFeatureRegistrarInterface;
 use Pollora\Theme\Domain\Support\ThemeConfig;
@@ -41,11 +42,13 @@ class ImageSize implements ThemeComponent
      */
     public function addImageSize(): void
     {
-        $images = ThemeConfig::get('images', []);
+        $images = Value::array(ThemeConfig::get('images', []));
 
         $features = $this->app->get(ThemeFeatureRegistrarInterface::class);
 
         foreach ($images as $name => $sizes) {
+            $sizes = Value::array($sizes);
+
             $features->addImageSize(
                 $name,
                 $sizes[0] ?? 0,

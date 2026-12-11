@@ -8,6 +8,7 @@ use Pollora\Asset\Application\Services\AssetManager;
 use Pollora\Config\Domain\Contracts\ConfigRepositoryInterface;
 use Pollora\Hook\Domain\Contract\Action;
 use Pollora\Hook\Domain\Contract\Filter;
+use Pollora\Support\Domain\Value;
 use Pollora\Theme\Domain\Contracts\ContainerInterface;
 use Pollora\Theme\Domain\Contracts\ContentUrlResolverInterface;
 use Pollora\Theme\Domain\Contracts\ThemeAssetUrlResolverInterface;
@@ -52,7 +53,7 @@ class ThemeInitializer implements ThemeComponent
     ) {
         // Get theme root safely - use fallback if ThemeConfig is not initialized yet
         try {
-            $this->themeRoot = ThemeConfig::get('path', base_path('themes'));
+            $this->themeRoot = Value::string(ThemeConfig::get('path', base_path('themes')), base_path('themes'));
         } catch (\RuntimeException) {
             // Fallback if ThemeConfig is not initialized yet
             $this->themeRoot = base_path('themes');
@@ -73,16 +74,18 @@ class ThemeInitializer implements ThemeComponent
     protected function getThemeService(): ThemeService
     {
         if (! $this->themeService instanceof ThemeService) {
-            $this->themeService = $this->app->get(ThemeService::class);
+            $service = $this->app->get(ThemeService::class);
 
             // Fallback to 'theme' binding if ThemeService interface isn't registered yet
-            if (! $this->themeService instanceof ThemeService) {
-                $this->themeService = $this->app->get('theme');
+            if (! $service instanceof ThemeService) {
+                $service = $this->app->get('theme');
             }
 
-            if (! $this->themeService instanceof ThemeService) {
+            if (! $service instanceof ThemeService) {
                 throw ThemeSetupException::serviceNotRegistered();
             }
+
+            $this->themeService = $service;
         }
 
         return $this->themeService;
@@ -158,6 +161,10 @@ class ThemeInitializer implements ThemeComponent
         $providers = (array) ThemeConfig::get('providers', []);
 
         foreach ($providers as $provider) {
+            if (! is_string($provider) && ! is_object($provider)) {
+                continue;
+            }
+
             // Using our specialized container interface
             $this->app->registerProvider($provider);
         }
@@ -199,7 +206,7 @@ class ThemeInitializer implements ThemeComponent
             return;
         }
 
-        $this->app->setConfig($key, array_merge(require $path, $config));
+        $this->app->setConfig($key, array_merge(Value::array(require $path), Value::array($config)));
     }
 
     /**

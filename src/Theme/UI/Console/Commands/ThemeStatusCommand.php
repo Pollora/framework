@@ -8,6 +8,7 @@ use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 use Pollora\Modules\Domain\Contracts\ModuleInterface;
+use Pollora\Support\Domain\Value;
 use Pollora\Theme\Domain\Contracts\ThemeModuleInterface;
 use Pollora\Theme\Domain\Contracts\ThemeRegistrarInterface;
 use Pollora\Theme\Domain\Contracts\ThemeService;
@@ -67,14 +68,14 @@ class ThemeStatusCommand extends Command
             return;
         }
 
-        $headers = $theme->getHeaders();
+        $headers = Value::array($theme->getHeaders());
 
         if (! empty($headers['Name'])) {
-            $this->line('  Display Name: '.$headers['Name']);
+            $this->line('  Display Name: '.Value::string($headers['Name']));
         }
 
         if (! empty($headers['Version'])) {
-            $this->line('  Version: '.$headers['Version']);
+            $this->line('  Version: '.Value::string($headers['Version']));
         }
     }
 
