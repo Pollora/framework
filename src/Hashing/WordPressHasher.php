@@ -24,6 +24,7 @@ class WordPressHasher implements HasherContract
      * Get information about the given hashed value.
      *
      * @param  string  $hashedValue
+     * @return array<string, mixed>
      */
     public function info(mixed $hashedValue): array
     {
@@ -34,6 +35,7 @@ class WordPressHasher implements HasherContract
      * Hash the given value.
      *
      * @param  string  $value
+     * @param  array<string, mixed>  $options
      *
      * @throws RuntimeException
      */
@@ -47,6 +49,7 @@ class WordPressHasher implements HasherContract
      *
      * @param  string  $value
      * @param  string  $hashedValue
+     * @param  array<string, mixed>  $options
      */
     public function check(#[\SensitiveParameter] mixed $value, mixed $hashedValue, array $options = []): bool
     {
@@ -57,6 +60,7 @@ class WordPressHasher implements HasherContract
      * Check if the given hash has been hashed using the given options.
      *
      * @param  string  $hashedValue
+     * @param  array<string, mixed>  $options
      */
     public function needsRehash(mixed $hashedValue, array $options = []): bool
     {
