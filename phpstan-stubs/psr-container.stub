@@ -1,0 +1,25 @@
+<?php
+
+namespace Psr\Container;
+
+/**
+ * PSR-11 types get() as mixed because the standard cannot name what an
+ * identifier resolves to. Pollora, like Laravel, uses class names as
+ * identifiers, so a class name gives an instance of that class.
+ */
+interface ContainerInterface
+{
+    /**
+     * @template T of object
+     *
+     * @param  class-string<T>|string  $id
+     * @return ($id is class-string<T> ? T : mixed)
+     */
+    public function get(string $id);
+
+    /**
+     * @param  string  $id
+     * @return bool
+     */
+    public function has(string $id);
+}

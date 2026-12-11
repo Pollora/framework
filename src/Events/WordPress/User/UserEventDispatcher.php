@@ -163,8 +163,9 @@ class UserEventDispatcher extends AbstractEventDispatcher
         $user = $this->usersToDelete[$user_id];
         unset($this->usersToDelete[$user_id]);
 
+        // A role removed since the user got it keeps its slug: WordPress has no name for it any more
         $roles = array_map(
-            fn (string $role): string => wp_roles()->get_role($role)->name,
+            fn (string $role): string => wp_roles()->get_role($role)->name ?? $role,
             $user->roles
         );
 

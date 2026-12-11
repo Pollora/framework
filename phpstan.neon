@@ -11,6 +11,7 @@ parameters:
     # WordPress's own types, widened where Pollora stores something else (reason in each stub).
     stubFiles:
         - phpstan-stubs/wpdb.stub
+        - phpstan-stubs/psr-container.stub
 
     treatPhpDocTypesAsCertain: false
 
@@ -24,4 +25,4 @@ parameters:
     paths:
         - src/
 
-    level: 6
+    level: 8

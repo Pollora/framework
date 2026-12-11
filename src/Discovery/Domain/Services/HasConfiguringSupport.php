@@ -40,6 +40,10 @@ trait HasConfiguringSupport
     protected function processConfiguring(string $className, string $slug, ?string $singular = null, ?string $plural = null, array $args = [], int $priority = 5, ?ReflectionCacheInterface $reflectionCache = null): ?object
     {
         try {
+            if (! $reflectionCache instanceof ReflectionCacheInterface) {
+                throw new \LogicException('configuring() is read through a reflection cache, and none was given.');
+            }
+
             $reflectionClass = $reflectionCache->getClassReflection($className);
 
             if (! $reflectionClass->isInstantiable()) {

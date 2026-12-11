@@ -51,7 +51,9 @@ if (! function_exists('pollora_register')) {
         try {
             match ($type) {
                 ModuleType::Theme => resolve(ThemeRegistrarInterface::class)->register(),
-                ModuleType::Plugin => resolve(PluginRegistrar::class)->register($name, $path),
+                ModuleType::Plugin => $name !== null && $path !== null
+                    ? resolve(PluginRegistrar::class)->register($name, $path)
+                    : throw new InvalidArgumentException('A plugin is registered with its name and the path of its main file.'),
             };
         } catch (Throwable $throwable) {
             if (app()->bound('log')) {

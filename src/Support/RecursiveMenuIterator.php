@@ -76,7 +76,7 @@ final class RecursiveMenuIterator extends AbstractRecursiveIterator
     {
         // This is what sets the dynamic `children` property on each item
         $items->each(function (object $item) use ($items): void {
-            $item->children = $items->where('menu_item_parent', $item->ID)->values();
+            $item->children = $items->where('menu_item_parent', $item->ID)->values(); // @phpstan-ignore property.notFound, property.notFound (menu items are WP_Post objects set up by wp_setup_nav_menu_item(), which WordPress gives dynamic properties)
         });
     }
 
