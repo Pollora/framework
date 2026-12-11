@@ -9,7 +9,7 @@ namespace Pollora\Support;
  *
  * This class provides methods to manipulate and format URIs,
  * particularly for handling slashes and rebuilding URLs from
- * their components.
+ * their components. (Pilot: a neutral change, never merged.)
  */
 class Uri
 {
