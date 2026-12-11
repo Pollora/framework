@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased](https://github.com/Pollora/framework/compare/v13.46.0...develop)
 
+### Fixed
+
+- **`LaravelPluginModule` and `LaravelThemeModule` say that the Laravel application is needed for their cached services path.** Built with a bare container, `getCachedServicesPath()` stopped on "Call to undefined method getCachedServicesPath()"; it now throws a `LogicException` that names the plugin or theme and the container given. Nothing changes with the application, which is what the framework passes.
+
 ### Changed
 
 - Development only: the 404 fallback of `FrontendController` renders `errors.404`, then `errors::404`, through one private helper, so PHPStan no longer needs the ignored `view-string` rule for it (`phpstan-ignore-rules.neon` is now empty). A test pins that cascade. The static type coverage floor of the Harness ratchet is raised to 98.2 %.
