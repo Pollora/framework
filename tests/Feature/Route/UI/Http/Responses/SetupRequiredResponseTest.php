@@ -148,6 +148,21 @@ describe('SetupRequiredResponse with debug', function (): void {
         expect($missing)->toBe(['DB_CONNECTION=mysql', 'DB_DATABASE']);
     });
 
+    it('does not take the SQLite plugin for a setup while the database file is missing', function (): void {
+        $project = sys_get_temp_dir().'/pollora-plugin-only-'.uniqid();
+        mkdir($project.'/plugins/sqlite-database-integration/wp-includes/sqlite', 0777, true);
+        touch($project.'/plugins/sqlite-database-integration/wp-includes/sqlite/db.php');
+        SqliteIntegration::useDirectories($project.'/plugins');
+        config()->set('database.default', 'sqlite');
+        config()->set('database.connections.sqlite', ['driver' => 'sqlite', 'database' => $project.'/site.sqlite']);
+        config()->set('database.connections.mysql', setupMysqlConnection());
+
+        $missing = SetupRequiredResponse::missingSettings();
+        exec('rm -rf '.escapeshellarg($project));
+
+        expect($missing)->toBe(['DB_CONNECTION=mysql']);
+    });
+
     it('reads a default connection configured as null as an empty one', function (): void {
         config()->set('database.default', 'broken');
         config()->set('database.connections.broken');
