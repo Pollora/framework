@@ -7,18 +7,6 @@ parameters:
 			path: src/Discovery/Domain/Services/HasConfiguringSupport.php
 
 		-
-			message: '#^Access to an undefined property WP_Upgrader_Skin\:\:\$plugin\.$#'
-			identifier: property.notFound
-			count: 1
-			path: src/Events/WordPress/Installer/InstallerEventDispatcher.php
-
-		-
-			message: '#^Access to an undefined property WP_Upgrader_Skin\:\:\$theme\.$#'
-			identifier: property.notFound
-			count: 1
-			path: src/Events/WordPress/Installer/InstallerEventDispatcher.php
-
-		-
 			message: '#^Call to static method get_entry\(\) on an unknown class GFAPI\.$#'
 			identifier: class.notFound
 			count: 1
