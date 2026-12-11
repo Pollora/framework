@@ -100,4 +100,13 @@ describe('WordPressGuard with a user table', function (): void {
             ->and($this->actions)->toBe(['wp_login'])
             ->and($this->current)->toBe([7]);
     });
+
+    it('logs nobody in when WordPress accepts a user the user table does not have', function (): void {
+        Functions\when('wp_authenticate')->justReturn((object) ['ID' => 99]);
+
+        expect($this->guard->attempt(['username' => 'ghost', 'password' => 'secret']))->toBeFalse()
+            ->and($this->cookies)->toBe([])
+            ->and($this->actions)->toBe([])
+            ->and($this->current)->toBe([]);
+    });
 });

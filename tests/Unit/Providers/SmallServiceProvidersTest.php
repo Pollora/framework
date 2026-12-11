@@ -126,7 +126,9 @@ describe('AuthServiceProvider', function (): void {
 
         (new AuthServiceProvider($app))->register();
 
+        // The guard gets the provider its configuration names: no default provider is configured here
         expect($manager->guard('wp'))->toBeInstanceOf(WordPressGuard::class)
+            ->and($manager->guard('wp')->getProvider())->toBeInstanceOf(WordPressUserProvider::class)
             ->and($manager->createUserProvider('wpusers'))->toBeInstanceOf(WordPressUserProvider::class);
     });
 

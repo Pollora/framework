@@ -75,6 +75,17 @@ describe('WordPressGuard', function (): void {
         expect($result)->toBe($this->guard);
     });
 
+    it('keeps the user it was given, without asking WordPress again', function (): void {
+        Brain\Monkey\Functions\when('wp_set_current_user')->justReturn(null);
+        Brain\Monkey\Functions\expect('is_user_logged_in')->never();
+        $user = Mockery::mock(User::class)->makePartial();
+        $user->ID = 7;
+
+        $this->guard->setUser($user);
+
+        expect($this->guard->user())->toBe($user);
+    });
+
     it('ignores non-User authenticatable in setUser', function (): void {
         $user = Mockery::mock(Authenticatable::class);
 
