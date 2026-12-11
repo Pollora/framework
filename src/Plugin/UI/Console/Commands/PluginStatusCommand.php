@@ -7,6 +7,7 @@ namespace Pollora\Plugin\UI\Console\Commands;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
+use Pollora\Console\Support\ConsoleInput;
 use Pollora\Plugin\Application\Services\PluginManager;
 use Pollora\Plugin\Domain\Contracts\PluginModuleInterface;
 
@@ -44,7 +45,7 @@ class PluginStatusCommand extends Command
      */
     public function handle(): int
     {
-        $pluginName = $this->argument('plugin');
+        $pluginName = ConsoleInput::nullableString($this->argument('plugin'));
 
         if ($pluginName) {
             return $this->showPluginDetails($pluginName);
@@ -73,7 +74,7 @@ class PluginStatusCommand extends Command
             $info = $this->pluginManager->getPluginInfo($pluginName);
 
             if ($this->option('json')) {
-                $this->line(json_encode($info, JSON_PRETTY_PRINT));
+                $this->line(json_encode($info, JSON_PRETTY_PRINT | JSON_THROW_ON_ERROR));
 
                 return self::SUCCESS;
             }
@@ -131,7 +132,7 @@ class PluginStatusCommand extends Command
     /**
      * Get filtered plugins based on command options.
      *
-     * @return array Filtered plugin modules
+     * @return array<mixed> Filtered plugin modules
      */
     protected function getFilteredPlugins(): array
     {
@@ -159,7 +160,7 @@ class PluginStatusCommand extends Command
     /**
      * Display plugin details.
      *
-     * @param  array  $info  Plugin information
+     * @param  array<string, mixed>  $info  Plugin information
      */
     protected function displayPluginDetails(array $info): void
     {
@@ -193,7 +194,7 @@ class PluginStatusCommand extends Command
     /**
      * Display plugins summary.
      *
-     * @param  array  $plugins  Plugin modules
+     * @param  array<mixed>  $plugins  Plugin modules
      */
     protected function displayPluginsSummary(array $plugins): void
     {
@@ -212,7 +213,7 @@ class PluginStatusCommand extends Command
     /**
      * Display plugins in table format.
      *
-     * @param  array  $plugins  Plugin modules
+     * @param  array<mixed>  $plugins  Plugin modules
      */
     protected function displayPluginsTable(array $plugins): void
     {
@@ -238,7 +239,7 @@ class PluginStatusCommand extends Command
     /**
      * Display plugins with detailed information.
      *
-     * @param  array  $plugins  Plugin modules
+     * @param  array<mixed>  $plugins  Plugin modules
      */
     protected function displayPluginsDetailed(array $plugins): void
     {
@@ -276,7 +277,7 @@ class PluginStatusCommand extends Command
     /**
      * Output plugins as JSON.
      *
-     * @param  array  $plugins  Plugin modules
+     * @param  array<mixed>  $plugins  Plugin modules
      */
     protected function outputPluginsAsJson(array $plugins): void
     {
@@ -300,13 +301,13 @@ class PluginStatusCommand extends Command
             ];
         }
 
-        $this->line(json_encode($data, JSON_PRETTY_PRINT));
+        $this->line(json_encode($data, JSON_PRETTY_PRINT | JSON_THROW_ON_ERROR));
     }
 
     /**
      * Get status text for plugin.
      *
-     * @param  array  $info  Plugin information
+     * @param  array<string, mixed>  $info  Plugin information
      * @return string Status text
      */
     protected function getStatusText(array $info): string

@@ -18,6 +18,8 @@ class WordPressThemeParser
 
     /**
      * Parse WordPress theme headers from style.css file.
+     *
+     * @return array<string, mixed>
      */
     public function parseThemeHeaders(string $styleCssPath): array
     {
@@ -67,6 +69,8 @@ class WordPressThemeParser
 
     /**
      * Get theme information similar to WordPress wp_get_theme().
+     *
+     * @return array<string, mixed>
      */
     public function getThemeInfo(string $themePath): array
     {
@@ -90,6 +94,8 @@ class WordPressThemeParser
 
     /**
      * Parse header block from CSS comment.
+     *
+     * @return array<mixed>
      */
     protected function parseHeaderBlock(string $headerBlock): array
     {
@@ -123,6 +129,8 @@ class WordPressThemeParser
 
     /**
      * Check if theme is a child theme.
+     *
+     * @param  array<string, mixed>  $headers
      */
     public function isChildTheme(array $headers): bool
     {
@@ -131,6 +139,8 @@ class WordPressThemeParser
 
     /**
      * Get parent theme name for child themes.
+     *
+     * @param  array<string, mixed>  $headers
      */
     public function getParentTheme(array $headers): ?string
     {
@@ -139,6 +149,9 @@ class WordPressThemeParser
 
     /**
      * Normalize theme headers to standardized format.
+     *
+     * @param  array<string, mixed>  $headers
+     * @return array<string, mixed>
      */
     public function normalizeHeaders(array $headers): array
     {

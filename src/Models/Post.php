@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Pollora\Models;
 
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Model;
 use Pollora\Models\Concerns\HasTypedMeta;
 
 /**
@@ -34,15 +35,15 @@ use Pollora\Models\Concerns\HasTypedMeta;
  * @property string $post_mime_type
  * @property int $comment_count
  * @property-read string $permalink
- * @property-read Collection $meta
- * @property-read Collection $taxonomies
- * @property-read Collection $comments
+ * @property-read Collection<int, Model> $meta
+ * @property-read Collection<int, Model> $taxonomies
+ * @property-read Collection<int, Model> $comments
  * @property-read User $author
  *
- * @method static \Illuminate\Database\Eloquent\Builder published()
- * @method static \Illuminate\Database\Eloquent\Builder status($status)
- * @method static \Illuminate\Database\Eloquent\Builder type($type)
- * @method static \Illuminate\Database\Eloquent\Builder taxonomy($taxonomy, $term)
+ * @method static \Illuminate\Database\Eloquent\Builder<static> published()
+ * @method static \Illuminate\Database\Eloquent\Builder<static> status($status)
+ * @method static \Illuminate\Database\Eloquent\Builder<static> type($type)
+ * @method static \Illuminate\Database\Eloquent\Builder<static> taxonomy($taxonomy, $term)
  */
 class Post extends \Pollora\Colt\Model\Post
 {

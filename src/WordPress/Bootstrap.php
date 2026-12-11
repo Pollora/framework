@@ -25,6 +25,8 @@ class Bootstrap
 
     /**
      * Database configuration array.
+     *
+     * @var array<mixed>
      */
     private array $db;
 
@@ -266,6 +268,9 @@ class Bootstrap
      * Read active plugins from the database and filter to only allowed ones.
      *
      * Uses a direct DB query to avoid triggering the pre_option filter recursion.
+     *
+     * @param  array<mixed>  $apiPlugins
+     * @return array<mixed>
      */
     private function resolveAllowedPlugins(array $apiPlugins): array
     {

@@ -45,6 +45,9 @@ class LoggingServiceProvider extends ServiceProvider
         $this->app->singleton(WordPressErrorReporterInterface::class, fn ($app) => $app->make(WordPressErrorLoggingService::class));
     }
 
+    /**
+     * @return array<mixed>
+     */
     protected function getDefaultLoggingChannels(): array
     {
         return [

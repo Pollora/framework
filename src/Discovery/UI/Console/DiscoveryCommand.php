@@ -7,6 +7,7 @@ namespace Pollora\Discovery\UI\Console;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
+use Pollora\Console\Support\ConsoleInput;
 use Pollora\Discovery\Application\Services\DiscoveryManager;
 use Pollora\Modules\Domain\Contracts\ModuleDiscoveryOrchestratorInterface;
 use Spatie\StructureDiscoverer\Cache\NullDiscoverCacheDriver;
@@ -59,7 +60,7 @@ final class DiscoveryCommand extends Command
             }
 
             // Run specific discovery or all discoveries
-            $specificDiscovery = $this->option('discovery');
+            $specificDiscovery = ConsoleInput::nullableString($this->option('discovery'));
 
             if ($specificDiscovery) {
                 $this->info('Running discovery: '.$specificDiscovery);

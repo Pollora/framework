@@ -84,11 +84,11 @@ class Menus implements ThemeComponent
     /**
      * Customizes attributes for menu link elements.
      *
-     * @param  array  $attributes  Current link attributes
+     * @param  array<string, mixed>  $attributes  Current link attributes
      * @param  \WP_Post  $item  Menu item object
      * @param  object  $args  Menu arguments object
      * @param  int  $depth  Current menu item depth
-     * @return array Modified attributes
+     * @return array<string, mixed> Modified attributes
      */
     public function handleLinkAttributes(array $attributes, $item, object $args, int $depth): array
     {
@@ -104,11 +104,11 @@ class Menus implements ThemeComponent
     /**
      * Customizes attributes for menu list item elements.
      *
-     * @param  array  $attributes  Current item attributes
+     * @param  array<string, mixed>  $attributes  Current item attributes
      * @param  \WP_Post  $item  Menu item object
      * @param  object  $args  Menu arguments object
      * @param  int  $depth  Current menu item depth
-     * @return array Modified attributes
+     * @return array<string, mixed> Modified attributes
      */
     public function handleItemAttributes(array $attributes, $item, object $args, int $depth): array
     {
@@ -124,10 +124,10 @@ class Menus implements ThemeComponent
     /**
      * Customizes attributes for submenu container elements.
      *
-     * @param  array  $attributes  Current submenu attributes
+     * @param  array<string, mixed>  $attributes  Current submenu attributes
      * @param  object  $args  Menu arguments object
      * @param  int  $depth  Current menu depth
-     * @return array Modified attributes
+     * @return array<string, mixed> Modified attributes
      */
     public function handleSubmenuAttributes(array $attributes, object $args, int $depth): array
     {
@@ -143,11 +143,11 @@ class Menus implements ThemeComponent
      * Processes and modifies attributes for any menu element based on configuration rules.
      *
      * @param  string  $elementType  Type of menu element (link, item, or submenu)
-     * @param  array  $attributes  Current element attributes
+     * @param  array<string, mixed>  $attributes  Current element attributes
      * @param  object  $args  Menu arguments object
      * @param  int  $depth  Current depth in menu hierarchy
      * @param  int  $order  Menu item order (-1 for submenus)
-     * @return array Modified attributes
+     * @return array<string, mixed> Modified attributes
      */
     protected function processElementAttributes(
         string $elementType,
@@ -178,7 +178,7 @@ class Menus implements ThemeComponent
      *
      * @param  string  $elementType  Type of menu element
      * @param  object  $args  Menu arguments object
-     * @return array|null Configuration array or null if not found
+     * @return array<string, mixed>|null Configuration array or null if not found
      */
     protected function getElementConfig(string $elementType, object $args): ?array
     {
@@ -195,7 +195,7 @@ class Menus implements ThemeComponent
     /**
      * Determines if a configuration rule should be applied based on depth and order criteria.
      *
-     * @param  array  $rule  Configuration rule to evaluate
+     * @param  array<mixed>  $rule  Configuration rule to evaluate
      * @param  int  $depth  Current depth in menu hierarchy
      * @param  int  $order  Menu item order
      * @return bool True if rule should be applied
@@ -218,9 +218,9 @@ class Menus implements ThemeComponent
     /**
      * Applies a configuration rule to modify element attributes.
      *
-     * @param  array  $attributes  Current element attributes
-     * @param  array  $rule  Configuration rule to apply
-     * @return array Modified attributes
+     * @param  array<string, mixed>  $attributes  Current element attributes
+     * @param  array<mixed>  $rule  Configuration rule to apply
+     * @return array<mixed> Modified attributes
      */
     protected function applyRule(array $attributes, array $rule): array
     {

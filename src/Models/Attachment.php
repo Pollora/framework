@@ -105,6 +105,8 @@ class Attachment extends \Pollora\Colt\Model\Attachment
 
     /**
      * Get the parsed attachment metadata.
+     *
+     * @return array<string, mixed>
      */
     public function getAttachmentMetadata(): array
     {
@@ -124,6 +126,8 @@ class Attachment extends \Pollora\Colt\Model\Attachment
 
     /**
      * Get all available sizes for the image.
+     *
+     * @return array<mixed>
      */
     public function getSizes(): array
     {
