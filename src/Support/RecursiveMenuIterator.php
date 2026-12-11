@@ -65,11 +65,12 @@ final class RecursiveMenuIterator extends AbstractRecursiveIterator
     /**
      * Build menu tree by assigning children to parent items.
      *
-     * @param  Collection<array-key, WP_Post>  $items  Collection of menu items
+     * @param  Collection<array-key, object>  $items  Collection of menu items (WP_Post objects)
      */
     private function buildMenuTree(Collection $items): void
     {
-        $items->each(function ($item) use ($items): void {
+        // This is what sets the dynamic `children` property on each item
+        $items->each(function (object $item) use ($items): void {
             $item->children = $items->where('menu_item_parent', $item->ID)->values();
         });
     }
@@ -107,6 +108,8 @@ final class RecursiveMenuIterator extends AbstractRecursiveIterator
     /**
      * The child items buildMenuTree() attached to the current item, none
      * when it attached nothing (an item of a collection given as it is).
+     *
+     * @return Collection<array-key, WP_Post>
      */
     private function currentChildren(): Collection
     {
