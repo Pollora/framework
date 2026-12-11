@@ -389,12 +389,16 @@ class BlockRegistrar implements BlockRegistrarInterface
         $deps = $field === 'editorScript' ? $this->editorScriptDependencies($viteManager, isset($metadata['render'])) : [];
 
         if ($viteManager->isRunningHot()) {
-            wp_register_script($handle, $viteManager->asset($entryPoint), $deps, null, true);
-            $this->addModuleTypeAttribute($handle);
+            $src = $viteManager->asset($entryPoint);
+
+            if ($src !== '') {
+                wp_register_script($handle, $src, $deps, null, true);
+                $this->addModuleTypeAttribute($handle);
+            }
         } else {
             $urls = $viteManager->getAssetUrls([$entryPoint]);
 
-            if (! empty($urls['js'])) {
+            if (! empty($urls['js']) && $urls['js'][0] !== '') {
                 wp_register_script($handle, $urls['js'][0], $deps, null, true);
                 $this->addModuleTypeAttribute($handle);
             }
@@ -419,15 +423,15 @@ class BlockRegistrar implements BlockRegistrarInterface
      * A block rendered on the server also depends on the framework's editor
      * runtime, which its generated edit and save call.
      *
-     * @return list<string>
+     * @return list<non-empty-string>
      */
     private function editorScriptDependencies(ViteManagerInterface $viteManager, bool $isRenderedOnServer = false): array
     {
-        return array_values(array_unique([
+        return array_values(array_filter(array_unique([
             ...self::DEFAULT_EDITOR_DEPS,
             ...($isRenderedOnServer ? [self::EDITOR_RUNTIME_HANDLE] : []),
             ...$this->builtEditorDependencies($viteManager),
-        ]));
+        ]), static fn (string $dependency): bool => $dependency !== ''));
     }
 
     /**
@@ -650,6 +654,8 @@ class BlockRegistrar implements BlockRegistrarInterface
      * so that register_block_type() finds our pre-registered handles.
      *
      * Example: "acme/hero-banner" + "editorScript" => "acme-hero-banner-editor-script"
+     *
+     * @return non-empty-string
      */
     private function buildHandle(string $blockName, string $field): string
     {

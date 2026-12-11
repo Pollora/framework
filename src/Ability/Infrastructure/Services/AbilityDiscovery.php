@@ -67,6 +67,10 @@ final class AbilityDiscovery implements DiscoveryInterface
         try {
             $className = $structure->namespace.'\\'.$structure->name;
 
+            if (! class_exists($className)) {
+                return;
+            }
+
             $attributes = (new \ReflectionClass($className))->getAttributes(Ability::class);
 
             if ($attributes === []) {

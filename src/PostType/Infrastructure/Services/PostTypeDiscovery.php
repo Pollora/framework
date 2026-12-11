@@ -337,7 +337,13 @@ final class PostTypeDiscovery implements ConfigurableDiscoveryInterface, Discove
         $attributeInstance = $attribute->newInstance();
 
         if ($attributeInstance instanceof ConfiguresArgumentsWithMethod) {
-            $config->replaceArgs($attributeInstance->configureArguments($config->withArgs(), [new $method->class, $method->getName()]));
+            $callback = [new $method->class, $method->getName()];
+
+            if (! is_callable($callback)) {
+                throw new \LogicException(sprintf('The method %s::%s() of the attribute must be public.', $method->class, $method->getName()));
+            }
+
+            $config->replaceArgs($attributeInstance->configureArguments($config->withArgs(), $callback));
 
             return;
         }

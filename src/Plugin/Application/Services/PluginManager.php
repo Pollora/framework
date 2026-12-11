@@ -158,7 +158,7 @@ class PluginManager
         }
 
         // Fall back to configuration or WordPress default location
-        return rtrim((string) $this->app['config']->get('plugin.path', public_path('content/plugins')), '/');
+        return rtrim((string) $this->app->get('config')->get('plugin.path', public_path('content/plugins')), '/');
     }
 
     /**

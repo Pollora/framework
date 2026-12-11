@@ -139,11 +139,14 @@ final class AjaxDiscovery implements DiscoveryInterface
         }
 
         $instance = $this->getInstanceFromPool($className);
+        $handler = [$instance, $methodName];
 
-        $action = $this->ajaxFactory->listen(
-            $ajax->action,
-            [$instance, $methodName],
-        );
+        if (! is_callable($handler)) {
+            // Fail early: WordPress would only find out when the action is requested.
+            throw new \InvalidArgumentException(sprintf('the #[Ajax] method %s::%s() must be public', $className, $methodName));
+        }
+
+        $action = $this->ajaxFactory->listen($ajax->action, $handler);
 
         try {
             $ajax->access->applyTo($action);
