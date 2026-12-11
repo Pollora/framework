@@ -80,7 +80,7 @@ class Translater
      * Recursively translate nested array values by key.
      *
      * @param  array<int, string>  $keys  The array of keys to traverse
-     * @param  array<string, mixed>  $item  Reference to the item array being modified
+     * @param  array<array-key, mixed>  $item  Reference to the item array being modified
      */
     protected function recursiveTranslateByKey(array $keys, array &$item): void
     {
@@ -99,7 +99,7 @@ class Translater
             if ($keys === []) {
                 // Last key reached, perform the translation
                 $item[$currentKey] = $this->translateItem($item[$currentKey]);
-            } else {
+            } elseif (is_array($item[$currentKey])) {
                 // Keep traversing through the nested arrays
                 $this->recursiveTranslateByKey($keys, $item[$currentKey]);
             }
@@ -109,7 +109,7 @@ class Translater
     /**
      * Recursively translate all values in an array.
      *
-     * @param  array<string, mixed>  $item  Reference to the item being translated
+     * @param  array<array-key, mixed>  $item  Reference to the item being translated
      */
     protected function recursiveTranslate(&$item): void
     {

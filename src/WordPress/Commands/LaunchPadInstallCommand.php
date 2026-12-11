@@ -14,6 +14,7 @@ use Pollora\Services\WordPress\Installation\DTO\InstallationConfig;
 use Pollora\Services\WordPress\Installation\InstallationService;
 use Pollora\Services\WordPress\Installation\SaltsService;
 use Pollora\Services\WordPress\Installation\WordPressInstallationException;
+use Pollora\Support\Domain\Value;
 use Pollora\WordPress\AppUrl;
 use Pollora\WordPress\SqliteIntegration;
 use Symfony\Component\Process\Process;
@@ -247,7 +248,7 @@ class LaunchPadInstallCommand extends Command
 
         $config = $this->input->isInteractive()
             ? InstallationConfig::fromPrompts(...$options)
-            : InstallationConfig::withDefaults($this->projectName(), config('app.url'), ...$options);
+            : InstallationConfig::withDefaults($this->projectName(), Value::nullableString(config('app.url')), ...$options);
 
         $this->installationService->install($config);
 
@@ -276,7 +277,7 @@ class LaunchPadInstallCommand extends Command
      */
     private function projectName(): string
     {
-        $host = AppUrl::host((string) config('app.url'));
+        $host = AppUrl::host(Value::string(config('app.url')));
 
         if (is_string($host) && str_contains($host, '.')) {
             return explode('.', $host)[0];
