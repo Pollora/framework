@@ -219,7 +219,7 @@ class WidgetEventDispatcher extends AbstractEventDispatcher
     {
         global $wp_widget_factory;
 
-        if (in_array(preg_match('/^(.+)-(\d+)$/', $widgetId, $matches), [0, false], true)) {
+        if (preg_match('/^(.+)-(\d+)$/', $widgetId, $matches) !== 1) {
             return null;
         }
 
@@ -241,7 +241,7 @@ class WidgetEventDispatcher extends AbstractEventDispatcher
      */
     protected function getWidgetTitle(string $widgetId): ?string
     {
-        if (in_array(preg_match('/^(.+)-(\d+)$/', $widgetId, $matches), [0, false], true)) {
+        if (preg_match('/^(.+)-(\d+)$/', $widgetId, $matches) !== 1) {
             return null;
         }
 

@@ -60,7 +60,7 @@ class InstallerEventDispatcher extends AbstractEventDispatcher
 
         if ($action === 'install') {
             if ($type === 'plugin') {
-                $path = $upgrader->skin->result['destination_name'] ?? null;
+                $path = $this->destinationName($upgrader);
                 if (! $path) {
                     return;
                 }
@@ -75,10 +75,10 @@ class InstallerEventDispatcher extends AbstractEventDispatcher
                 $this->dispatch(PluginInstalled::class, [
                     'name' => $data['Name'],
                     'version' => $data['Version'],
-                    'slug' => $upgrader->result['destination_name'],
+                    'slug' => $path,
                 ]);
             } else {
-                $slug = $upgrader->skin->result['destination_name'] ?? null;
+                $slug = $this->destinationName($upgrader);
                 if (! $slug) {
                     return;
                 }
@@ -184,7 +184,7 @@ class InstallerEventDispatcher extends AbstractEventDispatcher
             }
         }
 
-        if ($deleteThemeCall === null) {
+        if (! isset($deleteThemeCall['args'][0])) {
             return;
         }
 
@@ -233,7 +233,9 @@ class InstallerEventDispatcher extends AbstractEventDispatcher
         $pluginsToDelete = [];
 
         foreach ((array) $plugins as $plugin) {
-            $pluginsToDelete[$plugin] = $_plugins[$plugin];
+            if (is_string($plugin) && isset($_plugins[$plugin])) {
+                $pluginsToDelete[$plugin] = $_plugins[$plugin];
+            }
         }
 
         // Store the plugins to delete for later use
@@ -269,6 +271,19 @@ class InstallerEventDispatcher extends AbstractEventDispatcher
         delete_option('pollora_plugins_to_delete');
 
         return $value;
+    }
+
+    /**
+     * The folder an install put the plugin or theme in, as the upgrader skin
+     * reports it; null when the install did not succeed.
+     */
+    private function destinationName(WP_Upgrader $upgrader): ?string
+    {
+        /** @var mixed $result Typed string|bool|WP_Error in the stubs, it is the array install_package() returns after an install */
+        $result = $upgrader->skin->result;
+        $name = is_array($result) ? ($result['destination_name'] ?? null) : null;
+
+        return is_string($name) && $name !== '' ? $name : null;
     }
 
     /**

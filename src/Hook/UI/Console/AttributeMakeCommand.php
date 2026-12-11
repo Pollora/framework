@@ -14,6 +14,7 @@ use Pollora\Attributes\Action;
 use Pollora\Attributes\Async;
 use Pollora\Attributes\Filter;
 use Pollora\Console\AbstractGeneratorCommand;
+use Pollora\Console\Exceptions\StubNotReadableException;
 use Symfony\Component\Console\Input\InputOption;
 
 /**
@@ -47,7 +48,13 @@ class AttributeMakeCommand extends AbstractGeneratorCommand
      */
     protected function getStub(): string
     {
-        return file_get_contents(__DIR__.'/stubs/hook-attribute.stub');
+        $stub = file_get_contents(__DIR__.'/stubs/hook-attribute.stub');
+
+        if ($stub === false) {
+            throw StubNotReadableException::for(__DIR__.'/stubs/hook-attribute.stub');
+        }
+
+        return $stub;
     }
 
     /**
@@ -160,6 +167,12 @@ class AttributeMakeCommand extends AbstractGeneratorCommand
         }
 
         $lastClosingBracePosition = strrpos($existingContent, '}');
+
+        if ($lastClosingBracePosition === false) {
+            $this->error(sprintf("The file '%s' has no closing brace to add the method before.", $path));
+
+            return;
+        }
 
         $newContent = substr($existingContent, 0, $lastClosingBracePosition)."\n".$content.substr($existingContent, $lastClosingBracePosition);
 

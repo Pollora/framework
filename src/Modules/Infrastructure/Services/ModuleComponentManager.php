@@ -86,7 +86,7 @@ class ModuleComponentManager
             if ($this->app->bound($serviceKey)) {
                 $instance = $this->app->make($serviceKey);
 
-                if (method_exists($instance, 'register')) {
+                if (is_object($instance) && method_exists($instance, 'register')) {
                     $instance->register();
                 }
             }

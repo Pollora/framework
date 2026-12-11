@@ -18,7 +18,8 @@ class WordPressThemeFeatureRegistrar implements ThemeFeatureRegistrarInterface
 
     public function registerSidebar(array|string $args): void
     {
-        \register_sidebar($args);
+        // register_sidebar() parses a query string itself; its stub only describes the array form
+        \register_sidebar(is_array($args) ? $args : \wp_parse_args($args));
     }
 
     public function addImageSize(int|string $name, mixed $width = 0, mixed $height = 0, mixed $crop = false): void

@@ -66,7 +66,7 @@ class AsyncServiceProvider extends ServiceProvider
 
         Async::setDefaults(
             tries: (int) $config->get('hooks.async.tries', 1),
-            backoff: (array) $config->get('hooks.async.backoff', [10, 60, 300]),
+            backoff: array_values(array_map(intval(...), (array) $config->get('hooks.async.backoff', [10, 60, 300]))),
             asUser: (bool) $config->get('hooks.async.as_user', false),
         );
 

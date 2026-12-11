@@ -151,7 +151,8 @@ class WordPressGuard implements StatefulGuard
      */
     public function loginUsingId(mixed $id, mixed $remember = false): ?Authenticatable
     {
-        if ($user = User::find($id)) {
+        // An array of IDs finds a collection, which is no user to log in
+        if (($user = User::find($id)) instanceof User) {
             $this->login($user, $remember);
 
             return $user;
@@ -168,7 +169,7 @@ class WordPressGuard implements StatefulGuard
      */
     public function onceUsingId(mixed $id): bool
     {
-        if ($user = User::find($id)) {
+        if (($user = User::find($id)) instanceof User) {
             wp_set_current_user($user->ID);
             $this->setUser($user);
 

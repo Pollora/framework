@@ -11,6 +11,7 @@ use Illuminate\Contracts\Console\PromptsForMissingInput;
 use Pollora\Console\Concerns\PromptsForMissingOption;
 use Pollora\Console\Concerns\ReplacesExistingDirectory;
 use Pollora\Console\Contracts\PromptsForMissingOption as PromptsForMissingOptionContract;
+use Pollora\Console\Support\ConsoleInput;
 use Pollora\Modules\Infrastructure\Services\ModuleScaffolderService;
 use Pollora\Support\NpmRunner;
 use Pollora\Theme\Application\Services\ThemeAvailability;
@@ -61,7 +62,7 @@ class MakeThemeCommand extends BaseThemeCommand implements PromptsForMissingInpu
     public function handle(ModuleScaffolderService $scaffolder): int
     {
         $this->scaffolder = $scaffolder;
-        $this->theme = $this->makeTheme($this->argument('name'));
+        $this->theme = $this->makeTheme(ConsoleInput::string($this->argument('name')));
 
         if (! $this->validateThemeName() || ! $this->canGenerateTheme()) {
             return self::FAILURE;
@@ -77,7 +78,7 @@ class MakeThemeCommand extends BaseThemeCommand implements PromptsForMissingInpu
             basePath: $this->getThemesPath(),
             targetPath: $this->theme->getBasePath(),
             replacements: $this->getReplacements(),
-            version: $this->option('repo-version'),
+            version: ConsoleInput::nullableString($this->option('repo-version')),
             output: $this->getOutput(),
             removeDirs: ['bin'],
         );
@@ -125,7 +126,7 @@ class MakeThemeCommand extends BaseThemeCommand implements PromptsForMissingInpu
      */
     protected function validateThemeName(): bool
     {
-        $message = $this->validateNameFormat($this->argument('name'));
+        $message = $this->validateNameFormat(ConsoleInput::string($this->argument('name')));
         if ($message !== null) {
             $this->error($message);
 
@@ -226,7 +227,7 @@ class MakeThemeCommand extends BaseThemeCommand implements PromptsForMissingInpu
             return;
         }
 
-        $requirements = json_decode(file_get_contents($requirementsFile), true);
+        $requirements = json_decode((string) file_get_contents($requirementsFile), true);
         $composerPackages = $requirements['composer'] ?? [];
 
         if (empty($composerPackages)) {
@@ -256,6 +257,8 @@ class MakeThemeCommand extends BaseThemeCommand implements PromptsForMissingInpu
 
         $this->info('Installing Composer packages...');
 
+        // multiselect() gives back the option keys, which PHP turns into ints when they look like one
+        $selected = array_values(array_map(strval(...), $selected));
         $command = ['composer', 'require', '-W', ...$selected];
         $process = new Process($command, base_path());
         $process->setTimeout(300);
@@ -433,7 +436,7 @@ class MakeThemeCommand extends BaseThemeCommand implements PromptsForMissingInpu
         }
 
         // Fallback: scan top-level PHP files for the Plugin Name header
-        foreach (glob($pluginDir.'/*.php') as $file) {
+        foreach (glob($pluginDir.'/*.php') ?: [] as $file) {
             if ($this->isPluginFile($file)) {
                 return $slug.'/'.basename($file);
             }
@@ -664,8 +667,10 @@ class MakeThemeCommand extends BaseThemeCommand implements PromptsForMissingInpu
      */
     protected function promptForRepository(): ?string
     {
-        if ($this->option('repository')) {
-            return $this->option('repository');
+        $repository = ConsoleInput::nullableString($this->option('repository'));
+
+        if ($repository) {
+            return $repository;
         }
 
         $choice = select(

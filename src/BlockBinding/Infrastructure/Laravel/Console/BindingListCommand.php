@@ -86,7 +86,7 @@ class BindingListCommand extends Command
         foreach ($groups as $subtype => $items) {
             foreach ($items as $item) {
                 $line = [
-                    'args' => implode(', ', array_map(static fn (string $name, string $value): string => sprintf('%s: %s', $name, $value), array_keys($item['args']), $item['args'])),
+                    'args' => implode(', ', array_map(static fn (int|string $name, mixed $value): string => sprintf('%s: %s', $name, is_scalar($value) ? $value : get_debug_type($value)), array_keys($item['args']), $item['args'])),
                     'label' => $item['label'],
                     'for' => (string) $subtype,
                 ];

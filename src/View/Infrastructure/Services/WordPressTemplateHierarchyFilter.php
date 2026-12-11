@@ -21,6 +21,17 @@ use Pollora\View\Domain\Contracts\TemplateHierarchyFilterInterface;
  */
 class WordPressTemplateHierarchyFilter implements TemplateHierarchyFilterInterface
 {
+    /**
+     * Subdirectory levels of a theme root read for page templates, as WordPress reads them.
+     */
+    private const int THEME_ROOT_DEPTH = 1;
+
+    /**
+     * Never entered: a theme's `node_modules` alone can hold over 100,000 files. `vendor` is not listed, as
+     * `resources/views/vendor` holds the views an application overrides.
+     */
+    private const array SKIPPED_DIRECTORY_NAMES = ['node_modules'];
+
     public function __construct(
         private readonly TemplateFinderInterface $templateFinder,
         private readonly ResolveBladeTemplateUseCase $resolveBladeTemplateUseCase,
@@ -124,7 +135,7 @@ class WordPressTemplateHierarchyFilter implements TemplateHierarchyFilterInterfa
     /**
      * Get Blade theme templates with Template Name headers.
      *
-     * Scans view paths for .blade.php files containing a
+     * Scans the view paths for .blade.php files containing a
      * {{-- Template Name: ... --}} header (WordPress convention).
      *
      * @param  string  $postType  Post type to get templates for
@@ -144,12 +155,20 @@ class WordPressTemplateHierarchyFilter implements TemplateHierarchyFilterInterfa
 
         /** @var FileViewFinder $viewFinder */
         $viewFinder = $this->viewFinder;
-        foreach ($viewFinder->getPaths() as $viewPath) {
-            if (! is_dir($viewPath)) {
-                continue;
-            }
+        $viewPaths = $this->existingViewPaths($viewFinder->getPaths());
 
-            $this->scanDirectoryForTemplates($viewPath, $viewPath, $allTemplates);
+        // Last to first, so the path the view finder reads first wins a relative path both hold, as it does when
+        // the template is rendered (the active theme over its parent).
+        foreach (array_reverse($viewPaths) as $viewPath) {
+            $otherViewPaths = array_values(array_diff($viewPaths, [$viewPath]));
+
+            $this->scanDirectoryForTemplates(
+                $viewPath,
+                $viewPath,
+                $allTemplates,
+                $otherViewPaths,
+                $this->isThemeRoot($viewPath) ? self::THEME_ROOT_DEPTH : -1,
+            );
         }
 
         // Filter by post type
@@ -175,17 +194,71 @@ class WordPressTemplateHierarchyFilter implements TemplateHierarchyFilterInterfa
     }
 
     /**
-     * Scan a directory recursively for Blade templates with Template Name headers.
+     * The existing view paths, each once: a path registered twice, or under two spellings, is read once.
+     *
+     * @param  array<int, string>  $paths
+     * @return array<int, string> Real paths, in the view finder's order
+     */
+    private function existingViewPaths(array $paths): array
+    {
+        $existing = [];
+
+        foreach ($paths as $path) {
+            $real = is_dir($path) ? realpath($path) : false;
+
+            if ($real !== false && ! in_array($real, $existing, true)) {
+                $existing[] = $real;
+            }
+        }
+
+        return $existing;
+    }
+
+    /**
+     * A theme registers its root as a view path for the PHP stubs WordPress needs. Its `style.css` tells it apart.
+     */
+    private function isThemeRoot(string $path): bool
+    {
+        return is_file($path.DIRECTORY_SEPARATOR.'style.css');
+    }
+
+    /**
+     * Scan a directory for Blade templates with Template Name headers.
+     *
+     * A theme root is read as WordPress reads it for page templates: its files and one level of subdirectories.
+     * Walking it all would read its `node_modules`, and list a second time the templates of its `resources/views`,
+     * which is a view path of its own.
      *
      * @param  string  $directory  Directory to scan
      * @param  string  $basePath  Base path for relative path calculation
      * @param  array<string, array{name: string, post_types: array<string>}>  $templates  Collected templates
+     * @param  array<int, string>  $skippedDirectories  Real paths not to enter (the other view paths)
+     * @param  int  $maxDepth  Subdirectory levels to enter, -1 for all
      */
-    private function scanDirectoryForTemplates(string $directory, string $basePath, array &$templates): void
-    {
-        $iterator = new \RecursiveIteratorIterator(
-            new \RecursiveDirectoryIterator($directory, \FilesystemIterator::SKIP_DOTS)
+    private function scanDirectoryForTemplates(
+        string $directory,
+        string $basePath,
+        array &$templates,
+        array $skippedDirectories = [],
+        int $maxDepth = -1,
+    ): void {
+        $directories = new \RecursiveCallbackFilterIterator(
+            new \RecursiveDirectoryIterator($directory, \FilesystemIterator::SKIP_DOTS),
+            static function (\SplFileInfo $file) use ($skippedDirectories): bool {
+                if (! $file->isDir()) {
+                    return true;
+                }
+
+                if (in_array($file->getFilename(), self::SKIPPED_DIRECTORY_NAMES, true)) {
+                    return false;
+                }
+
+                return ! in_array($file->getRealPath(), $skippedDirectories, true);
+            }
         );
+
+        $iterator = new \RecursiveIteratorIterator($directories);
+        $iterator->setMaxDepth($maxDepth);
 
         foreach ($iterator as $file) {
             if (! $file->isFile()) {

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Pollora\Foundation\Console\Commands\Concerns;
 
 use InvalidArgumentException;
+use Pollora\Console\Support\ConsoleInput;
 use Symfony\Component\Console\Input\InputOption;
 
 trait HasPathSupport
@@ -14,7 +15,7 @@ trait HasPathSupport
     /**
      * Get the console command options for path support.
      *
-     * @return array<int, array<int, mixed>> The path-related command options
+     * @return list<array{0: non-empty-string, 1: null, 2: int<0, 31>, 3: string}> The path-related command options
      */
     protected function getPathOptions(): array
     {
@@ -30,7 +31,7 @@ trait HasPathSupport
      */
     protected function getPathOption(): ?string
     {
-        return $this->option(static::PATH_OPTION);
+        return ConsoleInput::nullableString($this->option(static::PATH_OPTION));
     }
 
     /**

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Pollora\Foundation\Console\Commands\Concerns;
 
+use Pollora\Console\Support\ConsoleInput;
+
 trait HasNameSupport
 {
     const NAME_OPTION = 'name';
@@ -15,6 +17,6 @@ trait HasNameSupport
      */
     protected function getNameInput(): string
     {
-        return trim($this->argument(static::NAME_OPTION));
+        return trim(ConsoleInput::string($this->argument(static::NAME_OPTION)));
     }
 }

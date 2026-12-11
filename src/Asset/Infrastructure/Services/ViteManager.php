@@ -168,7 +168,13 @@ class ViteManager implements ViteManagerInterface
     {
         // Laravel's Vite is a singleton: configuring it in place would switch the hot file
         // and build directory of every other container (theme, plugins, blocks) to this one
-        $this->vite = (clone ViteFacade::getFacadeRoot())
+        $vite = ViteFacade::getFacadeRoot();
+
+        if (! $vite instanceof Vite) {
+            throw new \LogicException(sprintf('The Vite facade must resolve to %s, %s given.', Vite::class, get_debug_type($vite)));
+        }
+
+        $this->vite = (clone $vite)
             ->useHotFile($this->container->getHotFile())
             ->useBuildDirectory($this->container->getBuildDirectory())
             ->useManifestFilename($this->container->getManifestPath());
