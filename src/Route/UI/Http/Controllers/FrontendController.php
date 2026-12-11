@@ -145,18 +145,32 @@ class FrontendController
      */
     protected function renderNotFound(): Response
     {
-        if (View::exists('errors.404')) {
-            return response(View::make('errors.404'), Response::HTTP_NOT_FOUND);
+        $response = $this->notFoundView('errors.404');
+
+        if ($response instanceof Response) {
+            return $response;
         }
 
         // Register Laravel's built-in error view paths (same mechanism as the exception handler)
         (new RegisterErrorViewPaths)();
 
-        if (View::exists('errors::404')) {
-            return response(View::make('errors::404'), Response::HTTP_NOT_FOUND);
+        return $this->notFoundView('errors::404') ?? response('Not Found', Response::HTTP_NOT_FOUND);
+    }
+
+    /**
+     * Render $view with a 404 status when the view finder knows it.
+     *
+     * `errors.404` belongs to the application and `errors::404` to Laravel, so
+     * neither is known to the package's own view finder: the name is checked at
+     * runtime with View::exists() instead.
+     */
+    private function notFoundView(string $view): ?Response
+    {
+        if (! View::exists($view)) {
+            return null;
         }
 
-        return response('Not Found', Response::HTTP_NOT_FOUND);
+        return response(View::make($view), Response::HTTP_NOT_FOUND);
     }
 
     /**
