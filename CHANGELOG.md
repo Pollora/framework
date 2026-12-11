@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **A post type or taxonomy whose `configuring()` method sets some labels keeps the other labels its attributes give.** The discovery merged the two sets of labels, then replaced the result with the labels of `configuring()` alone when it merged the other arguments: the labels Pollora generates from the singular and plural names, and those of `#[Labels]`, were dropped, and WordPress fell back to its own ("Posts", "Tags"). The labels set in `configuring()` still win over the attributes'.
 - **`LaravelPluginModule` and `LaravelThemeModule` say that the Laravel application is needed for their cached services path.** Built with a bare container, `getCachedServicesPath()` stopped on "Call to undefined method getCachedServicesPath()"; it now throws a `LogicException` that names the plugin or theme and the container given. Nothing changes with the application, which is what the framework passes.
 - **`Auth::once()` with the `wp` guard returns `false` instead of throwing a `TypeError` when WordPress accepts the credentials of a user the `User` model cannot find** (the model reading another connection or table prefix than WordPress). `attempt()` already returned `false` in that case.
 
