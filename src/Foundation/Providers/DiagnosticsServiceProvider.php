@@ -74,7 +74,10 @@ class DiagnosticsServiceProvider extends ServiceProvider
                 return;
             }
 
-            if (RequestDiagnostics::acceptsHtmlComment(headers_list(), http_response_code())) {
+            // Without an argument http_response_code() gives the status, or false outside a web server.
+            $status = http_response_code();
+
+            if (RequestDiagnostics::acceptsHtmlComment(headers_list(), is_int($status) ? $status : false)) {
                 echo RequestDiagnostics::htmlComment($this->report($diagnostics, $start));
             }
         }, PHP_INT_MAX);

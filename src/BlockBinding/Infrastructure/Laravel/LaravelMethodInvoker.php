@@ -17,6 +17,12 @@ final readonly class LaravelMethodInvoker implements MethodInvokerInterface
 
     public function call(object $instance, string $method, array $parameters): mixed
     {
-        return $this->container->call([$instance, $method], $parameters);
+        $callback = [$instance, $method];
+
+        if (! is_callable($callback)) {
+            throw new \BadMethodCallException(sprintf('%s::%s() is not a public method.', $instance::class, $method));
+        }
+
+        return $this->container->call($callback, $parameters);
     }
 }

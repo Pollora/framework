@@ -89,6 +89,11 @@ class WordPressPatternDataExtractor implements PatternDataExtractorInterface
     {
         $viewName = Str::replaceLast(PatternConstants::PATTERN_FILE_EXTENSION, '', Str::after($file, 'views/'));
 
-        return View::exists($viewName) ? View::make($viewName)->render() : null;
+        if (! View::exists($viewName)) {
+            return null;
+        }
+
+        /** @var view-string $viewName View::exists() found it */
+        return View::make($viewName)->render();
     }
 }

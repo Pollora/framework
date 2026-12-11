@@ -335,12 +335,12 @@ class ModuleDownloader
             throw ModuleException::tagListUnavailable($this->repository, 'the answer is not a list of tags');
         }
 
-        return array_map(
+        return array_values(array_map(
             fn (mixed $tag): string => is_object($tag) && is_string($tag->name ?? null)
                 ? $tag->name
                 : throw ModuleException::tagListUnavailable($this->repository, 'the answer is not a list of tags'),
             $tags
-        );
+        ));
     }
 
     /**

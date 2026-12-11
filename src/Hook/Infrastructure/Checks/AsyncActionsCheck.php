@@ -100,7 +100,7 @@ final readonly class AsyncActionsCheck implements CheckInterface
 
         $warnings = [...$warnings, ...$this->connectionProblems(), ...$this->unprocessed(array_values(array_unique($used)))];
 
-        $lines = static fn (array $problems): array => array_map(static fn (array $problem): string => $problem[0], $problems);
+        $lines = static fn (array $problems): array => array_values(array_map(static fn (array $problem): string => $problem[0], $problems));
 
         if ($errors !== []) {
             return CheckResult::error(sprintf('%d asynchronous action problem(s) that change how handlers run.', count($errors)), [...$lines($errors), ...$lines($warnings)], $errors[0][1]);

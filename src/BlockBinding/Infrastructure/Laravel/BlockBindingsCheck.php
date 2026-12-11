@@ -90,7 +90,7 @@ final readonly class BlockBindingsCheck implements CheckInterface
     }
 
     /**
-     * @param  array<int, array<string, mixed>>  $blocks
+     * @param  array<array-key, array<string, mixed>>  $blocks
      * @param  list<string>  $errors
      * @param  list<string>  $warnings
      */

@@ -74,7 +74,7 @@ final class DiscoveryClearCommand extends Command
      */
     private function clearSpatieCache(object $engine): void
     {
-        if (! method_exists($engine, 'getCacheDriver')) {
+        if (! method_exists($engine, 'getCacheDriver') || ! method_exists($engine, 'getLocations')) {
             $this->line('    <comment>Spatie cache driver not available</comment>');
 
             return;
@@ -88,7 +88,7 @@ final class DiscoveryClearCommand extends Command
             return;
         }
 
-        if (! method_exists($cacheDriver, 'forget')) {
+        if (! is_object($cacheDriver) || ! method_exists($cacheDriver, 'forget')) {
             $this->line('    <comment>Cache driver does not support clearing</comment>');
 
             return;

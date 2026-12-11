@@ -200,7 +200,7 @@ class ThemeManager implements ThemeService
 
     protected function getThemesPath(): string
     {
-        return rtrim((string) $this->app['config']->get('theme.path', base_path('themes')), '/');
+        return rtrim((string) $this->app->make('config')->get('theme.path', base_path('themes')), '/');
     }
 
     public function active(): ?string

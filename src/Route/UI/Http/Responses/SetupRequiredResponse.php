@@ -56,6 +56,7 @@ class SetupRequiredResponse
         // The application's errors/503 view, else Laravel's own
         foreach (['errors.503', 'errors::503'] as $view) {
             if (View::exists($view)) {
+                /** @var view-string $view View::exists() found it */
                 return response(View::make($view), Response::HTTP_SERVICE_UNAVAILABLE);
             }
         }

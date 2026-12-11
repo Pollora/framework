@@ -11,6 +11,7 @@ use Illuminate\Contracts\Filesystem\Factory;
 use League\Flysystem\Filesystem;
 use League\Flysystem\FilesystemOperator;
 use League\Flysystem\Local\LocalFilesystemAdapter;
+use Pollora\Console\Support\ConsoleInput;
 use Pollora\Media\Application\Services\MediaMigrator;
 use Pollora\Media\Domain\Exceptions\MediaDiskException;
 use Pollora\Media\Domain\Models\MediaConfig;
@@ -51,7 +52,7 @@ class MediaMigrateCommand extends Command
         $this->components->info(sprintf('%s %d file(s); %d already there; %d left out; %d failed.', $execute ? 'Copied' : 'Would copy', count($report->copied), count($report->skipped), count($report->excluded), count($report->failed)));
 
         if ($this->option('replace-urls')) {
-            $old = (string) ($this->option('old-url') ?: rtrim((string) config('app.url'), '/').'/content/uploads');
+            $old = ConsoleInput::nullableString($this->option('old-url')) ?: rtrim((string) config('app.url'), '/').'/content/uploads';
 
             foreach ((new UrlReplacement($GLOBALS['wpdb']))->replace(rtrim($old, '/'), $config->url, ! $execute) as $where => $count) {
                 $this->components->twoColumnDetail($where, sprintf('%s %d row(s)', $execute ? 'replaced' : 'would replace', $count));

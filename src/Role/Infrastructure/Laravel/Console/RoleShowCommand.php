@@ -7,6 +7,7 @@ namespace Pollora\Role\Infrastructure\Laravel\Console;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
+use Pollora\Console\Support\ConsoleInput;
 use Pollora\Role\Application\Services\RoleReference;
 use Pollora\Role\Application\Services\RoleRegistry;
 use Pollora\Role\Domain\Models\RoleDefinition;
@@ -28,7 +29,7 @@ class RoleShowCommand extends Command
             return self::FAILURE;
         }
 
-        $slug = RoleReference::slug((string) $this->argument('role'));
+        $slug = RoleReference::slug(ConsoleInput::string($this->argument('role')));
         $roles = \wp_roles()->roles;
         $role = $roles[$slug] ?? null;
 

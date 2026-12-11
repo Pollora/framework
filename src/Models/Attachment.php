@@ -173,6 +173,6 @@ class Attachment extends \Pollora\Colt\Model\Attachment
     {
         $uploadDir = wp_upload_dir();
 
-        return $uploadDir[$type];
+        return (string) $uploadDir[$type];
     }
 }

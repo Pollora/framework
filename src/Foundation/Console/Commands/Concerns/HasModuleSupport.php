@@ -6,6 +6,7 @@ namespace Pollora\Foundation\Console\Commands\Concerns;
 
 use Illuminate\Container\Container;
 use Illuminate\Support\Str;
+use Pollora\Console\Support\ConsoleInput;
 use Symfony\Component\Console\Input\InputOption;
 use Throwable;
 
@@ -36,7 +37,7 @@ trait HasModuleSupport
      */
     protected function getModuleName(): ?string
     {
-        return $this->option(static::MODULE_OPTION);
+        return ConsoleInput::nullableString($this->option(static::MODULE_OPTION));
     }
 
     /**
@@ -58,7 +59,8 @@ trait HasModuleSupport
             return '';
         }
 
-        $modulePath = $this->findModule($moduleName)?->getPath();
+        $module = $this->findModule($moduleName);
+        $modulePath = $module !== null && method_exists($module, 'getPath') ? $module->getPath() : null;
 
         if (is_string($modulePath) && $modulePath !== '') {
             return rtrim($modulePath, '/');
@@ -155,7 +157,7 @@ trait HasModuleSupport
     /**
      * Get the module configuration.
      *
-     * @return array<mixed>
+     * @return array{}|array{type: string, path: string, namespace: string, source_path: string, source_namespace: string} Empty without the module option
      */
     protected function resolveModuleLocation(): array
     {
