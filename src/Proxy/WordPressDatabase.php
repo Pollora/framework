@@ -27,7 +27,7 @@ class WordPressDatabase extends wpdb
     /**
      * Database connection handler (PDO instance from Laravel's connection).
      *
-     * @var \mysqli|false|null
+     * @var \PDO|\mysqli|false|null
      */
     public $dbh;
 

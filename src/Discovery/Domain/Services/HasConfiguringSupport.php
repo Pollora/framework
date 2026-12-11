@@ -59,8 +59,8 @@ trait HasConfiguringSupport
 
             return $entity;
 
-        } catch (\ReflectionException|\Throwable $e) {
-            $this->logger?->error(sprintf('Failed to process configuring for %s', $className), ['exception' => $e]);
+        } catch (\Throwable $throwable) {
+            $this->logger?->error(sprintf('Failed to process configuring for %s', $className), ['exception' => $throwable]);
 
             return null;
         }
@@ -80,13 +80,14 @@ trait HasConfiguringSupport
         // Get the args built from entity properties via ArgumentHelper
         $entityArgs = $configuredEntity->getArgs() ?? [];
 
-        // For labels, do a smart merge: use configuring labels as base, add missing ones from attributes
-        if (isset($entityArgs['labels']) && isset($attributeArgs['labels'])) {
-            $attributeArgs['labels'] = array_merge($attributeArgs['labels'], $entityArgs['labels']);
-        }
-
-        // Merge other args with configuring() taking priority
+        // Merge the args with configuring() taking priority
         $finalArgs = array_merge($attributeArgs, $entityArgs);
+
+        // For labels, do a smart merge: use configuring labels as base, add missing ones from attributes.
+        // After the merge above, which would otherwise replace the attribute's labels as a whole.
+        if (isset($entityArgs['labels']) && isset($attributeArgs['labels'])) {
+            $finalArgs['labels'] = array_merge($attributeArgs['labels'], $entityArgs['labels']);
+        }
 
         $configuredEntity->setRawArgs($finalArgs);
     }
