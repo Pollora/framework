@@ -13,7 +13,7 @@ final class ConfiguringProbeEntity
     public array $raw = [];
 
     /** @param  array<string, mixed>  $args */
-    public function __construct(private array $args = []) {}
+    public function __construct(private readonly array $args = []) {}
 
     /** @return array<string, mixed> */
     public function getArgs(): array
@@ -31,14 +31,14 @@ final class ConfiguringProbeEntity
 /** A class whose configuring() fails. */
 final class FailingConfiguringProbe
 {
-    public function configuring(object $entity): void
+    public function configuring(): never
     {
         throw new RuntimeException('cannot configure');
     }
 }
 
-/** The trait, as a discovery uses it. */
-final class ConfiguringProbeDiscovery
+/** The trait, as a discovery uses it (not final: the trait calls the protected methods below with its own signature). */
+class ConfiguringProbeDiscovery
 {
     use HasConfiguringSupport;
 

@@ -304,6 +304,7 @@ describe('discovery:clear', function (): void {
     it('prints each step of clearing an enabled cache, and no warning', function (): void {
         $engine = new InstrumentedFakeDiscoveryEngine(new ForgettingDiscoverCacheDriver);
         $engine->locations = [new DiscoveryLocation('Tests\\', '/some/path')];
+
         $this->app->instance(DiscoveryManager::class, realDiscoveryManager($engine));
 
         $exit = Artisan::call('discovery:clear');
