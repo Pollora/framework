@@ -77,7 +77,7 @@ class PluginListCommand extends Command
     /**
      * Get filtered and sorted plugins.
      *
-     * @return array Filtered and sorted plugin modules
+     * @return array<mixed> Filtered and sorted plugin modules
      */
     protected function getFilteredAndSortedPlugins(): array
     {
@@ -187,7 +187,7 @@ class PluginListCommand extends Command
     /**
      * Output plugins as table.
      *
-     * @param  array  $plugins  Plugin modules
+     * @param  array<mixed>  $plugins  Plugin modules
      */
     protected function outputAsTable(array $plugins): void
     {
@@ -212,7 +212,7 @@ class PluginListCommand extends Command
     /**
      * Output plugins as list.
      *
-     * @param  array  $plugins  Plugin modules
+     * @param  array<mixed>  $plugins  Plugin modules
      */
     protected function outputAsList(array $plugins): void
     {
@@ -237,7 +237,7 @@ class PluginListCommand extends Command
     /**
      * Output plugins as JSON.
      *
-     * @param  array  $plugins  Plugin modules
+     * @param  array<mixed>  $plugins  Plugin modules
      */
     protected function outputAsJson(array $plugins): void
     {
@@ -271,7 +271,7 @@ class PluginListCommand extends Command
     /**
      * Display summary information.
      *
-     * @param  array  $plugins  Plugin modules
+     * @param  array<mixed>  $plugins  Plugin modules
      */
     protected function displaySummary(array $plugins): void
     {
@@ -317,7 +317,7 @@ class PluginListCommand extends Command
     /**
      * Get active filters as array.
      *
-     * @return array Active filters
+     * @return array<mixed> Active filters
      */
     protected function getActiveFilters(): array
     {

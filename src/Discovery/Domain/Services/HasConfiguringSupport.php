@@ -32,7 +32,7 @@ trait HasConfiguringSupport
      * @param  string  $slug  The entity slug
      * @param  string|null  $singular  The singular name
      * @param  string|null  $plural  The plural name
-     * @param  array  $args  Additional arguments
+     * @param  array<string, mixed>  $args  Additional arguments
      * @param  int  $priority  Declaration priority
      * @param  ReflectionCacheInterface|null  $reflectionCache  Optional reflection cache
      * @return object|null The entity if configuring was called, null otherwise
@@ -75,7 +75,7 @@ trait HasConfiguringSupport
      * attribute-based configurations, giving priority to configuring() values.
      *
      * @param  object  $configuredEntity  The entity configured via configuring()
-     * @param  array  $attributeArgs  Arguments from attribute processing
+     * @param  array<string, mixed>  $attributeArgs  Arguments from attribute processing
      */
     protected function applySmartMerge(object $configuredEntity, array $attributeArgs): void
     {

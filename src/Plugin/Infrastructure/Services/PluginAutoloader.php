@@ -34,7 +34,7 @@ class PluginAutoloader extends ModuleAutoloader
     /**
      * Register autoloading for multiple plugins.
      *
-     * @param  array  $plugins  Array of plugin modules
+     * @param  array<mixed>  $plugins  Array of plugin modules
      */
     public function registerPlugins(array $plugins): void
     {
@@ -74,7 +74,7 @@ class PluginAutoloader extends ModuleAutoloader
     /**
      * Get all registered plugin namespaces.
      *
-     * @return array Array of plugin namespaces
+     * @return array<string, mixed> Registered plugin namespaces, as keys
      */
     public function getRegisteredPluginNamespaces(): array
     {

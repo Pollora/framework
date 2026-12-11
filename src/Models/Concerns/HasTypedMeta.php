@@ -184,6 +184,7 @@ trait HasTypedMeta
      * matches when one of its items does.
      *
      * @param  Builder<static>  $query
+     * @return Builder<static>
      *
      * @throws InvalidArgumentException When the meta is not declared or the operator is not supported
      */

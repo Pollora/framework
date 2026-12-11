@@ -40,7 +40,7 @@ class BlogEventDispatcher extends AbstractEventDispatcher
      * Handle blog creation.
      *
      * @param  WP_Site  $new_site  New site object
-     * @param  array  $args  Arguments for the initialization
+     * @param  array<string, mixed>  $args  Arguments for the initialization
      */
     public function handleWpInitializeSite(WP_Site $new_site, array $args): void
     {

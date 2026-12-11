@@ -96,6 +96,9 @@ class MenuEventDispatcher extends AbstractEventDispatcher
 
     /**
      * Process changes in menu locations.
+     *
+     * @param  array<string, int>  $old_locations  Menu ID by location before the change
+     * @param  array<string, int>  $new_locations  Menu ID by location after the change
      */
     private function processLocationChanges(array $old_locations, array $new_locations): void
     {

@@ -18,6 +18,8 @@ class UserDeleted extends UserEvent
 {
     /**
      * Constructor.
+     *
+     * @param  array<int, string>  $roles
      */
     public function __construct(
         WP_User $user,

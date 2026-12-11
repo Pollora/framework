@@ -18,6 +18,8 @@ class BlogCreated extends BlogEvent
 {
     /**
      * Constructor.
+     *
+     * @param  array<string, mixed>  $args
      */
     public function __construct(
         WP_Site $site,
