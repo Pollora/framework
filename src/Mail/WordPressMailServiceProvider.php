@@ -36,7 +36,7 @@ class WordPressMailServiceProvider extends ServiceProvider
     public function boot(Filter $filter): void
     {
         // Check if mail handling is enabled in the config (defaults to true if not set)
-        $enableMailHandling = $this->app['config']->get('wordpress.enable_mail_handling', true);
+        $enableMailHandling = $this->app->make('config')->get('wordpress.enable_mail_handling', true);
 
         // Only register filters if mail handling is enabled
         if (! $enableMailHandling) {
