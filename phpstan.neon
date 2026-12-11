@@ -8,6 +8,10 @@ parameters:
     bootstrapFiles:
         - phpstan-bootstrap.php
 
+    # WordPress's own types, widened where Pollora stores something else (reason in each stub).
+    stubFiles:
+        - phpstan-stubs/wpdb.stub
+
     treatPhpDocTypesAsCertain: false
 
     # Larastan only allows env() under config_path(). The configuration files of the
