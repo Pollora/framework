@@ -15,6 +15,7 @@ use Pollora\Attributes\Async;
 use Pollora\Attributes\Filter;
 use Pollora\Console\AbstractGeneratorCommand;
 use Pollora\Console\Exceptions\StubNotReadableException;
+use Pollora\Support\Domain\Value;
 use Symfony\Component\Console\Input\InputOption;
 
 /**
@@ -151,8 +152,8 @@ class AttributeMakeCommand extends AbstractGeneratorCommand
         $stubPath = $this->getUpdateStub();
         $stub = File::get($stubPath);
 
-        $hook = $this->getDefaultOption('hook');
-        $hookMethodName = $this->methodName((string) $hook);
+        $hook = Value::string($this->getDefaultOption('hook'));
+        $hookMethodName = $this->methodName($hook);
 
         $existingContent = File::get($path);
 
@@ -211,9 +212,9 @@ class AttributeMakeCommand extends AbstractGeneratorCommand
      */
     public function makeReplacements(string $stub): string
     {
-        $hook = $this->getDefaultOption('hook');
-        $priority = $this->getDefaultOption('priority');
-        $hookMethodName = $this->methodName((string) $hook);
+        $hook = Value::string($this->getDefaultOption('hook'));
+        $priority = Value::string($this->getDefaultOption('priority'));
+        $hookMethodName = $this->methodName($hook);
         $hookType = $this->type;
 
         $returnType = $hookType === 'Action' ? ': void' : '';
