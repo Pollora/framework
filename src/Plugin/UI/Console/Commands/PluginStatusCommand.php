@@ -131,7 +131,7 @@ class PluginStatusCommand extends Command
     /**
      * Get filtered plugins based on command options.
      *
-     * @return array Filtered plugin modules
+     * @return array<mixed> Filtered plugin modules
      */
     protected function getFilteredPlugins(): array
     {
@@ -159,7 +159,7 @@ class PluginStatusCommand extends Command
     /**
      * Display plugin details.
      *
-     * @param  array  $info  Plugin information
+     * @param  array<string, mixed>  $info  Plugin information
      */
     protected function displayPluginDetails(array $info): void
     {
@@ -193,7 +193,7 @@ class PluginStatusCommand extends Command
     /**
      * Display plugins summary.
      *
-     * @param  array  $plugins  Plugin modules
+     * @param  array<mixed>  $plugins  Plugin modules
      */
     protected function displayPluginsSummary(array $plugins): void
     {
@@ -212,7 +212,7 @@ class PluginStatusCommand extends Command
     /**
      * Display plugins in table format.
      *
-     * @param  array  $plugins  Plugin modules
+     * @param  array<mixed>  $plugins  Plugin modules
      */
     protected function displayPluginsTable(array $plugins): void
     {
@@ -238,7 +238,7 @@ class PluginStatusCommand extends Command
     /**
      * Display plugins with detailed information.
      *
-     * @param  array  $plugins  Plugin modules
+     * @param  array<mixed>  $plugins  Plugin modules
      */
     protected function displayPluginsDetailed(array $plugins): void
     {
@@ -276,7 +276,7 @@ class PluginStatusCommand extends Command
     /**
      * Output plugins as JSON.
      *
-     * @param  array  $plugins  Plugin modules
+     * @param  array<mixed>  $plugins  Plugin modules
      */
     protected function outputPluginsAsJson(array $plugins): void
     {
@@ -306,7 +306,7 @@ class PluginStatusCommand extends Command
     /**
      * Get status text for plugin.
      *
-     * @param  array  $info  Plugin information
+     * @param  array<string, mixed>  $info  Plugin information
      * @return string Status text
      */
     protected function getStatusText(array $info): string

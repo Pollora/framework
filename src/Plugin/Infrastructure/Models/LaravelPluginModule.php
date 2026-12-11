@@ -24,6 +24,8 @@ class LaravelPluginModule extends PluginModule
 {
     /**
      * Configurations that are delayed until WordPress is ready for translations.
+     *
+     * @var array<mixed>
      */
     protected array $delayedConfigs = [];
 
@@ -176,7 +178,7 @@ class LaravelPluginModule extends PluginModule
     /**
      * Get plugin service providers.
      *
-     * @return array Service providers array
+     * @return array<int, string> Service providers array
      */
     public function getProviders(): array
     {
@@ -186,7 +188,7 @@ class LaravelPluginModule extends PluginModule
     /**
      * Get plugin aliases.
      *
-     * @return array Aliases array
+     * @return array<string, string> Aliases array
      */
     public function getAliases(): array
     {
@@ -196,7 +198,7 @@ class LaravelPluginModule extends PluginModule
     /**
      * Get plugin files to load.
      *
-     * @return array Files array
+     * @return array<int, string> Files array
      */
     public function getFiles(): array
     {
