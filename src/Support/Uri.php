@@ -43,7 +43,7 @@ class Uri
     /**
      * Rebuilds a URL from its components.
      *
-     * @param  array  $parts  The URL components (scheme, host, port, path, query, fragment)
+     * @param  array<mixed>  $parts  The URL components (scheme, host, port, path, query, fragment)
      * @return string The rebuilt URL
      */
     protected function buildUrl(array $parts): string

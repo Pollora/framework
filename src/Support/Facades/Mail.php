@@ -14,7 +14,7 @@ use Pollora\Mail\Mailer;
  * Provides an interface to WordPress mailing system with Laravel-style syntax
  * and improved type safety.
  *
- * @method static SentMessage|null send(string|array $to, string $subject, string $message, string|array $headers = '', array $attachments = []) Send an email
+ * @method static SentMessage|null send(string|array<int, string> $to, string $subject, string $message, string|array<int, string> $headers = '', array<int, string> $attachments = []) Send an email
  *
  * @see Mailer
  */

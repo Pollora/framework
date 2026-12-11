@@ -24,13 +24,15 @@ abstract class AbstractRecursiveIterator implements RecursiveIterator
 
     /**
      * Collection of items to iterate over.
+     *
+     * @var Collection<array-key, mixed>
      */
     protected Collection $items;
 
     /**
      * Create a new recursive iterator instance.
      *
-     * @param  Collection|array  $items  Items to iterate over
+     * @param  Collection<array-key, mixed>|array<array-key, mixed>  $items  Items to iterate over
      */
     public function __construct(Collection|array $items)
     {
