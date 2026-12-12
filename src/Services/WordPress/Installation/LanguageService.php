@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Pollora\Services\WordPress\Installation;
 
 use Pollora\Services\WordPress\Installation\Exceptions\LanguageApiException;
+use Pollora\Support\Domain\Value;
 
 use function Laravel\Prompts\error;
 use function Laravel\Prompts\search;
@@ -115,7 +116,7 @@ class LanguageService
      */
     private function parseLanguagesResponse(string $response): array
     {
-        $data = json_decode($response, true);
+        $data = Value::array(json_decode($response, true));
         if (json_last_error() !== JSON_ERROR_NONE) {
             throw LanguageApiException::invalidResponse();
         }
@@ -126,11 +127,12 @@ class LanguageService
 
         $languages = ['en_US' => 'English (United States)'];
 
-        foreach ($data['translations'] as $translation) {
-            $languages[$translation['language']] = sprintf(
+        foreach (Value::array($data['translations']) as $translation) {
+            $translation = Value::array($translation);
+            $languages[Value::string($translation['language'] ?? '')] = sprintf(
                 '%s - %s',
-                $translation['english_name'],
-                $translation['native_name']
+                Value::string($translation['english_name'] ?? ''),
+                Value::string($translation['native_name'] ?? '')
             );
         }
 

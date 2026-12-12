@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Pollora\WordPress;
 
+use Pollora\Support\Domain\Value;
+
 /**
  * What Pollora knows about a WordPress network, and the few guard rails around it.
  *
@@ -69,7 +71,7 @@ final class Multisite
             return false;
         }
 
-        return (int) $site->blog_id === (int) $globals['blog_id'];
+        return Value::int($site->blog_id) === Value::int($globals['blog_id']);
     }
 
     /**

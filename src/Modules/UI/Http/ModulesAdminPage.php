@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Request;
 use Pollora\Modules\Application\Services\ModuleStates;
 use Pollora\Modules\Application\Services\ModuleVersions;
 use Pollora\Modules\Infrastructure\Activation\JsonStateConnector;
+use Pollora\Support\Domain\Value;
 use RuntimeException;
 
 /**
@@ -329,16 +330,16 @@ class ModulesAdminPage
      */
     private function requestedSwitch(array $request): array
     {
-        $toggle = isset($request['toggle']) ? sanitize_text_field(wp_unslash((string) $request['toggle'])) : '';
+        $toggle = isset($request['toggle']) ? sanitize_text_field(wp_unslash(Value::string($request['toggle']))) : '';
 
         if (preg_match('/^(enable|disable):(.+)$/D', $toggle, $matches) === 1) {
             return [$matches[1], [$matches[2]]];
         }
 
-        $action = isset($request['bulk_action']) ? sanitize_key((string) $request['bulk_action']) : '';
+        $action = isset($request['bulk_action']) ? sanitize_key(Value::string($request['bulk_action'])) : '';
         $modules = array_values(array_filter(array_map(
-            fn (mixed $module): string => sanitize_text_field(wp_unslash((string) $module)),
-            (array) ($request['modules'] ?? []),
+            fn (mixed $module): string => sanitize_text_field(wp_unslash(Value::string($module))),
+            Value::array($request['modules'] ?? []),
         )));
 
         return [in_array($action, ['enable', 'disable'], true) ? $action : null, $modules];
@@ -362,10 +363,10 @@ class ModulesAdminPage
 
         delete_transient($this->noticeKey());
 
-        printf('<div class="notice notice-%s is-dismissible">', esc_attr((string) $notice['type']));
+        printf('<div class="notice notice-%s is-dismissible">', esc_attr(Value::string($notice['type'] ?? '')));
 
-        foreach ((array) $notice['messages'] as $message) {
-            printf('<p>%s</p>', esc_html((string) $message));
+        foreach (Value::array($notice['messages'] ?? []) as $message) {
+            printf('<p>%s</p>', esc_html(Value::string($message)));
         }
 
         echo '</div>';

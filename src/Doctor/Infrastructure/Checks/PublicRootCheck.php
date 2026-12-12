@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Http;
 use Pollora\Doctor\Domain\Contracts\CheckInterface;
 use Pollora\Doctor\Domain\Enums\RunContext;
 use Pollora\Doctor\Domain\Models\CheckResult;
+use Pollora\Support\Domain\Value;
 use Throwable;
 
 /**
@@ -41,7 +42,7 @@ final readonly class PublicRootCheck implements CheckInterface
 
     public function run(RunContext $context): CheckResult
     {
-        $url = rtrim(trim((string) config('app.url')), '/');
+        $url = rtrim(trim(Value::string(config('app.url'))), '/');
 
         if ($url === '') {
             return CheckResult::skipped('APP_URL is not set.');
