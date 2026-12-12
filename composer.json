@@ -126,7 +126,7 @@
         "phpstan/phpstan": "^2.4",
         "symfony/var-dumper": "^7.4 || ^8.0",
         "szepeviktor/phpstan-wordpress": "*",
-        "php-stubs/wordpress-stubs": "^7.1",
+        "php-stubs/wordpress-stubs": "^7.2",
         "symplify/vendor-patches": "^12.1",
         "antecedent/patchwork": "^2.2",
         "brain/monkey": "^2.8",
