@@ -7,6 +7,7 @@ namespace Pollora\Modules\Infrastructure\Services;
 use Illuminate\Container\Container;
 use Illuminate\Support\Facades\Route;
 use Pollora\Modules\Domain\Contracts\ModuleInterface;
+use Pollora\Modules\Domain\Contracts\ModuleRouteLoaderInterface;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -21,7 +22,7 @@ use Psr\Log\LoggerInterface;
  * This service is used by both ThemeRegistrar and PluginRegistrar to
  * provide consistent route loading across all module types.
  */
-class ModuleRouteLoader
+class ModuleRouteLoader implements ModuleRouteLoaderInterface
 {
     private ?LoggerInterface $logger = null;
 

@@ -11,6 +11,7 @@ use Illuminate\View\FileViewFinder;
 use Illuminate\View\ViewFinderInterface;
 use Pollora\Asset\Application\Services\AssetManager;
 use Pollora\Foundation\Support\IncludesFiles;
+use Pollora\Modules\Domain\Contracts\ModuleAssetManagerInterface;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Finder\Finder;
 
@@ -20,7 +21,7 @@ use Symfony\Component\Finder\Finder;
  * This service can manage assets for any module type (themes, plugins, etc.)
  * providing a unified way to register and handle module-specific assets.
  */
-class ModuleAssetManager
+class ModuleAssetManager implements ModuleAssetManagerInterface
 {
     use IncludesFiles;
 
