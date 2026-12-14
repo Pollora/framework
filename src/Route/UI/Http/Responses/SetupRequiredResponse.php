@@ -111,8 +111,8 @@ class SetupRequiredResponse
      */
     private static function sqliteIsSetUp(array $connection): bool
     {
-        return DatabaseSettings::isSqlite($connection)
-            && is_file((string) DatabaseSettings::sqlitePath($connection))
+        return DatabaseSettings::isSqlite(Value::map($connection))
+            && is_file((string) DatabaseSettings::sqlitePath(Value::map($connection)))
             && SqliteIntegration::isInstalled();
     }
 

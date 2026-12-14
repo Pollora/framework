@@ -87,6 +87,7 @@ final readonly class TranslatingEntityRegistry implements EntityRegistryPort
         $locale = determine_locale();
 
         // Once per locale and request: a site in its source language has no file to find.
+        /** @var array<string, true> $attempted */
         static $attempted = [];
 
         if (isset($attempted[$locale])) {

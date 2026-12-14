@@ -124,7 +124,7 @@ final readonly class BlockBindingsCheck implements CheckInterface
                         continue;
                     }
 
-                    $problem = $this->inspector->problem($sourceName, is_array($binding['args'] ?? null) ? $binding['args'] : []);
+                    $problem = $this->inspector->problem($sourceName, Value::map($binding['args'] ?? null));
 
                     if ($problem !== null) {
                         $errors[] = sprintf('%s → %s: %s', $line, $sourceName, $problem);

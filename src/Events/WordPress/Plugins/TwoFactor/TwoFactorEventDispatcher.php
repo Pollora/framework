@@ -47,7 +47,7 @@ class TwoFactorEventDispatcher extends AbstractEventDispatcher
      */
     public function handleTwoFactorUserAuthenticated(WP_User $user, ?object $provider = null): void
     {
-        $providerKey = $provider !== null && method_exists($provider, 'get_key') ? (string) $provider->get_key() : 'unknown';
+        $providerKey = $provider !== null && method_exists($provider, 'get_key') ? Value::string($provider->get_key(), 'unknown') : 'unknown';
 
         $this->dispatch(TwoFactorAuthenticated::class, [$user, $providerKey]);
     }
