@@ -108,7 +108,7 @@ class PluginRepository implements ModuleRepositoryInterface
     {
         $collection = new PluginCollection($this->all());
 
-        return new LaravelCollectionAdapter($collection);
+        return new LaravelCollectionAdapter($collection); // @phpstan-ignore argument.type (the adapter only reads the collection, which Laravel declares invariant in its values)
     }
 
     /**

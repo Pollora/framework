@@ -30,7 +30,7 @@ class WordPressPostTypeRegistry implements PostTypeRegistryInterface
             return false;
         }
 
-        $result = \register_post_type($slug, $args);
+        $result = \register_post_type($slug, $args); // @phpstan-ignore argument.type (the arguments are free-form project configuration; the stub lists only the documented keys)
 
         return ! \is_wp_error($result);
     }
