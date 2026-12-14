@@ -19,6 +19,7 @@ use Pollora\Theme\Domain\Contracts\ThemeRegistrarInterface;
 use Pollora\Theme\Domain\Contracts\ThemeService;
 use Pollora\Theme\Domain\Exceptions\ThemeException;
 use Pollora\Theme\Domain\Models\ThemeMetadata;
+use Psr\Log\LoggerInterface;
 
 /**
  * Theme management service implementation.
@@ -163,12 +164,27 @@ class ThemeManager implements ThemeService
         if ($this->app->bound(ThemeAssetSetupInterface::class)) {
             $this->app->make(ThemeAssetSetupInterface::class)->registerViewPaths($theme->getName(), $theme->getBasePath());
         } else {
+            $this->reportUnboundViewPathPort($theme);
+
             // Fallback: resolve the finder from the view factory at call time
             // to ensure we get the same instance Laravel uses (not the one
             // captured at construction time, which may be a different instance)
             $finder = $this->app->make('view')->getFinder();
             $finder->addLocation($theme->getViewPath());
         }
+    }
+
+    private function reportUnboundViewPathPort(ThemeMetadata $theme): void
+    {
+        $message = sprintf('Theme %s: %s is not bound, so its views were added without priority over the other view paths. Register ThemeServiceProvider or bind the port.', $theme->getName(), ThemeAssetSetupInterface::class);
+
+        if ($this->app->bound(LoggerInterface::class)) {
+            $this->app->make(LoggerInterface::class)->error($message);
+
+            return;
+        }
+
+        error_log($message);
     }
 
     /**

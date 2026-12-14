@@ -13,6 +13,15 @@ use Pollora\Theme\Infrastructure\Services\ThemeAutoloader;
 use Pollora\Theme\Infrastructure\Services\WordPressThemeParser;
 use Psr\Log\LoggerInterface;
 
+// Bare containers bind no port: keep the report of the unbound ones out of the test output
+beforeEach(function (): void {
+    $this->errorLog = ini_set('error_log', '/dev/null');
+});
+
+afterEach(function (): void {
+    ini_set('error_log', (string) $this->errorLog);
+});
+
 function setupRegistrarMocks(Container $container, $parser): void
 {
     $parser->shouldReceive('parseThemeHeaders')->andReturn(['Name' => 'Test Theme', 'Version' => '1.0.0']);

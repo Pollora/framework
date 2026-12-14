@@ -28,8 +28,14 @@ class ThemeRegistrar implements ThemeRegistrarInterface
 {
     private ?ThemeModuleInterface $activeTheme = null;
 
+    /**
+     * @deprecated The WordPressThemeParser type of $themeParser only: in 14.0 the parameter and the property take
+     *             Pollora\Theme\Domain\Contracts\ThemeParserInterface, a port added by that release. The class and
+     *             its constructor stay.
+     */
     public function __construct(
         protected ContainerInterface $app,
+        /** @deprecated The type only: Pollora\Theme\Domain\Contracts\ThemeParserInterface in 14.0. The property stays. */
         protected WordPressThemeParser $themeParser
     ) {}
 
@@ -43,10 +49,10 @@ class ThemeRegistrar implements ThemeRegistrarInterface
 
         // Parse theme headers if not provided
         $styleCssPath = rtrim((string) $themePath, '/').'/style.css';
-        $themeData = $this->themeParser->parseThemeHeaders($styleCssPath);
+        $themeData = $this->themeParser->parseThemeHeaders($styleCssPath); // @phpstan-ignore property.deprecated (only the type of the property changes in 14.0, the framework keeps reading it)
 
         // Create the theme module
-        $theme = $this->createThemeModule($themeName, $themePath);
+        $theme = $this->createThemeModule($themeName, $themePath); // @phpstan-ignore method.deprecated (only the return type changes in 14.0, the framework keeps calling it)
         $theme->registerAutoloading();
         $theme->setHeaders($themeData);
         $theme->setEnabled(true);
@@ -84,6 +90,9 @@ class ThemeRegistrar implements ThemeRegistrarInterface
 
     /**
      * Create theme module instance.
+     *
+     * @deprecated The LaravelThemeModule return type only: in 14.0 the method returns
+     *             Pollora\Theme\Domain\Contracts\ThemeModuleInterface. The method stays.
      */
     protected function createThemeModule(string $themeName, string $themePath): LaravelThemeModule
     {
@@ -220,11 +229,29 @@ class ThemeRegistrar implements ThemeRegistrarInterface
     }
 
     /**
+     * Say which step of the registration could not run, instead of leaving it out without a word.
+     */
+    private function reportUnboundPort(string $port, ThemeModuleInterface $theme, string $consequence): void
+    {
+        $message = sprintf('Theme %s: %s is not bound, so %s. Register ThemeServiceProvider or bind the port.', $theme->getName(), $port, $consequence);
+
+        if ($this->app->has(LoggerInterface::class)) {
+            $this->logError($message);
+
+            return;
+        }
+
+        error_log($message);
+    }
+
+    /**
      * Load theme-specific configuration.
      */
     protected function loadThemeConfiguration(ThemeModuleInterface $theme): void
     {
         if (! $this->app->has(ThemeConfigurationLoaderInterface::class)) {
+            $this->reportUnboundPort(ThemeConfigurationLoaderInterface::class, $theme, 'its configuration was not loaded');
+
             return;
         }
 
@@ -241,6 +268,8 @@ class ThemeRegistrar implements ThemeRegistrarInterface
     protected function setupThemeComponents(ThemeModuleInterface $theme): void
     {
         if (! $this->app->has(ThemeComponentSetupInterface::class)) {
+            $this->reportUnboundPort(ThemeComponentSetupInterface::class, $theme, 'its components (menus, sidebars, templates, image sizes, supports, patterns) were not set up');
+
             return;
         }
 
@@ -257,6 +286,8 @@ class ThemeRegistrar implements ThemeRegistrarInterface
     protected function loadThemeRoutes(ThemeModuleInterface $theme): void
     {
         if (! $this->app->has(ThemeRouteLoaderInterface::class)) {
+            $this->reportUnboundPort(ThemeRouteLoaderInterface::class, $theme, 'its routes were not loaded');
+
             return;
         }
 
@@ -273,6 +304,8 @@ class ThemeRegistrar implements ThemeRegistrarInterface
     protected function setupThemeAssets(ThemeModuleInterface $theme): void
     {
         if (! $this->app->has(ThemeAssetSetupInterface::class)) {
+            $this->reportUnboundPort(ThemeAssetSetupInterface::class, $theme, 'its assets, include files and Blade directives were not set up');
+
             return;
         }
 

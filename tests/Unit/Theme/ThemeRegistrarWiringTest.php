@@ -71,6 +71,15 @@ function registrarRun(Container $container, string $dir): ThemeModuleInterface
     }
 }
 
+// Bare containers bind no port: keep the report of the unbound ones out of the test output
+beforeEach(function (): void {
+    $this->errorLog = ini_set('error_log', '/dev/null');
+});
+
+afterEach(function (): void {
+    ini_set('error_log', (string) $this->errorLog);
+});
+
 describe('ThemeRegistrar wiring', function (): void {
     it('lets the theme service load the theme by its stylesheet name', function (): void {
         $container = new Container;
@@ -262,5 +271,39 @@ describe('ThemeRegistrar wiring', function (): void {
         $theme = registrarRun($container, registrarThemeDir());
 
         expect($theme->getName())->toBe('demo')->and($theme->isEnabled())->toBeTrue();
+    });
+
+    it('names each unbound port and what was left out', function (): void {
+        $lines = new ArrayObject;
+        $logger = Mockery::mock(LoggerInterface::class);
+        $logger->shouldReceive('error')->andReturnUsing(function (string $message) use ($lines): void {
+            $lines[] = $message;
+        });
+        $container = new Container;
+        $container->instance(LoggerInterface::class, $logger);
+
+        registrarRun($container, registrarThemeDir());
+
+        $line = fn (string $port, string $consequence): string => sprintf('Theme demo: %s is not bound, so %s. Register ThemeServiceProvider or bind the port.', $port, $consequence);
+
+        expect($lines->getArrayCopy())->toBe([
+            $line(ThemeConfigurationLoaderInterface::class, 'its configuration was not loaded'),
+            $line(ThemeComponentSetupInterface::class, 'its components (menus, sidebars, templates, image sizes, supports, patterns) were not set up'),
+            $line(ThemeAssetSetupInterface::class, 'its assets, include files and Blade directives were not set up'),
+            $line(ThemeRouteLoaderInterface::class, 'its routes were not loaded'),
+        ]);
+    });
+
+    it('writes to the PHP error log when the container has no logger', function (): void {
+        $log = tempnam(sys_get_temp_dir(), 'pollora-log-');
+        ini_set('error_log', $log);
+
+        try {
+            registrarRun(new Container, registrarThemeDir());
+
+            expect((string) file_get_contents($log))->toContain('Theme demo: '.ThemeRouteLoaderInterface::class.' is not bound, so its routes were not loaded.');
+        } finally {
+            unlink($log);
+        }
     });
 });
