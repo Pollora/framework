@@ -156,7 +156,7 @@ class Menus implements ThemeComponent
         int $depth,
         int $order = -1
     ): array {
-        $attributes = array_merge($this->defaultAttributes, $attributes);
+        $attributes = Value::map(array_merge($this->defaultAttributes, $attributes));
 
         // Get element configuration from args
         $config = $this->getElementConfig($elementType, $args);
@@ -167,12 +167,12 @@ class Menus implements ThemeComponent
                 $rule = Value::array($rule);
 
                 if ($this->shouldApplyRule($rule, $depth, $order)) {
-                    $attributes = $this->applyRule($attributes, $rule);
+                    $attributes = Value::map($this->applyRule($attributes, $rule));
                 }
             }
         }
 
-        return $attributes;
+        return Value::map($attributes);
     }
 
     /**
@@ -191,7 +191,7 @@ class Menus implements ThemeComponent
 
         $configKey = $elementTypes[$elementType].'_config';
 
-        return property_exists($args, $configKey) ? (array) $args->{$configKey} : null;
+        return property_exists($args, $configKey) ? Value::map((array) $args->{$configKey}) : null;
     }
 
     /**

@@ -12,6 +12,7 @@ use Pollora\Modules\Infrastructure\Services\ModuleAssetManager;
 use Pollora\Modules\Infrastructure\Services\ModuleComponentManager;
 use Pollora\Modules\Infrastructure\Services\ModuleConfigurationLoader;
 use Pollora\Modules\Infrastructure\Services\ModuleRouteLoader;
+use Pollora\Support\Domain\Value;
 use Pollora\Theme\Domain\Contracts\ThemeModuleInterface;
 use Pollora\Theme\Domain\Contracts\ThemeRegistrarInterface;
 use Pollora\Theme\Domain\Contracts\ThemeService;
@@ -175,7 +176,7 @@ class ThemeRegistrar implements ThemeRegistrarInterface
         }
 
         $structureInfo = is_object($structure) && method_exists($structure, 'getFqn')
-            ? $structure->getFqn()
+            ? Value::string($structure->getFqn(), 'unknown')
             : 'unknown';
 
         $this->logError(sprintf('Discovered %s in theme %s: %s', $scoutType, $theme->getName(), $structureInfo));

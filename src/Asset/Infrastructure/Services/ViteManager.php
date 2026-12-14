@@ -10,6 +10,7 @@ use Pollora\Asset\Application\Services\MissingBuilds;
 use Pollora\Asset\Domain\Contracts\ViteManagerInterface;
 use Pollora\Asset\Domain\Exceptions\AssetException;
 use Pollora\Asset\Domain\Models\AssetContainer;
+use Pollora\Support\Domain\Value;
 
 /**
  * Infrastructure implementation of ViteManagerInterface using Vite and asset containers.
@@ -211,6 +212,6 @@ class ViteManager implements ViteManagerInterface
     {
         // Bound to the Vite instance it is called on: the build directory must be that
         // instance's, not the one of whichever manager registered the macro last
-        Vite::macro('getAssetUrls', fn (array $entrypoints): array => ViteManifestReader::assetUrls($this, $entrypoints));
+        Vite::macro('getAssetUrls', fn (array $entrypoints): array => ViteManifestReader::assetUrls($this, Value::stringList($entrypoints)));
     }
 }
