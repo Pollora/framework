@@ -10,6 +10,7 @@ use Illuminate\Session\ArraySessionHandler;
 use Illuminate\Session\Store;
 use Pollora\Route\Infrastructure\Middleware\WordPressHeaders;
 use Pollora\Route\Infrastructure\Models\Route;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\Cookie;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
@@ -688,4 +689,140 @@ describe('responses bound to their visitor', function (): void {
         expect($response->headers->hasCacheControlDirective('public'))->toBeTrue()
             ->and($response->headers->getCacheControlDirective('max-age'))->toBe('60');
     });
+});
+
+/**
+ * A request answered by a WordPress route, with or without a condition.
+ */
+function headersRouteRequest(bool $hasCondition): Request
+{
+    $route = Mockery::mock(Route::class);
+    $route->shouldReceive('hasCondition')->andReturn($hasCondition);
+
+    $request = Request::create('/test');
+    $request->setRouteResolver(fn () => $route);
+
+    return $request;
+}
+
+describe('response conversion', function (): void {
+    it('wraps a stringable response into a Symfony response with its text', function (): void {
+        $request = Request::create('/test');
+        $request->setRouteResolver(fn (): null => null);
+
+        $view = new class implements Stringable
+        {
+            public function __toString(): string
+            {
+                return '<p>rendered view</p>';
+            }
+        };
+
+        $response = $this->middleware->handle($request, fn (): Stringable => $view);
+
+        expect($response->getContent())->toBe('<p>rendered view</p>');
+    });
+});
+
+describe('cleanup of the no-cache headers WordPress sent', function (): void {
+    it('drops them from a page that gets no public cache either', function (): void {
+        Brain\Monkey\Functions\when('is_user_logged_in')->justReturn(false);
+
+        $response = $this->middleware->handle(
+            headersRouteRequest(false),
+            fn (): Response => new SymfonyResponse('%PDF', 200, [
+                'Content-Type' => 'application/pdf',
+                'Cache-Control' => 'no-cache, must-revalidate, max-age=0, no-store, private',
+                'Expires' => 'Wed, 11 Jan 1984 05:00:00 GMT',
+            ])
+        );
+
+        expect($response->headers->has('Expires'))->toBeFalse()
+            ->and($response->headers->hasCacheControlDirective('no-store'))->toBeFalse()
+            ->and($response->headers->hasCacheControlDirective('max-age'))->toBeFalse();
+    });
+
+    it('replaces a plain no-cache with the public directives on a page answered by a condition', function (): void {
+        Brain\Monkey\Functions\when('is_user_logged_in')->justReturn(false);
+
+        $response = $this->middleware->handle(
+            headersRouteRequest(true),
+            fn (): Response => new SymfonyResponse('<html></html>', 200, ['Content-Type' => 'text/html', 'Cache-Control' => 'no-cache'])
+        );
+
+        expect($response->headers->get('Cache-Control'))->toBe('max-age=3600, must-revalidate, public');
+    });
+});
+
+describe('content types given the public cache', function (): void {
+    it('treats a response without a content type as HTML', function (): void {
+        Brain\Monkey\Functions\when('is_user_logged_in')->justReturn(false);
+
+        $response = $this->middleware->handle(headersRouteRequest(false), fn (): Response => new SymfonyResponse('<html></html>'));
+
+        expect($response->headers->hasCacheControlDirective('public'))->toBeTrue();
+    });
+
+    it('does not take a content type header without a value for HTML', function (): void {
+        Brain\Monkey\Functions\when('is_user_logged_in')->justReturn(false);
+        $inner = new SymfonyResponse('<html></html>');
+        $inner->headers->set('Content-Type', null);
+
+        $response = $this->middleware->handle(headersRouteRequest(false), fn (): Response => $inner);
+
+        expect($response->headers->hasCacheControlDirective('public'))->toBeFalse();
+    });
+
+    it('gives no public cache to a file download', function (): void {
+        Brain\Monkey\Functions\when('is_user_logged_in')->justReturn(false);
+        $file = tempnam(sys_get_temp_dir(), 'pollora-download');
+
+        $response = $this->middleware->handle(
+            headersRouteRequest(false),
+            fn (): Response => new BinaryFileResponse($file)
+        );
+        unlink($file);
+
+        expect($response->headers->hasCacheControlDirective('public'))->toBeFalse()
+            ->and($response->headers->hasCacheControlDirective('max-age'))->toBeFalse();
+    });
+});
+
+describe('max-age values', function (): void {
+    it('reads TTLs and the global max-age written as strings', function (array $cache, string $expected): void {
+        Brain\Monkey\Functions\when('is_user_logged_in')->justReturn(false);
+        Brain\Monkey\Functions\when('is_front_page')->justReturn(true);
+        Container::getInstance()->instance('config', new Repository(['wordpress' => ['cache' => $cache]]));
+
+        $response = $this->middleware->handle(
+            headersRouteRequest(false),
+            fn (): Response => new SymfonyResponse('<html></html>', 200, ['Content-Type' => 'text/html'])
+        );
+
+        expect($response->headers->getCacheControlDirective('max-age'))->toBe($expected);
+    })->with([
+        'a condition TTL' => [['ttl' => ['is_front_page' => '600']], '600'],
+        'the global max-age' => [['max_age' => '7200'], '7200'],
+        'no max-age configured' => [[], '3600'],
+    ]);
+});
+
+describe('private cache directives', function (): void {
+    it('sends private, no-cache and must-revalidate as plain directives', function (bool $noStore, string $expected): void {
+        Brain\Monkey\Functions\when('is_user_logged_in')->justReturn(false);
+        Brain\Monkey\Functions\when('apply_filters')->justReturn(1);
+
+        $request = Request::create('/test');
+        $request->setRouteResolver(fn (): null => null);
+
+        $response = $this->middleware->handle(
+            $request,
+            fn (): Response => new SymfonyResponse('<html></html>', 200, ['Content-Type' => 'text/html'] + ($noStore ? ['Cache-Control' => 'no-store'] : []))
+        );
+
+        expect($response->headers->get('Cache-Control'))->toBe($expected);
+    })->with([
+        'without no-store' => [false, 'must-revalidate, no-cache, private'],
+        'with no-store' => [true, 'must-revalidate, no-cache, no-store, private'],
+    ]);
 });
