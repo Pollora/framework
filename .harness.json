@@ -20,6 +20,9 @@
     },
     "mutation": {
         "scope": "added",
-        "min": 80
+        "min": 80,
+        "baseline": {
+            "branch": "develop"
+        }
     }
 }
