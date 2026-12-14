@@ -21,8 +21,10 @@ use Symfony\Component\Console\Input\InputOption;
 #[Aliases(['pollora:make-taxonomy'])]
 class TaxonomyMakeCommand extends AbstractGeneratorCommand
 {
+    /** @var non-empty-string */
     const OBJECT_TYPE_OPTION = 'object-type';
 
+    /** @var non-empty-string */
     const POST_TYPE_OPTION = 'post-type';
 
     /**
