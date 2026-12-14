@@ -438,7 +438,7 @@ final readonly class SystemInfoCollector
             $engine = $this->discoveryManager->getEngine();
             /** @phpstan-ignore method.notFound */
             $cacheDriver = $engine->getCacheDriver();
-            $driverName = $cacheDriver !== null ? (new \ReflectionClass($cacheDriver))->getShortName() : 'None';
+            $driverName = is_object($cacheDriver) ? (new \ReflectionClass($cacheDriver))->getShortName() : 'None';
 
             return [
                 'driver' => $driverName,
