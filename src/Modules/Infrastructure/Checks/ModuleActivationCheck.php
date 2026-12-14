@@ -7,7 +7,6 @@ namespace Pollora\Modules\Infrastructure\Checks;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Support\Env;
 use Nwidart\Modules\Contracts\ActivatorInterface;
-use Nwidart\Modules\Module;
 use Pollora\Doctor\Domain\Contracts\CheckInterface;
 use Pollora\Doctor\Domain\Enums\RunContext;
 use Pollora\Doctor\Domain\Models\CheckResult;
@@ -117,7 +116,6 @@ final readonly class ModuleActivationCheck implements CheckInterface
     private function moduleNames(): array
     {
         try {
-            /** @var array<Module> $modules */
             $modules = $this->app->make('modules')->all();
             $names = [];
 
