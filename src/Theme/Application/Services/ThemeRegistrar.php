@@ -105,18 +105,22 @@ class ThemeRegistrar implements ThemeRegistrarInterface
      */
     protected function invalidateRepositoryCache(): void
     {
-        if (! $this->app->has(ModuleRepositoryInterface::class)) {
-            return;
-        }
-
-        try {
-            $repository = $this->app->get(ModuleRepositoryInterface::class);
-
-            if ($repository instanceof ResettableThemeCacheInterface) {
-                $repository->resetCache();
+        // 'theme.repository' is what the provider binds and the theme manager reads;
+        // the contract is for a container that binds its own repository under it.
+        foreach (['theme.repository', ModuleRepositoryInterface::class] as $binding) {
+            if (! $this->app->has($binding)) {
+                continue;
             }
-        } catch (\Exception $exception) {
-            $this->logError('Failed to invalidate theme repository cache: '.$exception->getMessage());
+
+            try {
+                $repository = $this->app->get($binding);
+
+                if ($repository instanceof ResettableThemeCacheInterface) {
+                    $repository->resetCache();
+                }
+            } catch (\Exception $exception) {
+                $this->logError('Failed to invalidate theme repository cache: '.$exception->getMessage());
+            }
         }
     }
 
