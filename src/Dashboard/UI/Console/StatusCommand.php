@@ -15,6 +15,8 @@ use Pollora\Dashboard\Domain\Services\SystemInfoCollector;
  * Displays a summary of the Pollora framework status including version,
  * environment, discovery stats, and cache state. Supports --json for
  * machine-readable output (useful for AI agents and CI pipelines).
+ *
+ * @phpstan-import-type DiscoveryInfo from SystemInfoCollector
  */
 #[Description('Display Pollora framework status and system information')]
 #[Signature('pollora:status {--json : Output as JSON}')]
@@ -117,7 +119,7 @@ final class StatusCommand extends Command
     }
 
     /**
-     * @param  array<string, mixed>  $discovery
+     * @param  DiscoveryInfo  $discovery
      */
     private function renderDiscovery(array $discovery): void
     {
@@ -215,18 +217,18 @@ final class StatusCommand extends Command
      */
     private function renderPerformance(array $performance): void
     {
-        $context = $performance['context'] ?? [];
+        $context = is_array($performance['context'] ?? null) ? $performance['context'] : [];
 
         $parts = [];
-        if (isset($context['cache_hits'])) {
+        if (is_numeric($context['cache_hits'] ?? null)) {
             $parts[] = sprintf('%d cache hits', $context['cache_hits']);
         }
 
-        if (isset($context['cache_misses'])) {
+        if (is_numeric($context['cache_misses'] ?? null)) {
             $parts[] = sprintf('%d misses', $context['cache_misses']);
         }
 
-        if (isset($context['classes_processed'])) {
+        if (is_numeric($context['classes_processed'] ?? null)) {
             $parts[] = sprintf('%d classes', $context['classes_processed']);
         }
 

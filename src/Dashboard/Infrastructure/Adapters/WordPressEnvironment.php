@@ -33,7 +33,13 @@ final readonly class WordPressEnvironment implements WordPressEnvironmentInterfa
 
     public function permalinkStructure(): string
     {
-        return function_exists('get_option') ? (string) get_option('permalink_structure', '') : '';
+        if (! function_exists('get_option')) {
+            return '';
+        }
+
+        $structure = get_option('permalink_structure', '');
+
+        return is_string($structure) ? $structure : '';
     }
 
     public function postTypeLabel(string $slug): ?string
