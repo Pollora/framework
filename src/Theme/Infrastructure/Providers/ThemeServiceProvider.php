@@ -253,7 +253,7 @@ class ThemeServiceProvider extends ServiceProvider
         $this->app->singleton(ContainerInterface::class, fn (Container $app): ContainerInterface => $this->createDomainContainer($app));
 
         // Theme registrar for self-registration pattern
-        $this->app->singleton(ThemeRegistrarInterface::class, fn (Container $app): ThemeRegistrar => new ThemeRegistrar( // @phpstan-ignore method.deprecated (only a parameter type changes in 14.0, the framework keeps constructing it)
+        $this->app->singleton(ThemeRegistrarInterface::class, fn (Container $app): ThemeRegistrar => new ThemeRegistrar(
             $app->make(ContainerInterface::class),
             $app->make(WordPressThemeParser::class)
         ));

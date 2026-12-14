@@ -29,13 +29,11 @@ class ThemeRegistrar implements ThemeRegistrarInterface
     private ?ThemeModuleInterface $activeTheme = null;
 
     /**
-     * @deprecated The WordPressThemeParser type of $themeParser only: in 14.0 the parameter and the property take
-     *             Pollora\Theme\Domain\Contracts\ThemeParserInterface, a port added by that release. The class and
-     *             its constructor stay.
+     * The WordPressThemeParser type of $themeParser, parameter and property, is deprecated: 14.0 declares
+     * Pollora\Theme\Domain\Contracts\ThemeParserInterface, a port added by that release.
      */
     public function __construct(
         protected ContainerInterface $app,
-        /** @deprecated The type only: Pollora\Theme\Domain\Contracts\ThemeParserInterface in 14.0. The property stays. */
         protected WordPressThemeParser $themeParser
     ) {}
 
@@ -49,10 +47,10 @@ class ThemeRegistrar implements ThemeRegistrarInterface
 
         // Parse theme headers if not provided
         $styleCssPath = rtrim((string) $themePath, '/').'/style.css';
-        $themeData = $this->themeParser->parseThemeHeaders($styleCssPath); // @phpstan-ignore property.deprecated (only the type of the property changes in 14.0, the framework keeps reading it)
+        $themeData = $this->themeParser->parseThemeHeaders($styleCssPath);
 
         // Create the theme module
-        $theme = $this->createThemeModule($themeName, $themePath); // @phpstan-ignore method.deprecated (only the return type changes in 14.0, the framework keeps calling it)
+        $theme = $this->createThemeModule($themeName, $themePath);
         $theme->registerAutoloading();
         $theme->setHeaders($themeData);
         $theme->setEnabled(true);
@@ -91,8 +89,8 @@ class ThemeRegistrar implements ThemeRegistrarInterface
     /**
      * Create theme module instance.
      *
-     * @deprecated The LaravelThemeModule return type only: in 14.0 the method returns
-     *             Pollora\Theme\Domain\Contracts\ThemeModuleInterface. The method stays.
+     * The LaravelThemeModule return type is deprecated: 14.0 declares
+     * Pollora\Theme\Domain\Contracts\ThemeModuleInterface.
      */
     protected function createThemeModule(string $themeName, string $themePath): LaravelThemeModule
     {
