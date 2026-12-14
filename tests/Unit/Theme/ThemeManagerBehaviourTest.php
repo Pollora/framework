@@ -12,10 +12,12 @@ use Pollora\Collection\Domain\Contracts\CollectionInterface;
 use Pollora\Modules\Domain\Contracts\ModuleRepositoryInterface;
 use Pollora\Modules\Infrastructure\Services\ModuleAssetManager;
 use Pollora\Theme\Application\Services\ThemeManager;
+use Pollora\Theme\Domain\Contracts\ThemeAssetSetupInterface;
 use Pollora\Theme\Domain\Contracts\ThemeRegistrarInterface;
 use Pollora\Theme\Domain\Exceptions\ThemeException;
 use Pollora\Theme\Domain\Models\ThemeMetadata;
 use Pollora\Theme\Domain\Models\ThemeModule;
+use Pollora\Theme\Infrastructure\Services\ModuleThemeAssetSetup;
 
 function managerThemesRoot(): string
 {
@@ -118,7 +120,7 @@ describe('ThemeManager loading', function (): void {
         $assets = Mockery::mock(ModuleAssetManager::class);
         $assets->shouldReceive('registerModuleViewPaths')->once()->with($root.'/solo', 'theme', 'solo');
         $app = new ManagerTestContainer;
-        $app->instance(ModuleAssetManager::class, $assets);
+        $app->instance(ThemeAssetSetupInterface::class, new ModuleThemeAssetSetup($assets));
 
         try {
             managerMake($root, $app)->load('solo');
@@ -142,7 +144,7 @@ describe('ThemeManager loading', function (): void {
         $assets = Mockery::mock(ModuleAssetManager::class);
         $assets->shouldReceive('registerModuleViewPaths')->once();
         $app = new ManagerTestContainer;
-        $app->instance(ModuleAssetManager::class, $assets);
+        $app->instance(ThemeAssetSetupInterface::class, new ModuleThemeAssetSetup($assets));
 
         try {
             $manager = managerMake($root, $app, null, null, null, true);
