@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Pollora\Events\WordPress\Plugins\TwoFactor;
 
 use Pollora\Events\WordPress\AbstractEventDispatcher;
+use Pollora\Support\Domain\Value;
 use WP_Error;
 use WP_User;
 
@@ -162,8 +163,8 @@ class TwoFactorEventDispatcher extends AbstractEventDispatcher
         }
 
         if ($action === 'providers') {
-            $oldProviders = (array) $oldValue;
-            $newProviders = (array) $newValue;
+            $oldProviders = Value::stringList((array) $oldValue);
+            $newProviders = Value::stringList((array) $newValue);
 
             $enabledProviders = array_diff($newProviders, $oldProviders);
             $disabledProviders = array_diff($oldProviders, $newProviders);

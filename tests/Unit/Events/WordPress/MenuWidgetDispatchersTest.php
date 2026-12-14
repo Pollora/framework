@@ -54,6 +54,13 @@ describe('MenuEventDispatcher menus and locations', function (): void {
             ->and($this->log[0]->isAssigned())->toBeTrue();
     });
 
+    it('reads a menu ID stored as a numeric string, and ignores theme mods that are not arrays', function (): void {
+        $this->dispatcher->handleUpdateOption('theme_mods_nectar', 'broken', ['nav_menu_locations' => ['primary' => '10']]);
+
+        expect($this->log)->toHaveCount(1)
+            ->and($this->log[0]->menu)->toBe($this->menus[10]);
+    });
+
     it('reports a menu removed from a location', function (): void {
         $this->dispatcher->handleUpdateOption('theme_mods_nectar', ['nav_menu_locations' => ['primary' => 10]], []);
 
