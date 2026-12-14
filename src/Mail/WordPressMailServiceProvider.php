@@ -52,6 +52,11 @@ class WordPressMailServiceProvider extends ServiceProvider
             $headers = $atts['headers'] ?? '';
             $attachments = $atts['attachments'] ?? [];
 
+            // wp_mail() takes one path, or several on separate lines, as a text; pre_wp_mail gets it as given
+            if (is_string($attachments)) {
+                $attachments = explode("\n", str_replace("\r\n", "\n", $attachments));
+            }
+
             // Send mail using our custom mailer
             $result = $this->app->make('wp.mail')->send($to, $subject, $message, $headers, $attachments);
 
