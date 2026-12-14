@@ -12,6 +12,7 @@ use Pollora\Logging\Domain\Contracts\WordPressErrorReporterInterface;
 use Pollora\Logging\Domain\Services\WordPressErrorHandler;
 use Pollora\Logging\Infrastructure\Adapters\LaravelWordPressErrorLogger;
 use Pollora\Logging\Infrastructure\Services\WordPressErrorHookRegistrar;
+use Pollora\Support\Domain\Value;
 
 class LoggingServiceProvider extends ServiceProvider
 {
@@ -31,7 +32,7 @@ class LoggingServiceProvider extends ServiceProvider
     {
         $existingChannels = config('logging.channels', []);
         $polloraChannels = $this->getDefaultLoggingChannels();
-        $mergedChannels = array_merge($polloraChannels, $existingChannels);
+        $mergedChannels = array_merge($polloraChannels, Value::array($existingChannels));
         config(['logging.channels' => $mergedChannels]);
     }
 

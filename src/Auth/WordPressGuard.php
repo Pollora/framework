@@ -10,6 +10,7 @@ use Illuminate\Contracts\Auth\StatefulGuard;
 use Illuminate\Contracts\Auth\UserProvider;
 use Illuminate\Support\Facades\Request;
 use Pollora\Models\User;
+use Pollora\Support\Domain\Value;
 use WP_Error;
 use WP_Session_Tokens;
 
@@ -120,7 +121,7 @@ class WordPressGuard implements StatefulGuard
     public function once(array $credentials = []): bool
     {
         // WordPress may accept a user the user model cannot find (another connection or table prefix)
-        if ($this->validate($credentials) && $this->lastAttempted instanceof User) {
+        if ($this->validate(Value::stringMap($credentials)) && $this->lastAttempted instanceof User) {
             $this->setUser($this->lastAttempted);
 
             return true;

@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Illuminate\Support\Str;
 use Pollora\Modules\Domain\Enums\ModuleType;
 use Pollora\Plugin\Application\Services\PluginRegistrar;
+use Pollora\Support\Domain\Value;
 use Pollora\Support\RecursiveMenuIterator;
 use Pollora\Testing\ModuleRegistrations;
 use Pollora\Theme\Domain\Contracts\ThemeRegistrarInterface;
@@ -83,7 +84,7 @@ if (! function_exists('is_secured')) {
      */
     function is_secured(): bool
     {
-        return str_contains((string) config('app.url'), 'https://');
+        return str_contains(Value::string(config('app.url')), 'https://');
     }
 }
 

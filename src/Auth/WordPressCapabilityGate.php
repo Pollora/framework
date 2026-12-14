@@ -6,6 +6,7 @@ namespace Pollora\Auth;
 
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Database\Eloquent\Model;
+use Pollora\Support\Domain\Value;
 use WP_User;
 
 /**
@@ -49,7 +50,7 @@ final class WordPressCapabilityGate
     {
         return match (true) {
             $user instanceof WP_User, is_int($user) => $user,
-            $user instanceof Authenticatable => (int) $user->getAuthIdentifier(),
+            $user instanceof Authenticatable => Value::int($user->getAuthIdentifier()),
             default => null,
         };
     }

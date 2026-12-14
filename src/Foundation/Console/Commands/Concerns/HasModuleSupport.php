@@ -7,6 +7,7 @@ namespace Pollora\Foundation\Console\Commands\Concerns;
 use Illuminate\Container\Container;
 use Illuminate\Support\Str;
 use Pollora\Console\Support\ConsoleInput;
+use Pollora\Support\Domain\Value;
 use Symfony\Component\Console\Input\InputOption;
 use Throwable;
 
@@ -119,7 +120,8 @@ trait HasModuleSupport
         }
 
         $composer = json_decode((string) file_get_contents($composerFile), true);
-        $psr4 = is_array($composer) ? ($composer['autoload']['psr-4'] ?? []) : [];
+        $autoload = Value::array(is_array($composer) ? ($composer['autoload'] ?? null) : null);
+        $psr4 = $autoload['psr-4'] ?? [];
 
         if (! is_array($psr4)) {
             return null;

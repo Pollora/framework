@@ -8,6 +8,7 @@ use Pollora\Discovery\Domain\Contracts\ReflectionCacheInterface;
 use Pollora\Entity\Application\Service\EntityRegistrationService;
 use Pollora\Entity\Domain\Model\Entity;
 use Pollora\Entity\Port\Out\EntityRegistryPort;
+use Pollora\Support\Domain\Value;
 use Pollora\Translation\Infrastructure\Adapters\TranslatingEntityRegistry;
 
 /**
@@ -96,7 +97,7 @@ trait HasConfiguringSupport
         // For labels, do a smart merge: use configuring labels as base, add missing ones from attributes.
         // After the merge above, which would otherwise replace the attribute's labels as a whole.
         if (isset($entityArgs['labels']) && isset($attributeArgs['labels'])) {
-            $finalArgs['labels'] = array_merge($attributeArgs['labels'], $entityArgs['labels']);
+            $finalArgs['labels'] = array_merge(Value::array($attributeArgs['labels']), Value::array($entityArgs['labels']));
         }
 
         $configuredEntity->setRawArgs($finalArgs);

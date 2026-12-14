@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Pollora\Login\Domain\Models;
 
+use Pollora\Support\Domain\Value;
+
 /**
  * What a theme declares about its login screen, parsed once.
  *
@@ -62,8 +64,28 @@ final readonly class LoginConfiguration
             url: self::text($logo['url'] ?? null),
             text: self::text($logo['text'] ?? null),
             poweredBy: (bool) ($config['powered_by'] ?? true),
-            tokens: is_array($config['tokens'] ?? null) ? $config['tokens'] : [],
+            tokens: self::tokens($config['tokens'] ?? null),
         );
+    }
+
+    /**
+     * The design tokens a configuration lists: a text, or a list of texts, by name.
+     *
+     * @return array<string, list<string>|string>
+     */
+    private static function tokens(mixed $tokens): array
+    {
+        $listed = [];
+
+        foreach (Value::array($tokens) as $name => $value) {
+            if (is_string($value)) {
+                $listed[(string) $name] = $value;
+            } elseif (is_array($value)) {
+                $listed[(string) $name] = Value::stringList($value);
+            }
+        }
+
+        return $listed;
     }
 
     /**
