@@ -10,6 +10,8 @@ use Pollora\Support\Domain\Value;
 
 /**
  * @extends Collection<array-key, ModuleInterface>
+ *
+ * @deprecated 13.x Removed in 14.0: use {@see ModuleList}, which does not depend on Laravel.
  */
 class ModuleCollection extends Collection
 {

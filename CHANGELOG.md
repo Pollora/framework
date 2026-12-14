@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased](https://github.com/Pollora/framework/compare/v13.46.0...develop)
 
+### Deprecated
+
+- **`ModuleCollection` and `PluginCollection` are deprecated, and removed in 14.0.** Both live in the domain and extend `Illuminate\Support\Collection`. Use `ModuleList` and `PluginList`, immutable lists with the same domain methods and no Laravel dependency (`collect($list->all())` gives a Laravel collection back). `PluginManager::collect()` and `PluginRepository::collect()` are deprecated for `pluginList()`; they return the same objects as before in 13.x.
+
 ### Fixed
 
 - **`wp_mail()` with its attachments as a text sends the mail again.** WordPress accepts one path, or several on separate lines, and hands `pre_wp_mail` the value as given; the mail handler passed it to `Mailer::send()`, which takes an array, and the call stopped on a `TypeError`. The text is now split into its paths.
