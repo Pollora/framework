@@ -15,7 +15,12 @@ use Pollora\Hook\Domain\Contract\Filter;
 use Pollora\Modules\Application\Services\ModuleVersions;
 use Pollora\Modules\Application\UseCases\ApplyModulesUseCase;
 use Pollora\Modules\Application\UseCases\DiscoverModulesUseCase;
+use Pollora\Modules\Domain\Contracts\ModuleActivationInterface;
+use Pollora\Modules\Domain\Contracts\ModuleAssetManagerInterface;
+use Pollora\Modules\Domain\Contracts\ModuleConfigurationLoaderInterface;
 use Pollora\Modules\Domain\Contracts\ModuleDiscoveryOrchestratorInterface;
+use Pollora\Modules\Domain\Contracts\ModuleRouteLoaderInterface;
+use Pollora\Modules\Infrastructure\Activation\ActivatorModuleActivation;
 use Pollora\Modules\Infrastructure\Checks\ModuleActivationCheck;
 use Pollora\Modules\Infrastructure\Services\LaravelModuleAssets;
 use Pollora\Modules\Infrastructure\Services\LeanModuleMake;
@@ -169,6 +174,12 @@ class ModuleServiceProvider extends ServiceProvider
 
         // Register alias for easier access
         $this->app->alias(ModuleDiscoveryOrchestrator::class, 'modules.discovery');
+
+        // Ports of the module services: resolving one resolves the concrete key, so a rebound class still wins
+        $this->app->bind(ModuleActivationInterface::class, ActivatorModuleActivation::class);
+        $this->app->bind(ModuleAssetManagerInterface::class, ModuleAssetManager::class);
+        $this->app->bind(ModuleConfigurationLoaderInterface::class, ModuleConfigurationLoader::class);
+        $this->app->bind(ModuleRouteLoaderInterface::class, ModuleRouteLoader::class);
     }
 
     /**
@@ -185,7 +196,7 @@ class ModuleServiceProvider extends ServiceProvider
             }
 
             return new DiscoverModulesUseCase(
-                $app->make(ModuleDiscoveryOrchestrator::class),
+                $app->make(ModuleDiscoveryOrchestratorInterface::class),
                 $logger
             );
         });
@@ -199,7 +210,7 @@ class ModuleServiceProvider extends ServiceProvider
             }
 
             return new ApplyModulesUseCase(
-                $app->make(ModuleDiscoveryOrchestrator::class),
+                $app->make(ModuleDiscoveryOrchestratorInterface::class),
                 $logger
             );
         });
