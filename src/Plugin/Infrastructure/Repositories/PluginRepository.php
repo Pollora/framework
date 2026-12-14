@@ -8,8 +8,8 @@ use Illuminate\Container\Container;
 use Illuminate\Support\Collection;
 use Pollora\Collection\Domain\Contracts\CollectionInterface;
 use Pollora\Collection\Infrastructure\Adapters\LaravelCollectionAdapter;
-use Pollora\Modules\Domain\Contracts\ModuleRepositoryInterface;
 use Pollora\Plugin\Domain\Contracts\PluginModuleInterface;
+use Pollora\Plugin\Domain\Contracts\PluginRepositoryInterface;
 use Pollora\Plugin\Domain\Exceptions\PluginException;
 use Pollora\Plugin\Domain\Support\PluginCollection;
 use Pollora\Plugin\Infrastructure\Models\LaravelPluginModule;
@@ -23,7 +23,7 @@ use Psr\Log\LoggerInterface;
  * Handles plugin discovery, storage, and retrieval operations.
  * Provides methods for managing plugin modules within the framework.
  */
-class PluginRepository implements ModuleRepositoryInterface
+class PluginRepository implements PluginRepositoryInterface
 {
     /**
      * Cached plugin modules.
