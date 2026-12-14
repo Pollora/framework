@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Pollora\Taxonomy\Infrastructure\Providers;
 
+use Illuminate\Contracts\Container\Container;
 use Illuminate\Support\ServiceProvider;
 use Pollora\Taxonomy\Application\Services\TaxonomyService;
 use Pollora\Taxonomy\Domain\Contracts\LabelTranslatorInterface;
@@ -43,21 +44,21 @@ class TaxonomyServiceProvider extends ServiceProvider
         AbstractTaxonomy::useLabelTranslator($this->app->make(LabelTranslatorInterface::class));
 
         // Register the repository
-        $this->app->singleton(TaxonomyRepositoryInterface::class, fn ($app): TaxonomyRepository => new TaxonomyRepository(
+        $this->app->singleton(TaxonomyRepositoryInterface::class, fn (Container $app): TaxonomyRepository => new TaxonomyRepository(
             $app->make(TaxonomyRegistryInterface::class)
         ));
 
         // Register the TaxonomyService with interface binding
-        $this->app->singleton(TaxonomyServiceInterface::class, fn ($app): TaxonomyService => new TaxonomyService(
+        $this->app->singleton(TaxonomyServiceInterface::class, fn (Container $app): TaxonomyService => new TaxonomyService(
             $app->make(TaxonomyFactoryInterface::class),
             $app->make(TaxonomyRegistryInterface::class)
         ));
 
         // Also bind concrete class for backward compatibility
-        $this->app->singleton(TaxonomyService::class, fn ($app) => $app->make(TaxonomyServiceInterface::class));
+        $this->app->singleton(TaxonomyService::class, fn (Container $app) => $app->make(TaxonomyServiceInterface::class));
 
         // Register Taxonomy Discovery
-        $this->app->singleton(TaxonomyDiscovery::class, fn ($app): TaxonomyDiscovery => new TaxonomyDiscovery(
+        $this->app->singleton(TaxonomyDiscovery::class, fn (Container $app): TaxonomyDiscovery => new TaxonomyDiscovery(
             $app->make(TaxonomyServiceInterface::class),
             $app->bound(LoggerInterface::class) ? $app->make(LoggerInterface::class) : null,
         ));

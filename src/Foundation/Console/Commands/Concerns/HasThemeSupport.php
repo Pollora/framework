@@ -14,6 +14,7 @@ trait HasThemeSupport
 {
     use ResolvesSourceDirectory;
 
+    /** @var non-empty-string */
     const THEME_OPTION = 'theme';
 
     private ?ThemeRegistrarInterface $registrar = null;

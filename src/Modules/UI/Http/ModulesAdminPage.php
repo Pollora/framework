@@ -85,7 +85,7 @@ class ModulesAdminPage
             return;
         }
 
-        $this->saveNotice($this->switchFromRequest(Request::post()));
+        $this->saveNotice($this->switchFromRequest(Value::map(Request::post())));
 
         wp_safe_redirect($this->url());
         exit;
