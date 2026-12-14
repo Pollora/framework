@@ -220,11 +220,29 @@ class ThemeRegistrar implements ThemeRegistrarInterface
     }
 
     /**
+     * Say which step of the registration could not run, instead of leaving it out without a word.
+     */
+    private function reportUnboundPort(string $port, ThemeModuleInterface $theme, string $consequence): void
+    {
+        $message = sprintf('Theme %s: %s is not bound, so %s. Register ThemeServiceProvider or bind the port.', $theme->getName(), $port, $consequence);
+
+        if ($this->app->has(LoggerInterface::class)) {
+            $this->logError($message);
+
+            return;
+        }
+
+        error_log($message);
+    }
+
+    /**
      * Load theme-specific configuration.
      */
     protected function loadThemeConfiguration(ThemeModuleInterface $theme): void
     {
         if (! $this->app->has(ThemeConfigurationLoaderInterface::class)) {
+            $this->reportUnboundPort(ThemeConfigurationLoaderInterface::class, $theme, 'its configuration was not loaded');
+
             return;
         }
 
@@ -241,6 +259,8 @@ class ThemeRegistrar implements ThemeRegistrarInterface
     protected function setupThemeComponents(ThemeModuleInterface $theme): void
     {
         if (! $this->app->has(ThemeComponentSetupInterface::class)) {
+            $this->reportUnboundPort(ThemeComponentSetupInterface::class, $theme, 'its components (menus, sidebars, templates, image sizes, supports, patterns) were not set up');
+
             return;
         }
 
@@ -257,6 +277,8 @@ class ThemeRegistrar implements ThemeRegistrarInterface
     protected function loadThemeRoutes(ThemeModuleInterface $theme): void
     {
         if (! $this->app->has(ThemeRouteLoaderInterface::class)) {
+            $this->reportUnboundPort(ThemeRouteLoaderInterface::class, $theme, 'its routes were not loaded');
+
             return;
         }
 
@@ -273,6 +295,8 @@ class ThemeRegistrar implements ThemeRegistrarInterface
     protected function setupThemeAssets(ThemeModuleInterface $theme): void
     {
         if (! $this->app->has(ThemeAssetSetupInterface::class)) {
+            $this->reportUnboundPort(ThemeAssetSetupInterface::class, $theme, 'its assets, include files and Blade directives were not set up');
+
             return;
         }
 

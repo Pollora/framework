@@ -263,4 +263,25 @@ describe('ThemeRegistrar wiring', function (): void {
 
         expect($theme->getName())->toBe('demo')->and($theme->isEnabled())->toBeTrue();
     });
+
+    it('names each unbound port and what was left out', function (): void {
+        $lines = new ArrayObject;
+        $logger = Mockery::mock(LoggerInterface::class);
+        $logger->shouldReceive('error')->andReturnUsing(function (string $message) use ($lines): void {
+            $lines[] = $message;
+        });
+        $container = new Container;
+        $container->instance(LoggerInterface::class, $logger);
+
+        registrarRun($container, registrarThemeDir());
+
+        $line = fn (string $port, string $consequence): string => sprintf('Theme demo: %s is not bound, so %s. Register ThemeServiceProvider or bind the port.', $port, $consequence);
+
+        expect($lines->getArrayCopy())->toBe([
+            $line(ThemeConfigurationLoaderInterface::class, 'its configuration was not loaded'),
+            $line(ThemeComponentSetupInterface::class, 'its components (menus, sidebars, templates, image sizes, supports, patterns) were not set up'),
+            $line(ThemeAssetSetupInterface::class, 'its assets, include files and Blade directives were not set up'),
+            $line(ThemeRouteLoaderInterface::class, 'its routes were not loaded'),
+        ]);
+    });
 });

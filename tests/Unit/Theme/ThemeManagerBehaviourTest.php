@@ -18,6 +18,7 @@ use Pollora\Theme\Domain\Exceptions\ThemeException;
 use Pollora\Theme\Domain\Models\ThemeMetadata;
 use Pollora\Theme\Domain\Models\ThemeModule;
 use Pollora\Theme\Infrastructure\Services\ModuleThemeAssetSetup;
+use Psr\Log\LoggerInterface;
 
 function managerThemesRoot(): string
 {
@@ -77,6 +78,33 @@ function managerMake(string $root, ?Container $app = null, ?Loader $loader = nul
 }
 
 describe('ThemeManager loading', function (): void {
+    it('reports the unbound view path port and still adds the theme views', function (): void {
+        $root = managerThemesRoot();
+        mkdir($root.'/solo');
+        file_put_contents($root.'/solo/theme.json', '{}');
+        $finder = Mockery::mock(ViewFinderInterface::class);
+        $finder->shouldReceive('addLocation')->once()->with($root.'/solo/resources/views');
+        $logger = Mockery::mock(LoggerInterface::class);
+        $logger->shouldReceive('error')->once()->with('Theme solo: '.ThemeAssetSetupInterface::class.' is not bound, so its views were added without priority over the other view paths. Register ThemeServiceProvider or bind the port.');
+        $app = new ManagerTestContainer;
+        $app->instance(LoggerInterface::class, $logger);
+        $app->instance('view', new class($finder)
+        {
+            public function __construct(private $finder) {}
+
+            public function getFinder()
+            {
+                return $this->finder;
+            }
+        });
+
+        try {
+            managerMake($root, $app)->load('solo');
+        } finally {
+            managerRemove($root);
+        }
+    });
+
     it('walks up the parent chain and registers every theme view path', function (): void {
         $root = managerThemesRoot();
         mkdir($root.'/child');
