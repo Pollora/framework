@@ -116,7 +116,15 @@ final readonly class ModuleActivationCheck implements CheckInterface
     private function moduleNames(): array
     {
         try {
-            return array_values(array_map(fn (object $module): string => Value::string($module->getName()), $this->app->make('modules')->all()));
+            $modules = $this->app->make('modules')->all();
+            $names = [];
+
+            // A loop, not array_map(): CI has twice analysed the closure parameter as a bare object
+            foreach ($modules as $module) {
+                $names[] = Value::string($module->getName());
+            }
+
+            return $names;
         } catch (Throwable) {
             return [];
         }
