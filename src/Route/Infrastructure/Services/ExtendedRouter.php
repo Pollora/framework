@@ -35,7 +35,7 @@ class ExtendedRouter extends IlluminateRouter
      *
      * @param  array<string>|string  $methods  HTTP methods for the route
      * @param  string  $uri  Route URI pattern
-     * @param  mixed  $action  Route action (controller, closure, etc.)
+     * @param  array<string, mixed>|\Closure  $action  Route action (controller, closure, etc.)
      * @return Route The configured route instance with condition resolver
      */
     public function newRoute($methods, $uri, $action): Route

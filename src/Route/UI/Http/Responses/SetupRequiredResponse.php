@@ -7,6 +7,7 @@ namespace Pollora\Route\UI\Http\Responses;
 use Illuminate\Foundation\Exceptions\RegisterErrorViewPaths;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\View;
+use Pollora\Support\Domain\Value;
 use Pollora\WordPress\DatabaseSettings;
 use Pollora\WordPress\SqliteIntegration;
 
@@ -76,8 +77,8 @@ class SetupRequiredResponse
      */
     public static function missingSettings(): array
     {
-        $default = config('database.default');
-        $connection = (array) config("database.connections.{$default}", []);
+        $default = Value::string(config('database.default'));
+        $connection = Value::map(config("database.connections.{$default}", []));
 
         $missing = [];
 
@@ -120,7 +121,7 @@ class SetupRequiredResponse
      */
     private static function page(array $missing): string
     {
-        $connection = (array) config('database.connections.'.config('database.default'), []);
+        $connection = Value::map(config('database.connections.'.Value::string(config('database.default')), []));
         $sqlite = DatabaseSettings::isSqlite($connection);
         $sqliteFile = $sqlite && is_file((string) DatabaseSettings::sqlitePath($connection));
 

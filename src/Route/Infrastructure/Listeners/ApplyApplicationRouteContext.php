@@ -86,7 +86,7 @@ final class ApplyApplicationRouteContext
      */
     private function variableToken(array $token, Route $route): string|false
     {
-        if (isset($token[3]) && $route->hasParameter($parameter = $token[3])) {
+        if (isset($token[3]) && is_string($token[3]) && $route->hasParameter($parameter = $token[3])) {
             $value = $route->parameter($parameter);
 
             return is_string($value) ? sprintf('%s-%s', $parameter, $this->sanitizeClass($value)) : false;

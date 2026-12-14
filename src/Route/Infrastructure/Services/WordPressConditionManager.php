@@ -7,6 +7,7 @@ namespace Pollora\Route\Infrastructure\Services;
 use Illuminate\Container\Container;
 use Pollora\Route\Domain\Contracts\ConditionResolverInterface;
 use Pollora\Route\Infrastructure\Services\Contracts\WordPressConditionManagerInterface;
+use Pollora\Support\Domain\Value;
 
 /**
  * Infrastructure service for managing WordPress routing conditions.
@@ -176,6 +177,26 @@ class WordPressConditionManager implements ConditionResolverInterface, WordPress
     }
 
     /**
+     * The conditions of a configuration: a function name, or a list of them, by name.
+     *
+     * @return array<string, array<string>|string>
+     */
+    private function conditionMap(mixed $conditions): array
+    {
+        $map = [];
+
+        foreach (Value::array($conditions) as $name => $condition) {
+            if (is_string($condition)) {
+                $map[(string) $name] = $condition;
+            } elseif (is_array($condition)) {
+                $map[(string) $name] = Value::stringList($condition);
+            }
+        }
+
+        return $map;
+    }
+
+    /**
      * Load additional conditions from Laravel configuration.
      *
      * This method loads custom condition mappings from the WordPress configuration
@@ -196,13 +217,13 @@ class WordPressConditionManager implements ConditionResolverInterface, WordPress
 
                 // Load base conditions from wordpress.conditions
                 $configConditions = $config->get('wordpress.conditions', []);
-                $this->conditions = array_replace($this->conditions, $configConditions);
+                $this->conditions = array_replace($this->conditions, $this->conditionMap($configConditions));
 
                 // Load plugin-specific conditions
                 $pluginConditions = $config->get('wordpress.plugin_conditions', []);
-                foreach ($pluginConditions as $conditions) {
+                foreach (Value::array($pluginConditions) as $conditions) {
                     if (is_array($conditions)) {
-                        $this->conditions = array_replace($this->conditions, $conditions);
+                        $this->conditions = array_replace($this->conditions, $this->conditionMap($conditions));
                     }
                 }
             }
