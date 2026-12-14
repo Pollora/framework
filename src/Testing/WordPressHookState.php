@@ -49,7 +49,7 @@ final readonly class WordPressHookState
     {
         return new self(
             // Hooks set before plugin.php was included are still arrays: the load turns them into WP_Hook
-            self::copy(array_filter(Value::array($GLOBALS['wp_filter'] ?? null), static fn (mixed $hook): bool => $hook instanceof \WP_Hook)),
+            self::copy(array_filter(Value::map($GLOBALS['wp_filter'] ?? null), static fn (mixed $hook): bool => $hook instanceof \WP_Hook)),
             self::counts($GLOBALS['wp_actions'] ?? null),
             self::counts($GLOBALS['wp_filters'] ?? null),
         );

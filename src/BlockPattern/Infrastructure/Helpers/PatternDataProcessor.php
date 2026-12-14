@@ -44,7 +44,7 @@ class PatternDataProcessor implements PatternDataProcessorInterface
             return [];
         }
 
-        return \get_file_data($file, $this->defaultHeaders);
+        return Value::stringMap(\get_file_data($file, $this->defaultHeaders));
     }
 
     /**
