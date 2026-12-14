@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **`Theme::hasTheme()` and the other repository reads follow theme registration.** The theme registrar reset the repository cache through `ModuleRepositoryInterface`, which no service provider binds, so nothing was reset: a theme registry read before the theme registered stayed empty for the rest of the request, and kept the theme after `resetActiveTheme()`. It now resets the `theme.repository` binding the theme manager reads.
 - **`wp_mail()` with its attachments as a text sends the mail again.** WordPress accepts one path, or several on separate lines, and hands `pre_wp_mail` the value as given; the mail handler passed it to `Mailer::send()`, which takes an array, and the call stopped on a `TypeError`. The text is now split into its paths.
 - **`UserDeleted` is dispatched for a user who had a role that no longer exists.** The listener read the name of each role of the deleted user from `wp_roles()`, which has no entry for a role a plugin removed since, so the deletion stopped on a `TypeError`. Such a role is now reported by its slug.
 - **`RecursiveMenuIterator` treats a menu item without children as a leaf.** It read `$item->children`, a property only `buildMenuTree()` sets, so an iterator built from a collection of menu items it had not gone through stopped with an error on `null->isEmpty()`. Such an item is now a leaf.
