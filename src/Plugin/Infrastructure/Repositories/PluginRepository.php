@@ -12,6 +12,7 @@ use Pollora\Modules\Domain\Contracts\ModuleRepositoryInterface;
 use Pollora\Plugin\Domain\Contracts\PluginModuleInterface;
 use Pollora\Plugin\Domain\Exceptions\PluginException;
 use Pollora\Plugin\Domain\Support\PluginCollection;
+use Pollora\Plugin\Domain\Support\PluginList;
 use Pollora\Plugin\Infrastructure\Models\LaravelPluginModule;
 use Pollora\Plugin\Infrastructure\Services\WordPressPluginParser;
 use Pollora\Support\Domain\Value;
@@ -106,7 +107,7 @@ class PluginRepository implements ModuleRepositoryInterface
      */
     public function toCollection(): CollectionInterface
     {
-        $collection = new PluginCollection($this->all());
+        $collection = new PluginCollection($this->all()); // @phpstan-ignore new.deprecatedClass (getLaravelCollection() still hands out a PluginCollection in 13.x)
 
         return new LaravelCollectionAdapter($collection); // @phpstan-ignore argument.type (the adapter only reads the collection, which Laravel declares invariant in its values)
     }
@@ -115,10 +116,20 @@ class PluginRepository implements ModuleRepositoryInterface
      * Get plugins as Laravel collection.
      *
      * @return Collection<array-key, PluginModuleInterface> Plugin collection
+     *
+     * @deprecated 13.x Removed in 14.0: use pluginList()
      */
     public function collect(): Collection
     {
         return new PluginCollection($this->all());
+    }
+
+    /**
+     * Every plugin, as a list that does not depend on Laravel.
+     */
+    public function pluginList(): PluginList
+    {
+        return new PluginList($this->all());
     }
 
     /**
