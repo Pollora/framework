@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Pollora\Plugin\Infrastructure\Services;
 
+use Pollora\Plugin\Domain\Contracts\PluginParserInterface;
 use Pollora\Support\Domain\Value;
 
 /**
@@ -13,7 +14,7 @@ use Pollora\Support\Domain\Value;
  * metadata such as plugin name, description, version, author, and other
  * standard WordPress plugin headers.
  */
-class WordPressPluginParser
+class WordPressPluginParser implements PluginParserInterface
 {
     /**
      * Standard WordPress plugin headers.
