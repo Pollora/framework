@@ -67,6 +67,15 @@ afterEach(function (): void {
     Container::setInstance($this->previousContainer);
 });
 
+// Bare containers bind no port: keep the report of the unbound ones out of the test output
+beforeEach(function (): void {
+    $this->errorLog = ini_set('error_log', '/dev/null');
+});
+
+afterEach(function (): void {
+    ini_set('error_log', (string) $this->errorLog);
+});
+
 function managerMake(string $root, ?Container $app = null, ?Loader $loader = null, ?ModuleRepositoryInterface $repo = null, ?ThemeRegistrarInterface $registrar = null, bool $console = false): ThemeManager
 {
     $app ??= new ManagerTestContainer;
