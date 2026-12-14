@@ -1,0 +1,3033 @@
+{
+    "format": 1,
+    "commit": "874a5a57ca2d098b7703668af6a6b585af6fe3e6",
+    "updated_at": "2026-12-14T20:15:44+00:00",
+    "files": {
+        "src/Ability/Infrastructure/Providers/AbilityServiceProvider.php": {
+            "blob": "fef7fa8d3362273d964db43f879f5a0b5ce3f465",
+            "state": "measured",
+            "score": 100,
+            "killed": 10,
+            "survived": 0,
+            "measured_at": "2026-12-14T15:22:19+00:00",
+            "seconds": 213
+        },
+        "src/Ability/Infrastructure/Services/AbilityDiscovery.php": {
+            "blob": "05406864b6cb15144fdf3634b205ff35d1e4ab3e",
+            "state": "measured",
+            "score": 70.45,
+            "killed": 31,
+            "survived": 13,
+            "measured_at": "2026-12-14T15:26:49+00:00",
+            "seconds": 271
+        },
+        "src/Ajax/Infrastructure/Providers/AjaxServiceProvider.php": {
+            "blob": "de70d218ca7605de7884e29139d96f1a5e957105",
+            "state": "measured",
+            "score": 100,
+            "killed": 6,
+            "survived": 0,
+            "measured_at": "2026-12-14T15:30:10+00:00",
+            "seconds": 201
+        },
+        "src/Ajax/Infrastructure/Services/AjaxDiscovery.php": {
+            "blob": "6a7456a6729a1f27a5a0af75775dc337d41956c3",
+            "state": "measured",
+            "score": 81.43,
+            "killed": 57,
+            "survived": 13,
+            "measured_at": "2026-12-14T15:35:25+00:00",
+            "seconds": 315
+        },
+        "src/Ajax/Infrastructure/Services/ConfiguredNonceRegistrar.php": {
+            "blob": "cbea7db63774654237b724fa4ba41459884800ca",
+            "state": "measured",
+            "score": 100,
+            "killed": 8,
+            "survived": 0,
+            "measured_at": "2026-12-14T15:38:51+00:00",
+            "seconds": 206
+        },
+        "src/Application/Application/Services/ConsoleDetectionService.php": {
+            "blob": "c3d83bbf4f121a9e4b0b9e5aaa687c9620190d99",
+            "state": "empty",
+            "measured_at": "2026-12-14T15:42:21+00:00",
+            "seconds": 210
+        },
+        "src/Application/Application/Services/DebugService.php": {
+            "blob": "95d70093b1dee3a558018a13973393ebb8b03a0b",
+            "state": "empty",
+            "measured_at": "2026-12-14T15:45:17+00:00",
+            "seconds": 176
+        },
+        "src/Application/Domain/Contracts/ConsoleDetectorInterface.php": {
+            "blob": "c5648aec7cf40852f0bfedca179fc78877ff6f07",
+            "state": "empty",
+            "measured_at": "2026-12-14T15:48:18+00:00",
+            "seconds": 181
+        },
+        "src/Application/Domain/Contracts/DebugDetectorInterface.php": {
+            "blob": "fe7656c779033b208dbfa61e5c6e009d373a87ea",
+            "state": "empty",
+            "measured_at": "2026-12-14T15:51:16+00:00",
+            "seconds": 178
+        },
+        "src/Application/Domain/Services/ConsoleDetector.php": {
+            "blob": "9debe3f1c4ce447cb461da5e7f08afa6b4d6875d",
+            "state": "empty",
+            "measured_at": "2026-12-14T15:54:13+00:00",
+            "seconds": 177
+        },
+        "src/Application/Infrastructure/Providers/ApplicationServiceProvider.php": {
+            "blob": "3bdf7a87b1fb09892dab91bea0a5ea582472185b",
+            "state": "empty",
+            "measured_at": "2026-12-14T15:59:09+00:00",
+            "seconds": 295
+        },
+        "src/Application/Infrastructure/Providers/ConsoleServiceProvider.php": {
+            "blob": "e4a3830a288ed7a5eb88b4c7c9914790222cd3c4",
+            "state": "empty",
+            "measured_at": "2026-12-14T16:02:12+00:00",
+            "seconds": 184
+        },
+        "src/Application/Infrastructure/Providers/DebugServiceProvider.php": {
+            "blob": "d8e19146a894b46d3117262e6293268e8ecadec0",
+            "state": "empty",
+            "measured_at": "2026-12-14T16:05:15+00:00",
+            "seconds": 183
+        },
+        "src/Application/Infrastructure/Services/LaravelConsoleDetector.php": {
+            "blob": "77a4909cdbec6068b2a113f8b7043e5dfe437a5d",
+            "state": "empty",
+            "measured_at": "2026-12-14T16:08:44+00:00",
+            "seconds": 209
+        },
+        "src/Application/Infrastructure/Services/LaravelDebugDetector.php": {
+            "blob": "91d413addf7493b3410ce165db4a114483c1c0e4",
+            "state": "measured",
+            "score": 0,
+            "killed": 0,
+            "survived": 2,
+            "measured_at": "2026-12-14T16:15:09+00:00",
+            "seconds": 385
+        },
+        "src/Application/Infrastructure/Services/WordPressDebugDetector.php": {
+            "blob": "927ad9002391a5175fb1a0449e0ae66142e57cbe",
+            "state": "empty",
+            "measured_at": "2026-12-14T16:18:13+00:00",
+            "seconds": 183
+        },
+        "src/Application/UI/Http/Controllers/DebugController.php": {
+            "blob": "cc94831819919912d504a77a9b4c56b390522b60",
+            "state": "empty",
+            "measured_at": "2026-12-14T16:21:07+00:00",
+            "seconds": 174
+        },
+        "src/Asset/Infrastructure/Laravel/LaravelAssetFileResolver.php": {
+            "blob": "308131497742df52eb89b9029c4e30b50feb7c50",
+            "state": "measured",
+            "score": 100,
+            "killed": 10,
+            "survived": 0,
+            "measured_at": "2026-12-14T16:24:35+00:00",
+            "seconds": 208
+        },
+        "src/Asset/Infrastructure/Laravel/LaravelPublicPath.php": {
+            "blob": "e0c6cfb16dfddc5867661b9a58dfa02a16a7ab8d",
+            "state": "empty",
+            "measured_at": "2026-12-14T16:27:35+00:00",
+            "seconds": 180
+        },
+        "src/Asset/Infrastructure/Laravel/LaravelRuntimeContext.php": {
+            "blob": "9c9029f0ceb7d7f34190dfec745f117704bfa455",
+            "state": "empty",
+            "measured_at": "2026-12-14T16:30:41+00:00",
+            "seconds": 186
+        },
+        "src/Asset/Infrastructure/Laravel/LaravelViteManagerFactory.php": {
+            "blob": "1e0b151dcf1dd30f80df1f6f813c3185ac51635e",
+            "state": "empty",
+            "measured_at": "2026-12-14T16:33:46+00:00",
+            "seconds": 186
+        },
+        "src/Asset/Infrastructure/Providers/AssetServiceProvider.php": {
+            "blob": "4345dbd15f3a29ff163bec99468adeba090242f9",
+            "state": "measured",
+            "score": 35.71,
+            "killed": 5,
+            "survived": 9,
+            "measured_at": "2026-12-14T16:37:27+00:00",
+            "seconds": 221
+        },
+        "src/Asset/Infrastructure/Services/RootAssetManager.php": {
+            "blob": "bb5ff76fdfa434b3836aeb29f13e6901ff1f7b10",
+            "state": "measured",
+            "score": 71.43,
+            "killed": 5,
+            "survived": 2,
+            "measured_at": "2026-12-14T16:40:52+00:00",
+            "seconds": 205
+        },
+        "src/Asset/Infrastructure/Services/ViteManager.php": {
+            "blob": "e9d4f82bd521cf6eeb4b0a548aa440c3e23c8335",
+            "state": "measured",
+            "score": 85.71,
+            "killed": 42,
+            "survived": 7,
+            "measured_at": "2026-12-14T16:45:54+00:00",
+            "seconds": 302
+        },
+        "src/Asset/Infrastructure/Services/ViteManifestReader.php": {
+            "blob": "06ed8681798bf6172bbe3b4c5fd1a5d546097e9b",
+            "state": "measured",
+            "score": 87.5,
+            "killed": 14,
+            "survived": 2,
+            "measured_at": "2026-12-14T16:49:38+00:00",
+            "seconds": 223
+        },
+        "src/Attributes/PostType/PostTypeAttribute.php": {
+            "blob": "dc22c8f4d0cff9b340db554f412728ee62175456",
+            "state": "empty",
+            "measured_at": "2026-12-14T16:52:36+00:00",
+            "seconds": 179
+        },
+        "src/Attributes/Taxonomy/TaxonomyAttribute.php": {
+            "blob": "59e844ae318d51b039529a33317672b64925db97",
+            "state": "empty",
+            "measured_at": "2026-12-14T16:55:34+00:00",
+            "seconds": 178
+        },
+        "src/Auth/AuthServiceProvider.php": {
+            "blob": "d99d100263154e87b38e60011141804c964ced12",
+            "state": "measured",
+            "score": 100,
+            "killed": 7,
+            "survived": 0,
+            "measured_at": "2026-12-14T16:58:45+00:00",
+            "seconds": 191
+        },
+        "src/Auth/WordPressCapabilityGate.php": {
+            "blob": "16fdfb3504ed1c9319bff0b6ed508dd3d51a9edb",
+            "state": "measured",
+            "score": 100,
+            "killed": 16,
+            "survived": 0,
+            "measured_at": "2026-12-14T17:02:14+00:00",
+            "seconds": 209
+        },
+        "src/Auth/WordPressGuard.php": {
+            "blob": "e796ab93b7fc321d4f2a3ebefe872030bc62773f",
+            "state": "measured",
+            "score": 98.78,
+            "killed": 81,
+            "survived": 1,
+            "measured_at": "2026-12-14T17:08:07+00:00",
+            "seconds": 353
+        },
+        "src/Auth/WordPressUserProvider.php": {
+            "blob": "5788523380470b06d646d2f161972c0ca583614e",
+            "state": "measured",
+            "score": 100,
+            "killed": 10,
+            "survived": 0,
+            "measured_at": "2026-12-14T17:11:33+00:00",
+            "seconds": 206
+        },
+        "src/Block/Domain/Contracts/BlockRegistrarInterface.php": {
+            "blob": "ef7533b701204786c37513ac886e791510fc0380",
+            "state": "empty",
+            "measured_at": "2026-12-14T17:14:37+00:00",
+            "seconds": 183
+        },
+        "src/Block/Domain/Services/InnerBlocksTag.php": {
+            "blob": "1bd87885462b324db4fd0f4b02974c664180655c",
+            "state": "measured",
+            "score": 85.29,
+            "killed": 29,
+            "survived": 5,
+            "measured_at": "2026-12-14T17:18:43+00:00",
+            "seconds": 246
+        },
+        "src/Block/Infrastructure/Providers/BlockServiceProvider.php": {
+            "blob": "db422035d347dc607e29e08b8acf9ff2744f1e26",
+            "state": "measured",
+            "score": 83.33,
+            "killed": 35,
+            "survived": 7,
+            "measured_at": "2026-12-14T17:23:32+00:00",
+            "seconds": 290
+        },
+        "src/Block/Infrastructure/Services/BlockPreview.php": {
+            "blob": "cef55d44ee2733e605cd18fb0fe0649505626a67",
+            "state": "measured",
+            "score": 85.71,
+            "killed": 6,
+            "survived": 1,
+            "measured_at": "2026-12-14T17:26:54+00:00",
+            "seconds": 202
+        },
+        "src/Block/Infrastructure/Services/BlockRegistrar.php": {
+            "blob": "30df689e4cdcabd5c488bf2ca073d8c439c0e35f",
+            "state": "measured",
+            "score": 79.26,
+            "killed": 298,
+            "survived": 78,
+            "measured_at": "2026-12-14T17:41:38+00:00",
+            "seconds": 884
+        },
+        "src/Block/Infrastructure/Services/EditorRuntime.php": {
+            "blob": "05d364f5b71b302aba4559ed3ed5973b72ecc5a5",
+            "state": "measured",
+            "score": 90.91,
+            "killed": 10,
+            "survived": 1,
+            "measured_at": "2026-12-14T17:44:59+00:00",
+            "seconds": 201
+        },
+        "src/Block/Infrastructure/Services/ModuleBlocksRegistrar.php": {
+            "blob": "ab4e873a70f2985587b57929cd2738051d4107d3",
+            "state": "measured",
+            "score": 91.11,
+            "killed": 41,
+            "survived": 4,
+            "measured_at": "2026-12-14T17:49:21+00:00",
+            "seconds": 262
+        },
+        "src/Block/UI/Console/MakeBlockCommand.php": {
+            "blob": "fe5d4c03c904a831b4adf358ade6a62602f464f5",
+            "state": "measured",
+            "score": 69.88,
+            "killed": 399,
+            "survived": 172,
+            "measured_at": "2026-12-14T18:17:44+00:00",
+            "seconds": 1703
+        },
+        "src/BlockBinding/Infrastructure/Laravel/BlockBindingServiceProvider.php": {
+            "blob": "219a9482b21bd6bcf61c8364b8425f1ab0f20e61",
+            "state": "measured",
+            "score": 45.71,
+            "killed": 16,
+            "survived": 19,
+            "measured_at": "2026-12-14T18:21:58+00:00",
+            "seconds": 253
+        },
+        "src/BlockBinding/Infrastructure/Laravel/BlockBindingsCheck.php": {
+            "blob": "c339400bedeb1b6bbdb31aa5ec55ae01f987f1ee",
+            "state": "measured",
+            "score": 87.16,
+            "killed": 95,
+            "survived": 14,
+            "measured_at": "2026-12-14T18:28:19+00:00",
+            "seconds": 381
+        },
+        "src/BlockBinding/Infrastructure/Laravel/Console/BindingListCommand.php": {
+            "blob": "91dd1eac3957cb5f549f47cb9625e74fb2653f81",
+            "state": "measured",
+            "score": 52.63,
+            "killed": 40,
+            "survived": 36,
+            "measured_at": "2026-12-14T18:33:55+00:00",
+            "seconds": 336
+        },
+        "src/BlockBinding/Infrastructure/Laravel/Console/MakeBindingCommand.php": {
+            "blob": "3b9c5308e0ceb93fd1b485a5c7253fb626b63e68",
+            "state": "measured",
+            "score": 79.31,
+            "killed": 23,
+            "survived": 6,
+            "measured_at": "2026-12-14T18:37:57+00:00",
+            "seconds": 242
+        },
+        "src/BlockBinding/Infrastructure/Laravel/LaravelBindingEvents.php": {
+            "blob": "0d6dc47a84833a77e89a5349059a11133fb66d38",
+            "state": "measured",
+            "score": 100,
+            "killed": 2,
+            "survived": 0,
+            "measured_at": "2026-12-14T18:41:08+00:00",
+            "seconds": 191
+        },
+        "src/BlockBinding/Infrastructure/Laravel/LaravelMethodInvoker.php": {
+            "blob": "0972d5d65ac402d9d93bb57a92d1b9fe5be099b0",
+            "state": "measured",
+            "score": 100,
+            "killed": 4,
+            "survived": 0,
+            "measured_at": "2026-12-14T18:44:19+00:00",
+            "seconds": 191
+        },
+        "src/BlockBinding/Infrastructure/Laravel/LaravelPostFinder.php": {
+            "blob": "34991c65b00c240e144fd8e9bbfd525b0258fe32",
+            "state": "empty",
+            "measured_at": "2026-12-14T18:47:14+00:00",
+            "seconds": 174
+        },
+        "src/BlockBinding/config/block-bindings.php": {
+            "blob": "e5c89de838f6e03ce0fc416cb0c5d8caaa460a8d",
+            "state": "measured",
+            "score": 0,
+            "killed": 0,
+            "survived": 1,
+            "measured_at": "2026-12-14T18:50:20+00:00",
+            "seconds": 186
+        },
+        "src/BlockCategory/Application/Services/BlockCategoryService.php": {
+            "blob": "745078db80e9784e61e23e2d43a91e85487dc6d1",
+            "state": "measured",
+            "score": 100,
+            "killed": 7,
+            "survived": 0,
+            "measured_at": "2026-12-14T18:53:37+00:00",
+            "seconds": 197
+        },
+        "src/BlockCategory/Domain/Contracts/BlockCategoryRegistrarInterface.php": {
+            "blob": "237bcb081be306aa234ea92f6b4154b7224bdd33",
+            "state": "empty",
+            "measured_at": "2026-12-14T18:56:40+00:00",
+            "seconds": 183
+        },
+        "src/BlockCategory/Domain/Contracts/BlockCategoryServiceInterface.php": {
+            "blob": "ce3f50ce02d6728d6350c168c645e94a40d225a9",
+            "state": "empty",
+            "measured_at": "2026-12-14T18:59:37+00:00",
+            "seconds": 177
+        },
+        "src/BlockCategory/Domain/Models/BlockCategory.php": {
+            "blob": "f77f87706f3c6db5256b27b52572a38f2a544547",
+            "state": "measured",
+            "score": 100,
+            "killed": 3,
+            "survived": 0,
+            "measured_at": "2026-12-14T19:02:52+00:00",
+            "seconds": 195
+        },
+        "src/BlockCategory/Infrastructure/Providers/BlockCategoryServiceProvider.php": {
+            "blob": "79ecbd386bba70cde65cd28e167400e5b00ddd02",
+            "state": "empty",
+            "measured_at": "2026-12-14T19:05:49+00:00",
+            "seconds": 177
+        },
+        "src/BlockCategory/Infrastructure/Registrars/BlockCategoryRegistrar.php": {
+            "blob": "50a74cd296ae0574864ddef3dbdd4b7974ef3714",
+            "state": "measured",
+            "score": 100,
+            "killed": 4,
+            "survived": 0,
+            "measured_at": "2026-12-14T19:09:06+00:00",
+            "seconds": 197
+        },
+        "src/BlockPattern/Application/Services/PatternService.php": {
+            "blob": "1193588e09ffdaf233bde9b959421945399efbca",
+            "state": "measured",
+            "score": 87.93,
+            "killed": 51,
+            "survived": 7,
+            "measured_at": "2026-12-14T19:13:52+00:00",
+            "seconds": 286
+        },
+        "src/BlockPattern/Domain/Contracts/PatternCategoryRegistrarInterface.php": {
+            "blob": "e13f1001f522c736e26320476637114c7f7be059",
+            "state": "empty",
+            "measured_at": "2026-12-14T19:16:51+00:00",
+            "seconds": 179
+        },
+        "src/BlockPattern/Domain/Contracts/PatternDataExtractorInterface.php": {
+            "blob": "64132f6564895667d6e5d36765f11dce95efa743",
+            "state": "empty",
+            "measured_at": "2026-12-14T19:19:47+00:00",
+            "seconds": 175
+        },
+        "src/BlockPattern/Domain/Contracts/PatternDataProcessorInterface.php": {
+            "blob": "5d5682bd780271fcfaadb546e3b20f93891009f9",
+            "state": "empty",
+            "measured_at": "2026-12-14T19:22:42+00:00",
+            "seconds": 176
+        },
+        "src/BlockPattern/Domain/Contracts/PatternRegistrarInterface.php": {
+            "blob": "324c908ba49636a06650a7ff646ddbd4ee7250c5",
+            "state": "empty",
+            "measured_at": "2026-12-14T19:25:39+00:00",
+            "seconds": 176
+        },
+        "src/BlockPattern/Domain/Contracts/PatternServiceInterface.php": {
+            "blob": "9c919a81721653b5f12d5188a069f211e8507715",
+            "state": "empty",
+            "measured_at": "2026-12-14T19:28:42+00:00",
+            "seconds": 184
+        },
+        "src/BlockPattern/Domain/Contracts/PatternValidatorInterface.php": {
+            "blob": "9f37aeef1da35af1eb6db92fd39d65802002c6b6",
+            "state": "empty",
+            "measured_at": "2026-12-14T19:31:39+00:00",
+            "seconds": 177
+        },
+        "src/BlockPattern/Domain/Models/Pattern.php": {
+            "blob": "ea9dd408855efb77b90e497be2fc2cdda0b74140",
+            "state": "measured",
+            "score": 94.44,
+            "killed": 34,
+            "survived": 2,
+            "measured_at": "2026-12-14T19:35:46+00:00",
+            "seconds": 247
+        },
+        "src/BlockPattern/Domain/Models/PatternCategory.php": {
+            "blob": "1b9effe6b688225c0faa9f6e54f62c3ead390f0c",
+            "state": "measured",
+            "score": 100,
+            "killed": 4,
+            "survived": 0,
+            "measured_at": "2026-12-14T19:38:56+00:00",
+            "seconds": 190
+        },
+        "src/BlockPattern/Domain/Models/PatternFileData.php": {
+            "blob": "baef54ef44a47443bc43dd56fced5b0b2bce2863",
+            "state": "measured",
+            "score": 75,
+            "killed": 6,
+            "survived": 2,
+            "measured_at": "2026-12-14T19:42:13+00:00",
+            "seconds": 197
+        },
+        "src/BlockPattern/Domain/Support/PatternConstants.php": {
+            "blob": "472be879f715de2f12e5fff4886020bffb83892d",
+            "state": "empty",
+            "measured_at": "2026-12-14T19:45:11+00:00",
+            "seconds": 178
+        },
+        "src/BlockPattern/Infrastructure/Adapters/WordPressPatternDataExtractor.php": {
+            "blob": "b023b6294d1b4032463df0f5d38a36af467ca313",
+            "state": "measured",
+            "score": 100,
+            "killed": 23,
+            "survived": 0,
+            "measured_at": "2026-12-14T19:48:52+00:00",
+            "seconds": 222
+        },
+        "src/BlockPattern/Infrastructure/Helpers/PatternDataProcessor.php": {
+            "blob": "6fd284b04860491da799c64db1c22583e10a0b20",
+            "state": "measured",
+            "score": 90.63,
+            "killed": 29,
+            "survived": 3,
+            "measured_at": "2026-12-14T19:52:52+00:00",
+            "seconds": 239
+        },
+        "src/BlockPattern/Infrastructure/Helpers/PatternValidator.php": {
+            "blob": "b64a7f8929f91e48e0e57e1fd8c121710f9c0acf",
+            "state": "measured",
+            "score": 89.47,
+            "killed": 17,
+            "survived": 2,
+            "measured_at": "2026-12-14T19:56:26+00:00",
+            "seconds": 215
+        },
+        "src/BlockPattern/Infrastructure/Providers/BlockPatternServiceProvider.php": {
+            "blob": "970c970289e438125f399939c5dd84355b2dc86a",
+            "state": "measured",
+            "score": 100,
+            "killed": 6,
+            "survived": 0,
+            "measured_at": "2026-12-14T19:59:44+00:00",
+            "seconds": 198
+        },
+        "src/BlockPattern/Infrastructure/Registrars/PatternCategoryRegistrar.php": {
+            "blob": "df960c497003b4310a120269b6e1961eb5965da3",
+            "state": "measured",
+            "score": 41.67,
+            "killed": 5,
+            "survived": 7,
+            "measured_at": "2026-12-14T20:03:15+00:00",
+            "seconds": 210
+        },
+        "src/BlockPattern/Infrastructure/Registrars/WordPressPatternCategoryRegistrar.php": {
+            "blob": "bffa3e61ecb6af46e916863ebfb39534d9a73714",
+            "state": "measured",
+            "score": 87.5,
+            "killed": 7,
+            "survived": 1,
+            "measured_at": "2026-12-14T20:06:31+00:00",
+            "seconds": 197
+        },
+        "src/BlockPattern/Infrastructure/Registrars/WordPressPatternRegistrar.php": {
+            "blob": "6ae3d9dd14aff5dd5346252b630dd93f9e0684e2",
+            "state": "measured",
+            "score": 100,
+            "killed": 3,
+            "survived": 0,
+            "measured_at": "2026-12-14T20:09:40+00:00",
+            "seconds": 189
+        },
+        "src/BlockPattern/UI/PatternComponent.php": {
+            "blob": "937340d558b85adfa972db11241ced408124eac7",
+            "state": "measured",
+            "score": 100,
+            "killed": 4,
+            "survived": 0,
+            "measured_at": "2026-12-14T20:12:49+00:00",
+            "seconds": 189
+        },
+        "src/Collection/Domain/Contracts/CollectionFactoryInterface.php": {
+            "blob": "3774024b46bad8ec23f1f315ba4ac1fd699da7cf",
+            "state": "empty",
+            "measured_at": "2026-12-14T20:15:44+00:00",
+            "seconds": 175
+        },
+        "src/Collection/Domain/Contracts/CollectionInterface.php": {
+            "blob": "346748b723b93edc3494a2dc5523465d3c2ffa02",
+            "state": "pending"
+        },
+        "src/Collection/Infrastructure/Adapters/LaravelCollectionAdapter.php": {
+            "blob": "1fd3b9b5f1c9df340fdb81e842ded7a0bdd5c0e8",
+            "state": "pending"
+        },
+        "src/Collection/Infrastructure/Providers/CollectionServiceProvider.php": {
+            "blob": "973a29f7e159e3e8ff64509cc402655f3c5e6f94",
+            "state": "pending"
+        },
+        "src/Collection/Infrastructure/Services/LaravelCollectionFactory.php": {
+            "blob": "4233f8c4a2775d110f9ec3836e9a0064c5e209e5",
+            "state": "pending"
+        },
+        "src/Config/Domain/Contracts/ConfigRepositoryInterface.php": {
+            "blob": "57487785f1cda068f2ee4ff52e49556577dc3e28",
+            "state": "pending"
+        },
+        "src/Config/Infrastructure/Providers/ConfigServiceProvider.php": {
+            "blob": "9ae8181b0527cf42a8beb6f6be55ccd8cb5391cf",
+            "state": "pending"
+        },
+        "src/Config/Infrastructure/Services/LaravelConfigRepository.php": {
+            "blob": "aed83d1940bb30963dd406ec2acf6b9e935363e4",
+            "state": "pending"
+        },
+        "src/Console/AbstractGeneratorCommand.php": {
+            "blob": "3774eb595e560bab5645d0e8f4276b0660a9fad5",
+            "state": "pending"
+        },
+        "src/Console/Concerns/PromptsForMissingOption.php": {
+            "blob": "93df0ef7f4f12af9f44611ce2572a03cc2909152",
+            "state": "pending"
+        },
+        "src/Console/Concerns/ReplacesExistingDirectory.php": {
+            "blob": "17fa75c6515d0b3d996cea77f1ae3c01b9c19588",
+            "state": "pending"
+        },
+        "src/Console/Contracts/PromptsForMissingOption.php": {
+            "blob": "5bdf8e9043787bf971791634004bc2c4a05bc26a",
+            "state": "pending"
+        },
+        "src/Console/Exceptions/StubNotReadableException.php": {
+            "blob": "396e9f2592f1a18a4fd1a91f0450d571ed23530c",
+            "state": "pending"
+        },
+        "src/Console/Support/ConsoleInput.php": {
+            "blob": "1489548ac71ecc8390b7a6aa639e689a17252b14",
+            "state": "pending"
+        },
+        "src/Container/Domain/ServiceLocator.php": {
+            "blob": "c7835398f22b528b43cc290461c6b20343d4cb9e",
+            "state": "pending"
+        },
+        "src/Container/Infrastructure/ContainerServiceLocator.php": {
+            "blob": "27bcca69c1d20160b55e2b3391e3ac20392fa8f2",
+            "state": "pending"
+        },
+        "src/Dashboard/Domain/Contracts/WordPressEnvironmentInterface.php": {
+            "blob": "4bddb4012f498b6d75d2aa36301c2532f9cf8b9b",
+            "state": "pending"
+        },
+        "src/Dashboard/Domain/Services/SystemInfoCollector.php": {
+            "blob": "57659727a3d2956c00d2790cedf519957325959c",
+            "state": "pending"
+        },
+        "src/Dashboard/Domain/Support/UnavailableWordPressEnvironment.php": {
+            "blob": "ab95d97b90e289846fa0bd98d9d3b0d8743934d4",
+            "state": "pending"
+        },
+        "src/Dashboard/Infrastructure/Adapters/WordPressEnvironment.php": {
+            "blob": "897e751bdd6575e74f4306237c944473decc7ba1",
+            "state": "pending"
+        },
+        "src/Dashboard/Infrastructure/Providers/DashboardServiceProvider.php": {
+            "blob": "cf72d4553c1c79fd6ad958ad7f156ab7eb41ec5a",
+            "state": "pending"
+        },
+        "src/Dashboard/UI/Console/StatusCommand.php": {
+            "blob": "9cbf60733582fb896fce8873a14e5d0e3b694535",
+            "state": "pending"
+        },
+        "src/Dashboard/UI/Http/DashboardController.php": {
+            "blob": "416eed340530823531b2525b61189fba97a35213",
+            "state": "pending"
+        },
+        "src/Discovery/Domain/Contracts/ConfigurableDiscoveryInterface.php": {
+            "blob": "d1a1a79d15965d04053afbaafc3713cb01010277",
+            "state": "pending"
+        },
+        "src/Discovery/Domain/Services/HasConfiguringSupport.php": {
+            "blob": "ac6b8e61ae2a24dab68ffa1e14308c95f23c297e",
+            "state": "pending"
+        },
+        "src/Discovery/Infrastructure/Adapters/LaravelDiscoveryCache.php": {
+            "blob": "8ddd4310fbe0008bc771c8a0087138f3d7ce8390",
+            "state": "pending"
+        },
+        "src/Discovery/Infrastructure/Adapters/LaravelDiscoveryCacheManagerFactory.php": {
+            "blob": "c7ca76a07dbc7bfb5cf7673b480332667cc19777",
+            "state": "pending"
+        },
+        "src/Discovery/Infrastructure/Adapters/LaravelInstanceResolver.php": {
+            "blob": "6766342865e26f423d24acccd9369420a8dee1bf",
+            "state": "pending"
+        },
+        "src/Discovery/Infrastructure/Providers/DiscoveryServiceProvider.php": {
+            "blob": "74b92a5c8386d3facc8de77f19b3d840d9e80969",
+            "state": "pending"
+        },
+        "src/Discovery/Infrastructure/Services/DiscoveryRegistrar.php": {
+            "blob": "40763f2b23cbd637c76a52b7fb48cd9faa4d14de",
+            "state": "pending"
+        },
+        "src/Discovery/Infrastructure/Services/ServiceProviderDiscovery.php": {
+            "blob": "5020ed136a38e9ec787fa33a2649804565587e25",
+            "state": "pending"
+        },
+        "src/Discovery/UI/Console/DiscoveryClearCommand.php": {
+            "blob": "141fa54985564b58d8eb0bc70350f2270e3f741f",
+            "state": "pending"
+        },
+        "src/Discovery/UI/Console/DiscoveryCommand.php": {
+            "blob": "454355bbc6fc5132551f7f9d45cedb00037924e1",
+            "state": "pending"
+        },
+        "src/Doctor/Application/Services/Doctor.php": {
+            "blob": "05d4d585cec2cb2074b19f4f7eca4aeaa458ff7a",
+            "state": "pending"
+        },
+        "src/Doctor/Domain/Contracts/CheckInterface.php": {
+            "blob": "32613e68bcd33ba9ffe9322b664533a7b8f29df1",
+            "state": "pending"
+        },
+        "src/Doctor/Domain/Enums/CheckStatus.php": {
+            "blob": "27c047f55a08ca1101e87ed55536040f4ff91832",
+            "state": "pending"
+        },
+        "src/Doctor/Domain/Enums/RunContext.php": {
+            "blob": "f89d20bb8842cc64a914b8a87429e23322aa158a",
+            "state": "pending"
+        },
+        "src/Doctor/Domain/Models/CheckResult.php": {
+            "blob": "8a7fdd3c670146a4938b9c2a337f3db99211bcf6",
+            "state": "pending"
+        },
+        "src/Doctor/Infrastructure/Checks/ApiSecurityPluginsCheck.php": {
+            "blob": "2ce61f726d70d5219f1fbb6c263615e93e34a77a",
+            "state": "pending"
+        },
+        "src/Doctor/Infrastructure/Checks/AppUrlCheck.php": {
+            "blob": "fcb94e6f876c9eca0b43d4d85ac32862007d4504",
+            "state": "pending"
+        },
+        "src/Doctor/Infrastructure/Checks/AssetBuildCheck.php": {
+            "blob": "493c86af3be9b7cbe57d0c5a8a950b10a016ad08",
+            "state": "pending"
+        },
+        "src/Doctor/Infrastructure/Checks/BlockRegistrationCheck.php": {
+            "blob": "e28bb4c06b5d3e6c4b4bfaa6717fed31925860dc",
+            "state": "pending"
+        },
+        "src/Doctor/Infrastructure/Checks/BlockThemeRoutesCheck.php": {
+            "blob": "d4c12e8222ce3560e80b28dc0778c365d62f03aa",
+            "state": "pending"
+        },
+        "src/Doctor/Infrastructure/Checks/DevelopmentCachesCheck.php": {
+            "blob": "471180e357e33e63db3686dfafd5f9bc9dae781a",
+            "state": "pending"
+        },
+        "src/Doctor/Infrastructure/Checks/DiscoveryCacheCheck.php": {
+            "blob": "fe994b9d19a0ff43b8021e1b1fb7c1512e826b6d",
+            "state": "pending"
+        },
+        "src/Doctor/Infrastructure/Checks/EnvironmentFileCheck.php": {
+            "blob": "a00260057003eeb539d88ada4dc0846d85c58aed",
+            "state": "pending"
+        },
+        "src/Doctor/Infrastructure/Checks/LegacyBlocksDirectoryCheck.php": {
+            "blob": "af3c73ea9f89eb2d7cdb8a038bc3f4b0f3015c5f",
+            "state": "pending"
+        },
+        "src/Doctor/Infrastructure/Checks/MultisiteCheck.php": {
+            "blob": "555afaaa2790687e2228a344e38c86cc4020f638",
+            "state": "pending"
+        },
+        "src/Doctor/Infrastructure/Checks/ObjectCachePackageCheck.php": {
+            "blob": "24b5bcd73ad7e5934aa8d6d26d9913f73156b1e2",
+            "state": "pending"
+        },
+        "src/Doctor/Infrastructure/Checks/PatchesLockCheck.php": {
+            "blob": "c993847c9f397ff19cf40e0ba61a3258c56d8592",
+            "state": "pending"
+        },
+        "src/Doctor/Infrastructure/Checks/PatternCacheCheck.php": {
+            "blob": "826928d1d220dab1e1b58bf54e34e01c7f524d43",
+            "state": "pending"
+        },
+        "src/Doctor/Infrastructure/Checks/PatternFilesCheck.php": {
+            "blob": "213a81b946e7ebd9287524c220bae6245a3637f0",
+            "state": "pending"
+        },
+        "src/Doctor/Infrastructure/Checks/PublicRootCheck.php": {
+            "blob": "8943b99458222d6d8bdd90d82afd473b7c8713a7",
+            "state": "pending"
+        },
+        "src/Doctor/Infrastructure/Checks/SqliteIntegrationCheck.php": {
+            "blob": "cb454199442324d996d6fd409c842e02d5f699ba",
+            "state": "pending"
+        },
+        "src/Doctor/Infrastructure/Checks/SymlinkedDirectoryCheck.php": {
+            "blob": "2245ff3b665f8b2382363a6acdf796928eb7a4a6",
+            "state": "pending"
+        },
+        "src/Doctor/Infrastructure/Checks/TemplatePlaceholdersCheck.php": {
+            "blob": "2bf7fa8e80e89f6437c68555a7500e8b1d77c267",
+            "state": "pending"
+        },
+        "src/Doctor/Infrastructure/Checks/WooCommercePackageCheck.php": {
+            "blob": "ddcc7c8ff9131b6caaedfd79933328214d6f57eb",
+            "state": "pending"
+        },
+        "src/Doctor/Infrastructure/Checks/WordPressCorePatchCheck.php": {
+            "blob": "86f093d34ec8e817d67e2df7eeed2da359d38d28",
+            "state": "pending"
+        },
+        "src/Doctor/Infrastructure/Checks/WpRocketPackageCheck.php": {
+            "blob": "654780734e2731508147cddcc89ea39711015de4",
+            "state": "pending"
+        },
+        "src/Doctor/Infrastructure/Providers/DoctorServiceProvider.php": {
+            "blob": "f681444c7b83a576e3013f16b990c6b0d45bb213",
+            "state": "pending"
+        },
+        "src/Doctor/Infrastructure/Support/ActiveTheme.php": {
+            "blob": "ccdb3a15761fcfebf29ee09865dee7bfc6dc2c9b",
+            "state": "pending"
+        },
+        "src/Doctor/Infrastructure/Support/ProjectModule.php": {
+            "blob": "c2816435030e55bf0bc223c09dce5265ddd4777f",
+            "state": "pending"
+        },
+        "src/Doctor/Infrastructure/Support/ProjectModules.php": {
+            "blob": "dedc9cc2f1beb402efee1263a89eaa383ce12fce",
+            "state": "pending"
+        },
+        "src/Doctor/UI/Console/DoctorCommand.php": {
+            "blob": "83210664191bd9d8c2a3bf501adffb108120095e",
+            "state": "pending"
+        },
+        "src/Doctor/UI/Http/SiteHealthTests.php": {
+            "blob": "33d5cdf6fd6e22950db83743d2d86c6d5e530e45",
+            "state": "pending"
+        },
+        "src/Events/WordPress/AbstractEventDispatcher.php": {
+            "blob": "ed37da9e17d4ba266f8b302c1ab1f7bad1c87a29",
+            "state": "pending"
+        },
+        "src/Events/WordPress/Blog/BlogArchived.php": {
+            "blob": "6119448aff901b6ddaa053b05250960ea9bbf08d",
+            "state": "pending"
+        },
+        "src/Events/WordPress/Blog/BlogCreated.php": {
+            "blob": "904f88571f32cd3bbf391bfab60a6446b1a3bdbf",
+            "state": "pending"
+        },
+        "src/Events/WordPress/Blog/BlogDeleted.php": {
+            "blob": "4580d2961c607a2872ee418646dd7cb0c18ae66d",
+            "state": "pending"
+        },
+        "src/Events/WordPress/Blog/BlogEvent.php": {
+            "blob": "fe65350fd3e2f911684466a287cbadcb30dcf4f6",
+            "state": "pending"
+        },
+        "src/Events/WordPress/Blog/BlogEventDispatcher.php": {
+            "blob": "07130eb30ca908c9904a2648756e6fc3b39b87b7",
+            "state": "pending"
+        },
+        "src/Events/WordPress/Blog/BlogMarkedAsMature.php": {
+            "blob": "322d6ebe83c8291260bd99a0666172ab9f718db2",
+            "state": "pending"
+        },
+        "src/Events/WordPress/Blog/BlogMarkedAsNotMature.php": {
+            "blob": "26406818325d1fb6e67591624423455e0b784203",
+            "state": "pending"
+        },
+        "src/Events/WordPress/Blog/BlogMarkedAsNotSpam.php": {
+            "blob": "738ef8942dc1310e94ddddcb6b3b30ca50241d82",
+            "state": "pending"
+        },
+        "src/Events/WordPress/Blog/BlogMarkedAsSpam.php": {
+            "blob": "88dde9f9be753c2fe0b2e0b30bdf639c7d97a124",
+            "state": "pending"
+        },
+        "src/Events/WordPress/Blog/BlogRestored.php": {
+            "blob": "d3cc7496473398547d963429bd485883f14a94de",
+            "state": "pending"
+        },
+        "src/Events/WordPress/Blog/BlogTrashed.php": {
+            "blob": "f6180e635508b5e1e620e6923fab59f51fc6162e",
+            "state": "pending"
+        },
+        "src/Events/WordPress/Blog/BlogUnarchived.php": {
+            "blob": "6a4407ada13caf5d6b210657c72e55719327153e",
+            "state": "pending"
+        },
+        "src/Events/WordPress/Blog/BlogVisibilityUpdated.php": {
+            "blob": "8b7b3a5140729b6978f2fdf3f7c3a199ebe1a79d",
+            "state": "pending"
+        },
+        "src/Events/WordPress/Comment/CommentCreated.php": {
+            "blob": "e793251ad8a41641d9c82c44ef4949302b89b62f",
+            "state": "pending"
+        },
+        "src/Events/WordPress/Comment/CommentDeleted.php": {
+            "blob": "26708ee11b244b19b021d3fdeb821aad6cc72859",
+            "state": "pending"
+        },
+        "src/Events/WordPress/Comment/CommentEvent.php": {
+            "blob": "6a18732e014ed8e79aea19bbcc9de1365e3c8c43",
+            "state": "pending"
+        },
+        "src/Events/WordPress/Comment/CommentEventDispatcher.php": {
+            "blob": "17f7317fa056c82dcf4f4e17e3f4958fa47b5b60",
+            "state": "pending"
+        },
+        "src/Events/WordPress/Comment/CommentRestored.php": {
+            "blob": "d3b328e6b9e89cb99b75c68fa85c545ad622af8d",
+            "state": "pending"
+        },
+        "src/Events/WordPress/Comment/CommentSpammed.php": {
+            "blob": "b42bc3613baf2e4a86f8f9a9f580b471a7dc51a2",
+            "state": "pending"
+        },
+        "src/Events/WordPress/Comment/CommentStatusChanged.php": {
+            "blob": "656d852d3aefa5598e5b6d637d86b8b1f982735c",
+            "state": "pending"
+        },
+        "src/Events/WordPress/Comment/CommentTrashed.php": {
+            "blob": "5aff90ab3e381979ed0234c156aa86f6539c251d",
+            "state": "pending"
+        },
+        "src/Events/WordPress/Comment/CommentUpdated.php": {
+            "blob": "485dc08525e13ad34dac1ad0e06fefb1ee97bd7c",
+            "state": "pending"
+        },
+        "src/Events/WordPress/Installer/InstallerEvent.php": {
+            "blob": "a2f96687f7229c717b0848831efb31bd2174f6b0",
+            "state": "pending"
+        },
+        "src/Events/WordPress/Installer/InstallerEventDispatcher.php": {
+            "blob": "63e5f4768b662361fa97c3a63f431efaee434adf",
+            "state": "pending"
+        },
+        "src/Events/WordPress/Installer/Plugin/PluginActivated.php": {
+            "blob": "e3b2d7d8ecdaae028e3cded72098da9c3ec305e3",
+            "state": "pending"
+        },
+        "src/Events/WordPress/Installer/Plugin/PluginDeactivated.php": {
+            "blob": "f6084ec17611a6a1417ae8320f946424c8e1026d",
+            "state": "pending"
+        },
+        "src/Events/WordPress/Installer/Plugin/PluginDeleted.php": {
+            "blob": "ce888dc1eb28fdac6cf8701294bbacd1e0efafd8",
+            "state": "pending"
+        },
+        "src/Events/WordPress/Installer/Plugin/PluginEvent.php": {
+            "blob": "d56bae1ede4f3292bf0323e4432a520e2ab4be32",
+            "state": "pending"
+        },
+        "src/Events/WordPress/Installer/Plugin/PluginInstalled.php": {
+            "blob": "f760c0c3614ece586a6a3c9f79d50f76cd93586e",
+            "state": "pending"
+        },
+        "src/Events/WordPress/Installer/Plugin/PluginUpdated.php": {
+            "blob": "9eb9a4e57da7a1d0e71b33738056de2d65bbb3d1",
+            "state": "pending"
+        },
+        "src/Events/WordPress/Installer/Theme/ThemeActivated.php": {
+            "blob": "037d094f0debdf5a9bbd5ee7123c4f76eb8fb0b1",
+            "state": "pending"
+        },
+        "src/Events/WordPress/Installer/Theme/ThemeDeleted.php": {
+            "blob": "03279f5c3e11fbef87ed2b0518da7a567d852b1e",
+            "state": "pending"
+        },
+        "src/Events/WordPress/Installer/Theme/ThemeEvent.php": {
+            "blob": "974204c3c1b2276662ef6180d55b90fed600a783",
+            "state": "pending"
+        },
+        "src/Events/WordPress/Installer/Theme/ThemeInstalled.php": {
+            "blob": "f3a3bbdeea58db3a405fddd427836b8d016cdffe",
+            "state": "pending"
+        },
+        "src/Events/WordPress/Installer/Theme/ThemeUpdated.php": {
+            "blob": "3e1b460df9d8d5c6f7ff1dc94694c1e837bf6332",
+            "state": "pending"
+        },
+        "src/Events/WordPress/Installer/WordPressUpdated.php": {
+            "blob": "230eaf82b4ddce82c05ac8c0d90cfb62118e4f0f",
+            "state": "pending"
+        },
+        "src/Events/WordPress/Media/MediaCreated.php": {
+            "blob": "3b1fdda1d37c3454de2ba2c67d9b0b6861dedc47",
+            "state": "pending"
+        },
+        "src/Events/WordPress/Media/MediaDeleted.php": {
+            "blob": "91d083d697216b8f3c074e09de6eff660c49d72c",
+            "state": "pending"
+        },
+        "src/Events/WordPress/Media/MediaEdited.php": {
+            "blob": "f5b7f19d47f6064053777b658e92f731fac69703",
+            "state": "pending"
+        },
+        "src/Events/WordPress/Media/MediaEvent.php": {
+            "blob": "b1f24a61c45c060de0eba42da91dabebb90cd7f8",
+            "state": "pending"
+        },
+        "src/Events/WordPress/Media/MediaEventDispatcher.php": {
+            "blob": "f8c25fcfa8285f4f4d294fe08926f7928c8ef03b",
+            "state": "pending"
+        },
+        "src/Events/WordPress/Media/MediaUpdated.php": {
+            "blob": "969a7dab5934a8aaca8cdcd38fae345dc186130e",
+            "state": "pending"
+        },
+        "src/Events/WordPress/Menu/MenuCreated.php": {
+            "blob": "ad8d7b631593e0385a123cfbee7a236bbe6cb20a",
+            "state": "pending"
+        },
+        "src/Events/WordPress/Menu/MenuDeleted.php": {
+            "blob": "b521b519ed7357a6e56f18b1a08a04730ada8483",
+            "state": "pending"
+        },
+        "src/Events/WordPress/Menu/MenuEvent.php": {
+            "blob": "f932e9da580954f4dd1cd9616845eacd994101bc",
+            "state": "pending"
+        },
+        "src/Events/WordPress/Menu/MenuEventDispatcher.php": {
+            "blob": "c266db9fd8711dff4564a440312d77355855f00c",
+            "state": "pending"
+        },
+        "src/Events/WordPress/Menu/MenuLocationChanged.php": {
+            "blob": "b339aad46f1732d4f6ff32b147668883f0e389dd",
+            "state": "pending"
+        },
+        "src/Events/WordPress/Menu/MenuUpdated.php": {
+            "blob": "994827232ed64aa14159013e2ef7efab78ae1a28",
+            "state": "pending"
+        },
+        "src/Events/WordPress/Option/OptionEvent.php": {
+            "blob": "23b94793b6afab0903d1cadd3361e1b1de7f5658",
+            "state": "pending"
+        },
+        "src/Events/WordPress/Option/OptionEventDispatcher.php": {
+            "blob": "1ae9c72e60f848c21893902b2d883223a661d104",
+            "state": "pending"
+        },
+        "src/Events/WordPress/Option/OptionUpdated.php": {
+            "blob": "c613923cd82f32b1c73d01985a34650cbd9b998c",
+            "state": "pending"
+        },
+        "src/Events/WordPress/Plugins/GravityForms/Confirmation/ConfirmationCreated.php": {
+            "blob": "59fd72d9f1f1b2224a5fb8e2ee6830776948fa28",
+            "state": "pending"
+        },
+        "src/Events/WordPress/Plugins/GravityForms/Confirmation/ConfirmationDeleted.php": {
+            "blob": "3dc24989663f7f705366cc77581c3b208a0957c3",
+            "state": "pending"
+        },
+        "src/Events/WordPress/Plugins/GravityForms/Confirmation/ConfirmationEvent.php": {
+            "blob": "8f3a202c394f08c4b6499d0c3aab99fb8768d85d",
+            "state": "pending"
+        },
+        "src/Events/WordPress/Plugins/GravityForms/Confirmation/ConfirmationUpdated.php": {
+            "blob": "2f0271eb422f02f80e9d29ba9aca6618a626972b",
+            "state": "pending"
+        },
+        "src/Events/WordPress/Plugins/GravityForms/Entry/EntriesExported.php": {
+            "blob": "7af40ec389aa55d4d03de6364905d16bfbc19385",
+            "state": "pending"
+        },
+        "src/Events/WordPress/Plugins/GravityForms/Entry/EntryDeleted.php": {
+            "blob": "8459acdc9d6f6a1bbf33bca31e3908738103c4f1",
+            "state": "pending"
+        },
+        "src/Events/WordPress/Plugins/GravityForms/Entry/EntryEvent.php": {
+            "blob": "8ef8b9ad656d4a514a479bd3ecf1ae523c577093",
+            "state": "pending"
+        },
+        "src/Events/WordPress/Plugins/GravityForms/Entry/EntryNoteAdded.php": {
+            "blob": "a7ccdcb345723bb99a6b64669d92c1fcc57bbad1",
+            "state": "pending"
+        },
+        "src/Events/WordPress/Plugins/GravityForms/Entry/EntryNoteDeleted.php": {
+            "blob": "396222162c89b5874319a2a8e910f67d9ea52c1e",
+            "state": "pending"
+        },
+        "src/Events/WordPress/Plugins/GravityForms/Entry/EntryReadUpdated.php": {
+            "blob": "3c35015198536601ec8a2fdb746b134cc2753e8f",
+            "state": "pending"
+        },
+        "src/Events/WordPress/Plugins/GravityForms/Entry/EntryStarredUpdated.php": {
+            "blob": "4a9c4cdc8b79eb7e633a13730111b948a9096045",
+            "state": "pending"
+        },
+        "src/Events/WordPress/Plugins/GravityForms/Entry/EntryStatusUpdated.php": {
+            "blob": "c1ed0f6000a03f906565455438955440d82a3152",
+            "state": "pending"
+        },
+        "src/Events/WordPress/Plugins/GravityForms/Form/FormActivated.php": {
+            "blob": "a5a3d37f4ce921e34cc21b583aa17d3b0c541abf",
+            "state": "pending"
+        },
+        "src/Events/WordPress/Plugins/GravityForms/Form/FormCreated.php": {
+            "blob": "2a812294a4ee6c940852f2af54f9e1092d9c0624",
+            "state": "pending"
+        },
+        "src/Events/WordPress/Plugins/GravityForms/Form/FormDeactivated.php": {
+            "blob": "7e8afb9000a970eeb3cec4a343ca31ee137408d1",
+            "state": "pending"
+        },
+        "src/Events/WordPress/Plugins/GravityForms/Form/FormDeleted.php": {
+            "blob": "7190f98507109c4391c9a2dacb698e41a10bb5b5",
+            "state": "pending"
+        },
+        "src/Events/WordPress/Plugins/GravityForms/Form/FormDuplicated.php": {
+            "blob": "cf2a8105f09eda0c6cbcf2edf5f164476ee77641",
+            "state": "pending"
+        },
+        "src/Events/WordPress/Plugins/GravityForms/Form/FormRestored.php": {
+            "blob": "5e7c3f363ec1134cb1f8b9d19fa00b1ad520afdb",
+            "state": "pending"
+        },
+        "src/Events/WordPress/Plugins/GravityForms/Form/FormTrashed.php": {
+            "blob": "4569dd5fc77f19f285f3bbc8fdfe052f6c1c1c7f",
+            "state": "pending"
+        },
+        "src/Events/WordPress/Plugins/GravityForms/Form/FormUpdated.php": {
+            "blob": "cfe9cae0f153127a20868bfd4d4bae4048d2e86b",
+            "state": "pending"
+        },
+        "src/Events/WordPress/Plugins/GravityForms/Form/FormViewsDeleted.php": {
+            "blob": "3392b7518d5507e960676667c338f727ab076cbe",
+            "state": "pending"
+        },
+        "src/Events/WordPress/Plugins/GravityForms/Form/FormsImported.php": {
+            "blob": "cb62cd9da01ad1f20fb3f61f94343271ee2be1da",
+            "state": "pending"
+        },
+        "src/Events/WordPress/Plugins/GravityForms/GravityFormsEvent.php": {
+            "blob": "15ecfcb67da191852a6fc5c862e62e70f531fb0f",
+            "state": "pending"
+        },
+        "src/Events/WordPress/Plugins/GravityForms/GravityFormsEventDispatcher.php": {
+            "blob": "184e0dd62b499f12e6960afe05e60f694ce00995",
+            "state": "pending"
+        },
+        "src/Events/WordPress/Plugins/GravityForms/Notification/NotificationCreated.php": {
+            "blob": "fc517fdc5a23bccde4f7f75fd6663083947eb145",
+            "state": "pending"
+        },
+        "src/Events/WordPress/Plugins/GravityForms/Notification/NotificationDeleted.php": {
+            "blob": "d9f788989d94f7f05e6c39a6ab65ea9aeffe3b03",
+            "state": "pending"
+        },
+        "src/Events/WordPress/Plugins/GravityForms/Notification/NotificationEvent.php": {
+            "blob": "02db86ca747d50c8022ea8d284202eb9fec7d95c",
+            "state": "pending"
+        },
+        "src/Events/WordPress/Plugins/GravityForms/Notification/NotificationUpdated.php": {
+            "blob": "54b450ebba2ffa5dca7cda6e556b36dd5d8af91e",
+            "state": "pending"
+        },
+        "src/Events/WordPress/Plugins/TwoFactor/TwoFactorAuthenticated.php": {
+            "blob": "4b4735757b2a2f845addba8a93c92e4fc2e34505",
+            "state": "pending"
+        },
+        "src/Events/WordPress/Plugins/TwoFactor/TwoFactorAuthenticationFailed.php": {
+            "blob": "23fea99ecb71225774ed835604a45c3a60918f16",
+            "state": "pending"
+        },
+        "src/Events/WordPress/Plugins/TwoFactor/TwoFactorConfigurationChanged.php": {
+            "blob": "c8efe65b1c12d9f48aef678e7b3128aaeeb053c6",
+            "state": "pending"
+        },
+        "src/Events/WordPress/Plugins/TwoFactor/TwoFactorEvent.php": {
+            "blob": "0df8e77008a13413bdba70154ebd21c5f8059f18",
+            "state": "pending"
+        },
+        "src/Events/WordPress/Plugins/TwoFactor/TwoFactorEventDispatcher.php": {
+            "blob": "6e27058b85d6814803c0131f806a94a35338af4f",
+            "state": "pending"
+        },
+        "src/Events/WordPress/Plugins/UserSwitching/UserSwitchedBack.php": {
+            "blob": "9f3f1d910009b64edca760fea9a09629fa541c0a",
+            "state": "pending"
+        },
+        "src/Events/WordPress/Plugins/UserSwitching/UserSwitchedOff.php": {
+            "blob": "919a2796196b54a69d3da81eb4cbc9c6cec7c3b3",
+            "state": "pending"
+        },
+        "src/Events/WordPress/Plugins/UserSwitching/UserSwitchedTo.php": {
+            "blob": "b8efa497d5fbd001a98f0ec853c1b6f14c224efa",
+            "state": "pending"
+        },
+        "src/Events/WordPress/Plugins/UserSwitching/UserSwitchingEvent.php": {
+            "blob": "39e5cd1b3ef5cb8917f1d9c712fe1f2f5ef0eca5",
+            "state": "pending"
+        },
+        "src/Events/WordPress/Plugins/UserSwitching/UserSwitchingEventDispatcher.php": {
+            "blob": "043f062cff15d1b776c7755109a991cc05277385",
+            "state": "pending"
+        },
+        "src/Events/WordPress/Plugins/YoastSeo/FileUpdated.php": {
+            "blob": "1aa2219bc16cb501fff2497b206f2d353ad0e00d",
+            "state": "pending"
+        },
+        "src/Events/WordPress/Plugins/YoastSeo/MetaAdded.php": {
+            "blob": "a00bc75faffed57ebec8f4381df5e38cf9128823",
+            "state": "pending"
+        },
+        "src/Events/WordPress/Plugins/YoastSeo/MetaDeleted.php": {
+            "blob": "5e4ceb64ae7a66ac04b0dc63a244f917643178f0",
+            "state": "pending"
+        },
+        "src/Events/WordPress/Plugins/YoastSeo/MetaEvent.php": {
+            "blob": "d745d3bc253f426eb704d3faecf52cf51edfa353",
+            "state": "pending"
+        },
+        "src/Events/WordPress/Plugins/YoastSeo/MetaUpdated.php": {
+            "blob": "0ca5b01c2dfc96c0b1a9628ac8cf4ce16de93c85",
+            "state": "pending"
+        },
+        "src/Events/WordPress/Plugins/YoastSeo/SettingsExported.php": {
+            "blob": "1f48aa65a1c070dd44cb34490dd892bc80da08ff",
+            "state": "pending"
+        },
+        "src/Events/WordPress/Plugins/YoastSeo/SettingsImported.php": {
+            "blob": "054ca4877ac3442ff62d229fd9094b473f85669f",
+            "state": "pending"
+        },
+        "src/Events/WordPress/Plugins/YoastSeo/YoastSeoEvent.php": {
+            "blob": "5cd16ca4f923d084b47955e6d3ad588678b34c31",
+            "state": "pending"
+        },
+        "src/Events/WordPress/Plugins/YoastSeo/YoastSeoEventDispatcher.php": {
+            "blob": "60a384c3e3ad256a7ae3085e1926f1a8f958987f",
+            "state": "pending"
+        },
+        "src/Events/WordPress/Post/PostCreated.php": {
+            "blob": "8d1deed968ee1825b17026a69ac044b8c56dca27",
+            "state": "pending"
+        },
+        "src/Events/WordPress/Post/PostDeleted.php": {
+            "blob": "5d4c5b25aa485a3e96593d28dbf95626ae28eeeb",
+            "state": "pending"
+        },
+        "src/Events/WordPress/Post/PostEvent.php": {
+            "blob": "31d9d7aeeabeb97490d1c8848ee820a841727482",
+            "state": "pending"
+        },
+        "src/Events/WordPress/Post/PostEventDispatcher.php": {
+            "blob": "5fd76e0d5fddd78b0eca083fbd7255046f2fb79f",
+            "state": "pending"
+        },
+        "src/Events/WordPress/Post/PostPublished.php": {
+            "blob": "32ce73c4fd152f6a6851e3cd77cf523e0cc800b3",
+            "state": "pending"
+        },
+        "src/Events/WordPress/Post/PostRestored.php": {
+            "blob": "7cb16487cbb85905658cd4acf86b8399b456f2fc",
+            "state": "pending"
+        },
+        "src/Events/WordPress/Post/PostTrashed.php": {
+            "blob": "73063422e8f49439f718f1a3681b5090e8e14171",
+            "state": "pending"
+        },
+        "src/Events/WordPress/Post/PostUpdated.php": {
+            "blob": "9bcb669a4c235305ce31053ab6c3bcbd8a407ce5",
+            "state": "pending"
+        },
+        "src/Events/WordPress/Taxonomy/TaxonomyEvent.php": {
+            "blob": "b4e8c17497a80e8049153a35e15d20f746af9897",
+            "state": "pending"
+        },
+        "src/Events/WordPress/Taxonomy/TaxonomyEventDispatcher.php": {
+            "blob": "f6e9602a9d393c4cfd54a717f179ae81d8cc9c4a",
+            "state": "pending"
+        },
+        "src/Events/WordPress/Taxonomy/TermCreated.php": {
+            "blob": "1f928636dddfc842f12f6845842e4e297a98fd1e",
+            "state": "pending"
+        },
+        "src/Events/WordPress/Taxonomy/TermDeleted.php": {
+            "blob": "61e8028f68c76517e95ba48f5785c84a16bd215e",
+            "state": "pending"
+        },
+        "src/Events/WordPress/Taxonomy/TermUpdated.php": {
+            "blob": "f003404fac90ad162ca8c7441a74a417899d4a52",
+            "state": "pending"
+        },
+        "src/Events/WordPress/User/UserCreated.php": {
+            "blob": "aa3212bed80bf021cea73ee0164b4bd2259cbda9",
+            "state": "pending"
+        },
+        "src/Events/WordPress/User/UserDeleted.php": {
+            "blob": "7596410ef57d92795659333db68d528f90bc2eda",
+            "state": "pending"
+        },
+        "src/Events/WordPress/User/UserEvent.php": {
+            "blob": "7dd88acd1a637524c06ae2fa85a60bd403ac2795",
+            "state": "pending"
+        },
+        "src/Events/WordPress/User/UserEventDispatcher.php": {
+            "blob": "e0e7123c1532f56214142db53d5b512c9d004545",
+            "state": "pending"
+        },
+        "src/Events/WordPress/User/UserLoggedIn.php": {
+            "blob": "e1b6095565cf7631857d48bf6dfbc9fe17f0e1d9",
+            "state": "pending"
+        },
+        "src/Events/WordPress/User/UserLoggedOut.php": {
+            "blob": "8f4a7329968847c5b8dc0c54d32dcc5730c9d76d",
+            "state": "pending"
+        },
+        "src/Events/WordPress/User/UserPasswordRequested.php": {
+            "blob": "14d3675a79fd1418b54b7fe941348511849d3165",
+            "state": "pending"
+        },
+        "src/Events/WordPress/User/UserPasswordReset.php": {
+            "blob": "92cbd17d9dbd030401899ae4010f667ae18ecc5c",
+            "state": "pending"
+        },
+        "src/Events/WordPress/User/UserRoleChanged.php": {
+            "blob": "b53b828290fdbd7ed5bee205f44395abf8d61ef9",
+            "state": "pending"
+        },
+        "src/Events/WordPress/User/UserUpdated.php": {
+            "blob": "48187a0221a46ac961c3d9198a14d7323d02ecf9",
+            "state": "pending"
+        },
+        "src/Events/WordPress/Widget/WidgetAdded.php": {
+            "blob": "5ed9864dc5dbdedc66478daaa771edc14fd6c73d",
+            "state": "pending"
+        },
+        "src/Events/WordPress/Widget/WidgetEvent.php": {
+            "blob": "051adf6d8e549c0d6982cd8f45a34c9f34a03492",
+            "state": "pending"
+        },
+        "src/Events/WordPress/Widget/WidgetEventDispatcher.php": {
+            "blob": "d5111090c15e28f09d8e62f3d93523df600f7519",
+            "state": "pending"
+        },
+        "src/Events/WordPress/Widget/WidgetMoved.php": {
+            "blob": "192e002b700ed552611273b7cf927058a8ace989",
+            "state": "pending"
+        },
+        "src/Events/WordPress/Widget/WidgetRemoved.php": {
+            "blob": "fc4df7a7e27cbe032ffb5e19f1c3dd4c95814368",
+            "state": "pending"
+        },
+        "src/Events/WordPress/Widget/WidgetReordered.php": {
+            "blob": "33385bbe646497ddf0e8e63676e2cc19d3cfb7ea",
+            "state": "pending"
+        },
+        "src/Events/WordPress/Widget/WidgetUpdated.php": {
+            "blob": "096cb4422b8c44b5c1c30e898e94f48c6ff16424",
+            "state": "pending"
+        },
+        "src/Events/WordPress/WordPressEventServiceProvider.php": {
+            "blob": "9d23850e2f5114d627d16a26857dc94b4f572ea1",
+            "state": "pending"
+        },
+        "src/Exceptions/Infrastructure/Handlers/ModuleAwareExceptionHandler.php": {
+            "blob": "0d7d59cbd71d7bcfd2b2928a30414a68274c1bce",
+            "state": "pending"
+        },
+        "src/Exceptions/Infrastructure/Providers/ExceptionServiceProvider.php": {
+            "blob": "e29152631212ec1dce50fd88f400aec3c1be2048",
+            "state": "pending"
+        },
+        "src/Exceptions/Infrastructure/Services/ModuleAwareErrorViewResolver.php": {
+            "blob": "2a0e7c2f6592b594d4e47d654c2a053c1a9d2457",
+            "state": "pending"
+        },
+        "src/Exceptions/Infrastructure/config/exceptions.php": {
+            "blob": "33109cf84cf46bf098a2347cba4f951a07abc35f",
+            "state": "pending"
+        },
+        "src/Filesystem/Filesystem.php": {
+            "blob": "9ce7db5325f4f81aa5dc40d02446dd4e754c46ec",
+            "state": "pending"
+        },
+        "src/Foundation/Console/Commands/Concerns/HasModuleSupport.php": {
+            "blob": "9cf3c8502b43f2afc9f5de0d9c80d9c9ae4ca917",
+            "state": "pending"
+        },
+        "src/Foundation/Console/Commands/Concerns/HasNameSupport.php": {
+            "blob": "3e6bf80409030d85753b70a6fb476e67a2bb69ac",
+            "state": "pending"
+        },
+        "src/Foundation/Console/Commands/Concerns/HasPathSupport.php": {
+            "blob": "80d36d48aec913064f793ee56c94b01a3a0dd6b2",
+            "state": "pending"
+        },
+        "src/Foundation/Console/Commands/Concerns/HasPluginSupport.php": {
+            "blob": "fb2335902e6c1ca4e6f0d1a76efe354c2ae7fd49",
+            "state": "pending"
+        },
+        "src/Foundation/Console/Commands/Concerns/HasThemeSupport.php": {
+            "blob": "201eded428380a844811b41bb907661ef8d2894e",
+            "state": "pending"
+        },
+        "src/Foundation/Console/Commands/Concerns/ResolvesLocation.php": {
+            "blob": "969b39d90b417b5ffb2cb29fafb3cef6c2b6bb3d",
+            "state": "pending"
+        },
+        "src/Foundation/Console/Commands/Concerns/ResolvesSourceDirectory.php": {
+            "blob": "99999852e2087e84ad83925ebc80b2ccb3647ecc",
+            "state": "pending"
+        },
+        "src/Foundation/Console/Commands/MakeModelCommand.php": {
+            "blob": "caff97976db500209ba0a471dcdb071c05ed6db2",
+            "state": "pending"
+        },
+        "src/Foundation/Providers/ArtisanServiceProvider.php": {
+            "blob": "1fc1f8ae5b42f88ab45c2e47976677ff4e98403e",
+            "state": "pending"
+        },
+        "src/Foundation/Providers/DiagnosticsServiceProvider.php": {
+            "blob": "5b5ff411c64040d809c31cd5926a7eac76246e3a",
+            "state": "pending"
+        },
+        "src/Foundation/Support/IncludesFiles.php": {
+            "blob": "4a289641416f681761e6d14e320e9d9413cc4aa7",
+            "state": "pending"
+        },
+        "src/Foundation/Support/RequestDiagnostics.php": {
+            "blob": "530b41633c56a299109cc7b53a7351413e6ffa87",
+            "state": "pending"
+        },
+        "src/Hashing/HashServiceProvider.php": {
+            "blob": "8de57e148c04a8e429882992690b4cdccfd95e35",
+            "state": "pending"
+        },
+        "src/Hashing/WordPressHasher.php": {
+            "blob": "36896892f3772ced96706fdb89d40f5c0da45e71",
+            "state": "pending"
+        },
+        "src/Hook/Application/Services/AsyncDeclarationFailures.php": {
+            "blob": "c92f7ad704a8e5dc442cafa2ac3a79fb77ad5f3b",
+            "state": "pending"
+        },
+        "src/Hook/Domain/Contracts/Hooks.php": {
+            "blob": "ee40b89d1028d9eb7d1bcc4321b9417ec7ec2203",
+            "state": "pending"
+        },
+        "src/Hook/Infrastructure/Async/EloquentModelReference.php": {
+            "blob": "cc50769ff2b8e0cb945c99f24cb60059f8b7a248",
+            "state": "pending"
+        },
+        "src/Hook/Infrastructure/Async/QueueDriver.php": {
+            "blob": "d8b042f08e8ef62069488891cbe29f2bb44f811b",
+            "state": "pending"
+        },
+        "src/Hook/Infrastructure/Checks/AsyncActionsCheck.php": {
+            "blob": "a30f8ca7a3fcc619695def6078559e471517efa5",
+            "state": "pending"
+        },
+        "src/Hook/Infrastructure/Jobs/RunAsyncAction.php": {
+            "blob": "62f58fad804ab70b0d9a0419179563af2076dfbf",
+            "state": "pending"
+        },
+        "src/Hook/Infrastructure/Providers/AsyncServiceProvider.php": {
+            "blob": "2332ef035b593281f5969c699091ec7f0119f7ad",
+            "state": "pending"
+        },
+        "src/Hook/Infrastructure/Providers/HookServiceProvider.php": {
+            "blob": "cf22814dc135f7b9dd13cacd2f2eee643d77a48e",
+            "state": "pending"
+        },
+        "src/Hook/Infrastructure/Services/AsyncAttributeRegistrar.php": {
+            "blob": "6afeda7fa40ab4eb56d8d6ba0b6cb3d3eadea37e",
+            "state": "pending"
+        },
+        "src/Hook/Infrastructure/Services/AsyncInspector.php": {
+            "blob": "9bb74852c4401ceffb343d3e39510aeb00c27a00",
+            "state": "pending"
+        },
+        "src/Hook/Infrastructure/Services/ContainerCallbackResolver.php": {
+            "blob": "4ac8dc20a9a43091a1859c86c69b66295dcb600e",
+            "state": "pending"
+        },
+        "src/Hook/Infrastructure/Services/HookDiscovery.php": {
+            "blob": "b6b8d7049adfde0f9f5cbd00b85f9e03fdb2f61e",
+            "state": "pending"
+        },
+        "src/Hook/UI/Console/ActionMakeCommand.php": {
+            "blob": "aadecb88dc7a09c0acbdb064167992d484f1adca",
+            "state": "pending"
+        },
+        "src/Hook/UI/Console/AsyncListCommand.php": {
+            "blob": "b9bd15eec673ec5bec50e40966e71182ec07d753",
+            "state": "pending"
+        },
+        "src/Hook/UI/Console/AttributeMakeCommand.php": {
+            "blob": "cdedd4204480da236674e1b368e15330136c3ac9",
+            "state": "pending"
+        },
+        "src/Hook/UI/Console/FilterMakeCommand.php": {
+            "blob": "7949fed3d1857f95ee1a523bc75ee766ad53112e",
+            "state": "pending"
+        },
+        "src/Logging/Application/Services/WordPressErrorLoggingService.php": {
+            "blob": "022eff86f230f9e5eff22ced9f2dab624a6d9223",
+            "state": "pending"
+        },
+        "src/Logging/Domain/Contracts/WordPressErrorHookRegistrarInterface.php": {
+            "blob": "50d5811af39b5b155414700ffdc208850aeb8131",
+            "state": "pending"
+        },
+        "src/Logging/Domain/Contracts/WordPressErrorLoggerInterface.php": {
+            "blob": "213921f81465ac19c00636456946dd9185b45f55",
+            "state": "pending"
+        },
+        "src/Logging/Domain/Contracts/WordPressErrorReporterInterface.php": {
+            "blob": "e1bcf35e5b438b8234b7e903dad747c7245847e1",
+            "state": "pending"
+        },
+        "src/Logging/Domain/Models/WordPressError.php": {
+            "blob": "36a3245d3063ba9b9b7351e5f0415ace448cc0ac",
+            "state": "pending"
+        },
+        "src/Logging/Domain/Models/WordPressErrorType.php": {
+            "blob": "0d8239beceecdf7b73f0165b86afe5e2719a149c",
+            "state": "pending"
+        },
+        "src/Logging/Domain/Services/WordPressErrorHandler.php": {
+            "blob": "617ec0a7603b5a3d7e8e6cb5d700926b29473544",
+            "state": "pending"
+        },
+        "src/Logging/Infrastructure/Adapters/LaravelWordPressErrorLogger.php": {
+            "blob": "f9e8e7e4ca7eeaa25999de19127990618a97a823",
+            "state": "pending"
+        },
+        "src/Logging/Infrastructure/Providers/LoggingServiceProvider.php": {
+            "blob": "45f6550409f6ba9aa7d30e62cfe0773f33ef80ab",
+            "state": "pending"
+        },
+        "src/Logging/Infrastructure/Services/WordPressErrorHookRegistrar.php": {
+            "blob": "2c89326ce7cee276edc7e8e499f7f9b661ecf5f0",
+            "state": "pending"
+        },
+        "src/Login/Domain/Contracts/DesignSettingsRepository.php": {
+            "blob": "db67a6be459bb83750491215c30e431c3e0eb6e8",
+            "state": "pending"
+        },
+        "src/Login/Domain/Models/LoginConfiguration.php": {
+            "blob": "7325d96b5760fc8cc0d19f9206f77cb259e3ce04",
+            "state": "pending"
+        },
+        "src/Login/Domain/Models/LoginPalette.php": {
+            "blob": "937a9bf7d0974329a814a79ba49b497e8a81060a",
+            "state": "pending"
+        },
+        "src/Login/Domain/Models/LoginStylesheet.php": {
+            "blob": "38b70742d18bb85822c4cc96fb7c1d2e8c21db75",
+            "state": "pending"
+        },
+        "src/Login/Domain/Models/ResolvedLogo.php": {
+            "blob": "46d369951415c552b6fe4ec572caba4395c761d8",
+            "state": "pending"
+        },
+        "src/Login/Infrastructure/Providers/LoginServiceProvider.php": {
+            "blob": "33b2f8f69e5764d39471108dc0848b48cb62e61b",
+            "state": "pending"
+        },
+        "src/Login/Infrastructure/Repositories/ThemeJsonDesignSettings.php": {
+            "blob": "7a81d961450891e734c3130c6f3ee24dc836424e",
+            "state": "pending"
+        },
+        "src/Login/Infrastructure/Services/LoginScreen.php": {
+            "blob": "5170bcc0f1dc941a87ba8bc96e96d3349b4de890",
+            "state": "pending"
+        },
+        "src/Login/Infrastructure/Services/LogoResolver.php": {
+            "blob": "4e2b9141cbb1fefa07942fd4c5b75ca2aea37a8e",
+            "state": "pending"
+        },
+        "src/Mail/Mailer.php": {
+            "blob": "760573002e5a139cd6c31eabaeb7e06ccc4542f6",
+            "state": "pending"
+        },
+        "src/Mail/WordPressMailServiceProvider.php": {
+            "blob": "c1c513e356a046f609ca3e2fba72c7be86caf374",
+            "state": "pending"
+        },
+        "src/Media/Domain/Events/MediaDeleted.php": {
+            "blob": "75a1e1930c2c4335a2472ea602df013f3df88ed0",
+            "state": "pending"
+        },
+        "src/Media/Domain/Events/MediaStored.php": {
+            "blob": "e20881063d62180e143bdaecd28d99a6cf8484e8",
+            "state": "pending"
+        },
+        "src/Media/Domain/Events/MediaVisibilityChanged.php": {
+            "blob": "c8fe2f22ccd753c5074de798b8ea5e6018ecd22f",
+            "state": "pending"
+        },
+        "src/Media/Domain/Exceptions/MediaDiskException.php": {
+            "blob": "63286a07754c0e283dd6cd52d5a5bc4a683c4618",
+            "state": "pending"
+        },
+        "src/Media/Infrastructure/Laravel/Console/MediaFilesCommand.php": {
+            "blob": "198c10efb3f717216ad8b572142369ef03b1bfb2",
+            "state": "pending"
+        },
+        "src/Media/Infrastructure/Laravel/Console/MediaMigrateCommand.php": {
+            "blob": "b4b8c78a37a12c45d2b3bda2eb4924ed0545d1dc",
+            "state": "pending"
+        },
+        "src/Media/Infrastructure/Laravel/Console/MediaStatusCommand.php": {
+            "blob": "2e1b5e1364057bc8dba596cfc5502c402f1f5fc1",
+            "state": "pending"
+        },
+        "src/Media/Infrastructure/Laravel/Console/MediaThumbsExportCommand.php": {
+            "blob": "ef80b1f97d6152b7a327447321a668b3caf5c39d",
+            "state": "pending"
+        },
+        "src/Media/Infrastructure/Laravel/Console/MediaThumbsPruneCommand.php": {
+            "blob": "1825d47bac87c82cd8adbea4fc9d22c7a3a863d8",
+            "state": "pending"
+        },
+        "src/Media/Infrastructure/Laravel/Console/MediaThumbsWarmCommand.php": {
+            "blob": "85a8cbabe4a5124719455fc744e923c6af7b1b41",
+            "state": "pending"
+        },
+        "src/Media/Infrastructure/Laravel/Console/MediaVisibilityCommand.php": {
+            "blob": "004d3b228f012948fa490dc2e76edcf88d89ebad",
+            "state": "pending"
+        },
+        "src/Media/Infrastructure/Laravel/MediaCheck.php": {
+            "blob": "9d88ecd5e4c8095d2ece93c31a7e640061d9b1ed",
+            "state": "pending"
+        },
+        "src/Media/Infrastructure/Laravel/MediaServiceProvider.php": {
+            "blob": "58bf03f154aa64f4527772f9d3c8198d55b7ea15",
+            "state": "pending"
+        },
+        "src/Media/config/media.php": {
+            "blob": "443838760ec186a45fe295f6abf13c0d104ff462",
+            "state": "pending"
+        },
+        "src/Meta/Infrastructure/Laravel/Console/MetaAuditCommand.php": {
+            "blob": "5e290b558f11efa5e8798a1f01dbd6459451e66f",
+            "state": "pending"
+        },
+        "src/Meta/Infrastructure/Laravel/Console/MetaListCommand.php": {
+            "blob": "10e4f420f86c98d1dda248907685fdb446f81e14",
+            "state": "pending"
+        },
+        "src/Meta/Infrastructure/Laravel/LaravelMetaValidator.php": {
+            "blob": "6f9ab3f593f038e963e24ca209efa8529227f7ac",
+            "state": "pending"
+        },
+        "src/Meta/Infrastructure/Laravel/MetaServiceProvider.php": {
+            "blob": "97387ce41338baa182a9673fdf8b1c2cc00c30f7",
+            "state": "pending"
+        },
+        "src/Meta/Infrastructure/Laravel/TypedMetaCheck.php": {
+            "blob": "3d43b716b245702a0e0fd528467f26e331f7d8b8",
+            "state": "pending"
+        },
+        "src/Meta/config/meta.php": {
+            "blob": "81e6d10ff553eb4a12d8ce7eeafd3e381f104dc4",
+            "state": "pending"
+        },
+        "src/Models/Attachment.php": {
+            "blob": "63c815727f064f73b890a49e67f3425b2a7f2cf1",
+            "state": "pending"
+        },
+        "src/Models/Comment.php": {
+            "blob": "e3c4f1a4c6612088a01676fd5864833d242d9d96",
+            "state": "pending"
+        },
+        "src/Models/Concerns/HasRoles.php": {
+            "blob": "5904b282b61d7c295b82d415b5ba8a89b1b10c4f",
+            "state": "pending"
+        },
+        "src/Models/Concerns/HasTypedMeta.php": {
+            "blob": "3fdca90f4831b0c3f131d6b249aa3d19e2aca887",
+            "state": "pending"
+        },
+        "src/Models/CustomLink.php": {
+            "blob": "3a160113800be002e146f5afb2f57f6bc3fe1820",
+            "state": "pending"
+        },
+        "src/Models/Menu.php": {
+            "blob": "d494da6c527941300f65df840fa9a8188e0e8c94",
+            "state": "pending"
+        },
+        "src/Models/MenuItem.php": {
+            "blob": "ef4c189d033097b14e144bf866fe5bcb5f336f83",
+            "state": "pending"
+        },
+        "src/Models/Meta/CommentMeta.php": {
+            "blob": "bf1398a4d0689ae7d458175772bc1b3da6e1037a",
+            "state": "pending"
+        },
+        "src/Models/Meta/Meta.php": {
+            "blob": "bb3c15e50f9ba39ca5ec5a355c95ba59cc179991",
+            "state": "pending"
+        },
+        "src/Models/Meta/PostMeta.php": {
+            "blob": "e4f05323c8268d0729382f3b3be483c977880f68",
+            "state": "pending"
+        },
+        "src/Models/Meta/TermMeta.php": {
+            "blob": "5f68b3cd1b02c547dd589ad3231a49d92523fa54",
+            "state": "pending"
+        },
+        "src/Models/Meta/ThumbnailMeta.php": {
+            "blob": "8be910d359ebd99976a5646cfcc86f13bf901ccf",
+            "state": "pending"
+        },
+        "src/Models/Meta/UserMeta.php": {
+            "blob": "8057a9ff847254ffd802e87b418613480b90f166",
+            "state": "pending"
+        },
+        "src/Models/Option.php": {
+            "blob": "9e6bde374346f507a7a7452ecaf41761ad32018e",
+            "state": "pending"
+        },
+        "src/Models/Page.php": {
+            "blob": "3928bba82a4e1f86460d96c4fbf174b54d1cb034",
+            "state": "pending"
+        },
+        "src/Models/Post.php": {
+            "blob": "b3c0b12d5f7d2f1f81ebea43644570a27e9ea460",
+            "state": "pending"
+        },
+        "src/Models/Tag.php": {
+            "blob": "c128ffb35ea6ddded29c96ef9555cecd5f24ed9e",
+            "state": "pending"
+        },
+        "src/Models/Taxonomy.php": {
+            "blob": "78715076079654d6f52e0f256a9617860d13dae9",
+            "state": "pending"
+        },
+        "src/Models/Term.php": {
+            "blob": "ed54d8d77518bf9072c3262ca4a3e747210f6994",
+            "state": "pending"
+        },
+        "src/Models/TermRelationship.php": {
+            "blob": "b8030da5ce84cfeda4ac0ef5ee7b03c85b3930a2",
+            "state": "pending"
+        },
+        "src/Models/User.php": {
+            "blob": "8cfe7d75614cb67815f8222a186f3c29ea9e537a",
+            "state": "pending"
+        },
+        "src/Modules/Application/Services/ModuleStates.php": {
+            "blob": "6dadd786a2a3f717613fa891af81d896934e143f",
+            "state": "pending"
+        },
+        "src/Modules/Application/Services/ModuleVersions.php": {
+            "blob": "71e7029eae03340c56477578d0c91a8af303b729",
+            "state": "pending"
+        },
+        "src/Modules/Application/UseCases/ApplyModulesUseCase.php": {
+            "blob": "30ec4480134cfa77819421e93b5882cf6d8b0352",
+            "state": "pending"
+        },
+        "src/Modules/Application/UseCases/DiscoverModulesUseCase.php": {
+            "blob": "e445bf0b40088333a3f3ab691340771b77fb054f",
+            "state": "pending"
+        },
+        "src/Modules/Domain/Contracts/ModuleActivationInterface.php": {
+            "blob": "06e11bd9646e57046f172a1809efcbce3d7a24d1",
+            "state": "pending"
+        },
+        "src/Modules/Domain/Contracts/ModuleAssetManagerInterface.php": {
+            "blob": "d917e4ca8373a95fca2a1cec6ddceb494f610add",
+            "state": "pending"
+        },
+        "src/Modules/Domain/Contracts/ModuleConfigurationLoaderInterface.php": {
+            "blob": "2f038d6a26850ae5fe0f29fa083c0fa54b8a0c51",
+            "state": "pending"
+        },
+        "src/Modules/Domain/Contracts/ModuleDiscoveryInterface.php": {
+            "blob": "23dd01c7a2a6b7a9544f94b12c5991d527a30f9f",
+            "state": "pending"
+        },
+        "src/Modules/Domain/Contracts/ModuleDiscoveryOrchestratorInterface.php": {
+            "blob": "86ffb93285272d507ab012d7c71809692bf37ad9",
+            "state": "pending"
+        },
+        "src/Modules/Domain/Contracts/ModuleInterface.php": {
+            "blob": "14d1ac0adbc313fce5c3dbe7a2d7e7dc173a83d0",
+            "state": "pending"
+        },
+        "src/Modules/Domain/Contracts/ModuleRepositoryInterface.php": {
+            "blob": "25797469dabc430b7600af186792997132da572a",
+            "state": "pending"
+        },
+        "src/Modules/Domain/Contracts/ModuleRouteLoaderInterface.php": {
+            "blob": "ec4db4b243d139b8d19bb1140fdf37789acf5194",
+            "state": "pending"
+        },
+        "src/Modules/Domain/Contracts/ModuleStateConnector.php": {
+            "blob": "ae9a85f8a3844fac17d9a8748250d52a0b7c7877",
+            "state": "pending"
+        },
+        "src/Modules/Domain/Enums/ModuleType.php": {
+            "blob": "513e317e7775c570a5516139d41dc5b1907379e6",
+            "state": "pending"
+        },
+        "src/Modules/Domain/Events/ModuleDisabled.php": {
+            "blob": "ee66dcd010bc0719424028e835dce6d9e07d11f1",
+            "state": "pending"
+        },
+        "src/Modules/Domain/Events/ModuleEnabled.php": {
+            "blob": "2b706cfc882b9b53fae945a8dc1a98c5a2e8f3e6",
+            "state": "pending"
+        },
+        "src/Modules/Domain/Exceptions/ModuleComponentException.php": {
+            "blob": "bb9ccf6446c8b68194e4335f2ef56a137f102f6d",
+            "state": "pending"
+        },
+        "src/Modules/Domain/Exceptions/ModuleException.php": {
+            "blob": "86214b86c2e3bf313c689fabe4e459131891fb33",
+            "state": "pending"
+        },
+        "src/Modules/Domain/Exceptions/ModuleLockedException.php": {
+            "blob": "3e820c9d9a15ba86394f80f9c7c44ddf9b504f91",
+            "state": "pending"
+        },
+        "src/Modules/Domain/Exceptions/ModuleScaffoldException.php": {
+            "blob": "57cf716dc3e0b3ec20a78799d3042269d9ec0fca",
+            "state": "pending"
+        },
+        "src/Modules/Domain/Exceptions/ModuleStateException.php": {
+            "blob": "e30620b91a93970a0fb1a081d04a683e6d7163aa",
+            "state": "pending"
+        },
+        "src/Modules/Domain/Models/AbstractModule.php": {
+            "blob": "85e5aac14820fa45f5f8d3f0f51d32daea227b49",
+            "state": "pending"
+        },
+        "src/Modules/Domain/Models/ModuleCollection.php": {
+            "blob": "c210e76d9c3986c8cce55ee205bc323d2117dfe9",
+            "state": "pending"
+        },
+        "src/Modules/Domain/Models/ModuleList.php": {
+            "blob": "5b16da709bd322dd8cda0b83bcac6da9fdb9dbd0",
+            "state": "pending"
+        },
+        "src/Modules/Infrastructure/Activation/ActivatorModuleActivation.php": {
+            "blob": "c38b133b51c970c6a4186a2cdd28e77e54200dea",
+            "state": "pending"
+        },
+        "src/Modules/Infrastructure/Activation/ConfigStateConnector.php": {
+            "blob": "408af6f25157ca94d2008ff282fbb05c82c14d7f",
+            "state": "pending"
+        },
+        "src/Modules/Infrastructure/Activation/ConnectorActivator.php": {
+            "blob": "243b63aa9c014f17257a4d730331fe18e5651cff",
+            "state": "pending"
+        },
+        "src/Modules/Infrastructure/Activation/DatabaseStateConnector.php": {
+            "blob": "99925a933eaad029cd791956b37222cfe958c0f9",
+            "state": "pending"
+        },
+        "src/Modules/Infrastructure/Activation/JsonStateConnector.php": {
+            "blob": "5259e0c48ccbe9247c31388fc0060bcbe5f64631",
+            "state": "pending"
+        },
+        "src/Modules/Infrastructure/Activation/ModuleConnectors.php": {
+            "blob": "44b262f15dafd46bed960f0fbed7afa9af17a1bc",
+            "state": "pending"
+        },
+        "src/Modules/Infrastructure/Checks/ModuleActivationCheck.php": {
+            "blob": "d27eb70879caf2b63ba2c5e139db4aef244e8ad7",
+            "state": "pending"
+        },
+        "src/Modules/Infrastructure/Providers/ModuleServiceProvider.php": {
+            "blob": "3fe873f26bde56d949f742a5ff70aa344087ded2",
+            "state": "pending"
+        },
+        "src/Modules/Infrastructure/Services/FrameworkModuleDiscovery.php": {
+            "blob": "3c6a8e023ebbd41a1759c92820f0a8ec7d1af65b",
+            "state": "pending"
+        },
+        "src/Modules/Infrastructure/Services/LaravelModuleAssets.php": {
+            "blob": "0e770ab6195c78b6f87dba62cf71857402550a10",
+            "state": "pending"
+        },
+        "src/Modules/Infrastructure/Services/LaravelModuleDiscovery.php": {
+            "blob": "f57347c377a1c529416a01b9031363e76a7ab573",
+            "state": "pending"
+        },
+        "src/Modules/Infrastructure/Services/LeanModuleMake.php": {
+            "blob": "7cb593fca6ec756051d54ac34276fbe4c4e982ab",
+            "state": "pending"
+        },
+        "src/Modules/Infrastructure/Services/ModuleAssetManager.php": {
+            "blob": "5f1d807263fc5b940fe170fa7c7da3cb3530ee17",
+            "state": "pending"
+        },
+        "src/Modules/Infrastructure/Services/ModuleAutoloader.php": {
+            "blob": "19d0cf0c5c37255d2b3f6e9e3932f7d2b86e3f6d",
+            "state": "pending"
+        },
+        "src/Modules/Infrastructure/Services/ModuleComponentManager.php": {
+            "blob": "28eec78bff66290ef505924dcf7b5b3d244fc97b",
+            "state": "pending"
+        },
+        "src/Modules/Infrastructure/Services/ModuleConfigurationLoader.php": {
+            "blob": "35eb1a180e8b672cd731bf91a6c4a3648a2da25a",
+            "state": "pending"
+        },
+        "src/Modules/Infrastructure/Services/ModuleDiscoveryOrchestrator.php": {
+            "blob": "e1ef8afe6fe70f49d523f504dddbae65c29a3aab",
+            "state": "pending"
+        },
+        "src/Modules/Infrastructure/Services/ModuleDownloader.php": {
+            "blob": "d8e51ab8f3e125bebea51114cb6345fb9d4ce976",
+            "state": "pending"
+        },
+        "src/Modules/Infrastructure/Services/ModuleRouteLoader.php": {
+            "blob": "9a982a056ed5401dce697c201496f04bd351bfa9",
+            "state": "pending"
+        },
+        "src/Modules/Infrastructure/Services/ModuleScaffolderService.php": {
+            "blob": "79a1730cf5b1baeb86691ae21aa524cb1fe473ea",
+            "state": "pending"
+        },
+        "src/Modules/Infrastructure/Services/ModuleTemplate.php": {
+            "blob": "90405ce210eaad324be1771e799afe7380f9c251",
+            "state": "pending"
+        },
+        "src/Modules/Infrastructure/Services/ReleaseChecksum.php": {
+            "blob": "0ac32d9eebfb12c723f18bd24565d788b095c0a7",
+            "state": "pending"
+        },
+        "src/Modules/UI/Console/MakeModuleCommand.php": {
+            "blob": "b9737f42873cb9a3644223d8441afbd6223769fe",
+            "state": "pending"
+        },
+        "src/Modules/UI/Console/ModuleConnectorCommand.php": {
+            "blob": "cd8f93b9b6e69e53458111b6bcec0a10887a5827",
+            "state": "pending"
+        },
+        "src/Modules/UI/Console/ModuleFrontendCommand.php": {
+            "blob": "51e2cef9f47b777acfdb2870dbddca4857759421",
+            "state": "pending"
+        },
+        "src/Modules/UI/Console/ModuleOutdatedCommand.php": {
+            "blob": "a38a37063d9ba18d2df24141020c6c79488f9e2c",
+            "state": "pending"
+        },
+        "src/Modules/UI/Helpers/discovery_functions.php": {
+            "blob": "73ef106ebcfc8811c4098067ecdf16443b183d92",
+            "state": "pending"
+        },
+        "src/Modules/UI/Http/ModuleVersionsHealthCheck.php": {
+            "blob": "da8d9b5795818741d6d7fb5c360fb928f2a7c375",
+            "state": "pending"
+        },
+        "src/Modules/UI/Http/ModulesAdminPage.php": {
+            "blob": "354833147daa0e604edc9153aa20cfec720f8f54",
+            "state": "pending"
+        },
+        "src/Option/Application/Services/OptionManager.php": {
+            "blob": "ede122860f9eaf466c9bf6afc8289b6fc04bf684",
+            "state": "pending"
+        },
+        "src/Option/Domain/Contracts/OptionManagerInterface.php": {
+            "blob": "a7865292c919afc02b219c858479e684d716ce07",
+            "state": "pending"
+        },
+        "src/Option/Infrastructure/Providers/OptionServiceProvider.php": {
+            "blob": "a5e9260324a96165493a0ff602ca671f28b74c02",
+            "state": "pending"
+        },
+        "src/Permalink/Domain/Contracts/UrlNormalizerInterface.php": {
+            "blob": "85cc52de1073e2685a7638ced357b368dac3c640",
+            "state": "pending"
+        },
+        "src/Permalink/Domain/Services/UrlNormalizer.php": {
+            "blob": "d84b88c2493b81e064d96606fe6eb552a77081a7",
+            "state": "pending"
+        },
+        "src/Permalink/Infrastructure/Providers/PermalinkServiceProvider.php": {
+            "blob": "f1d94eb9ba10a93cf5afc04673e175b6c6c26669",
+            "state": "pending"
+        },
+        "src/Permalink/Infrastructure/Services/PermalinkManager.php": {
+            "blob": "f63853ac695ab90f8868f073ff529dc1a4d4bbe5",
+            "state": "pending"
+        },
+        "src/Plugin/Application/Services/PluginManager.php": {
+            "blob": "9891df6c27b7a50d3e32751656b73d6027304a25",
+            "state": "pending"
+        },
+        "src/Plugin/Application/Services/PluginRegistrar.php": {
+            "blob": "b6ba4345d5ea2853a9d6a725a0ee827d001c8d60",
+            "state": "pending"
+        },
+        "src/Plugin/Domain/Contracts/PluginModuleInterface.php": {
+            "blob": "de48eef1dc3599dc418dd7763df74a215c147aca",
+            "state": "pending"
+        },
+        "src/Plugin/Domain/Contracts/PluginParserInterface.php": {
+            "blob": "879ed8767490b248803b6dcba3c73bc2e4a4af9b",
+            "state": "pending"
+        },
+        "src/Plugin/Domain/Contracts/PluginRepositoryInterface.php": {
+            "blob": "b9de48ee9092c307a25540fe5a83652d01c7aaed",
+            "state": "pending"
+        },
+        "src/Plugin/Domain/Exceptions/PluginException.php": {
+            "blob": "476309ba283dd0dc32de4bb8f39dd9158d397484",
+            "state": "pending"
+        },
+        "src/Plugin/Domain/Models/PluginMetadata.php": {
+            "blob": "4c31be4ddefc1c0d9e3d474a3af1d6cbdb58e985",
+            "state": "pending"
+        },
+        "src/Plugin/Domain/Models/PluginModule.php": {
+            "blob": "91d094777e32987c7e5beec19fc6dce43660ecbe",
+            "state": "pending"
+        },
+        "src/Plugin/Domain/Support/PluginCollection.php": {
+            "blob": "5d4f36ad12538732f4fb64a9cd6d8a6e6c72f5d5",
+            "state": "pending"
+        },
+        "src/Plugin/Domain/Support/PluginList.php": {
+            "blob": "09a53403f6b779a01cfe140f8864d049a724422d",
+            "state": "pending"
+        },
+        "src/Plugin/Infrastructure/Models/LaravelPluginModule.php": {
+            "blob": "4765922d7b119f82b8f4e583162c6cd1f35ff7f7",
+            "state": "pending"
+        },
+        "src/Plugin/Infrastructure/Providers/PluginServiceProvider.php": {
+            "blob": "c716b91eca50858b5fc5f8339d40f9593fd05156",
+            "state": "pending"
+        },
+        "src/Plugin/Infrastructure/Repositories/PluginRepository.php": {
+            "blob": "f26617675fa2d353ea1562a7f03655190f4f5427",
+            "state": "pending"
+        },
+        "src/Plugin/Infrastructure/Services/PluginAutoloader.php": {
+            "blob": "4b0792f68b9a971f11b143af9e9afdf6ea86fb80",
+            "state": "pending"
+        },
+        "src/Plugin/Infrastructure/Services/WordPressPluginParser.php": {
+            "blob": "0c6d2bb1e6d460923c12a6c3416990d2dcf545ab",
+            "state": "pending"
+        },
+        "src/Plugin/UI/Console/Commands/PluginActivateCommand.php": {
+            "blob": "95ec3b4087200fa454c53a9d4835408ef847ccf9",
+            "state": "pending"
+        },
+        "src/Plugin/UI/Console/Commands/PluginListCommand.php": {
+            "blob": "efd93f5f5b748de25cb5b70366977cf48c3d7334",
+            "state": "pending"
+        },
+        "src/Plugin/UI/Console/Commands/PluginStatusCommand.php": {
+            "blob": "b910979eb7759bf57fdfa34df1b55b06e0a2affb",
+            "state": "pending"
+        },
+        "src/Plugin/UI/Console/MakePluginCommand.php": {
+            "blob": "0d2b2014724b3e5f6cc97fcc3b567ecfda4ddb73",
+            "state": "pending"
+        },
+        "src/Plugin/config/plugin.php": {
+            "blob": "70f1d937bbc7c5cdf9f470d395403fa794e17ee3",
+            "state": "pending"
+        },
+        "src/PostType/Application/Services/PostTypeService.php": {
+            "blob": "2e3f5ebe684fbef19a3dfe7357fa21b9c2bc8b95",
+            "state": "pending"
+        },
+        "src/PostType/Domain/Contracts/PostTypeAttributeInterface.php": {
+            "blob": "b8aed6130f7e8b16c91a44b758864dfccffe4b4a",
+            "state": "pending"
+        },
+        "src/PostType/Domain/Contracts/PostTypeFactoryInterface.php": {
+            "blob": "1f55ea2c7879955af4e16c942b9f72f7c7ccd654",
+            "state": "pending"
+        },
+        "src/PostType/Domain/Contracts/PostTypeRegistryInterface.php": {
+            "blob": "100476fa03223b2f0389fa6fe8d9e6cd2f9da43c",
+            "state": "pending"
+        },
+        "src/PostType/Domain/Contracts/PostTypeRepositoryInterface.php": {
+            "blob": "3d2eca05a42b7c1a77d175312f3aa5db20ae2b14",
+            "state": "pending"
+        },
+        "src/PostType/Domain/Contracts/PostTypeServiceInterface.php": {
+            "blob": "fe8ee87d2078e44c8f44ef419f4cefdc29f54d8e",
+            "state": "pending"
+        },
+        "src/PostType/Domain/Models/PostType.php": {
+            "blob": "7f023bc2ac962746ed5c4895800c4002cd50db40",
+            "state": "pending"
+        },
+        "src/PostType/Infrastructure/Adapters/WordPressPostTypeRegistry.php": {
+            "blob": "346116b0d0fa3bfdd1c164ee9e5d6caceec921e4",
+            "state": "pending"
+        },
+        "src/PostType/Infrastructure/Factories/PostTypeFactory.php": {
+            "blob": "da08970de0fa695aa7c1e4ed51c2134f3605c312",
+            "state": "pending"
+        },
+        "src/PostType/Infrastructure/Providers/PostTypeServiceProvider.php": {
+            "blob": "40e73bfc7ffd9744682617b90441b9272f953c83",
+            "state": "pending"
+        },
+        "src/PostType/Infrastructure/Repositories/PostTypeRepository.php": {
+            "blob": "d564a4160c1c915150549cc304584e868b75f6b1",
+            "state": "pending"
+        },
+        "src/PostType/Infrastructure/Services/PostTypeConfiguration.php": {
+            "blob": "b264a4de8549fd291bbd6f436a3e2cb312049f9c",
+            "state": "pending"
+        },
+        "src/PostType/Infrastructure/Services/PostTypeDiscovery.php": {
+            "blob": "81befc796e2616d0b6972f5d2144d9f2ed60f138",
+            "state": "pending"
+        },
+        "src/PostType/UI/Console/PostTypeMakeCommand.php": {
+            "blob": "1e99eb0e77d03d8494721ee6891b1ac636bf9fa0",
+            "state": "pending"
+        },
+        "src/Providers/PolloraServiceProvider.php": {
+            "blob": "ef73e5d094123cc24b2d6d58af3f3835fac8d699",
+            "state": "pending"
+        },
+        "src/Providers/QueryServiceProvider.php": {
+            "blob": "3bcfada1d6ed65b30c4985ff88a53e7d047746d0",
+            "state": "pending"
+        },
+        "src/Proxy/Exceptions/UnsupportedDatabaseCallException.php": {
+            "blob": "54f0468e5e8476b8d42b7c1b2c1b730e0b12b256",
+            "state": "pending"
+        },
+        "src/Proxy/WordPressDatabase.php": {
+            "blob": "326ce4c82931a81bbed641a5de981a993c4b0a54",
+            "state": "pending"
+        },
+        "src/RedisObjectCache/Infrastructure/Cache/ObjectCacheStore.php": {
+            "blob": "05688c21a084105d7740da11ecd5dbd258c2e296",
+            "state": "pending"
+        },
+        "src/RedisObjectCache/Infrastructure/Laravel/SettingsFactory.php": {
+            "blob": "9f40736f6b500ade1e8a53b83f4e5042e336dd42",
+            "state": "pending"
+        },
+        "src/RedisObjectCache/Infrastructure/Laravel/SitePrefix.php": {
+            "blob": "71aa4f1cf28cfa215d2763c691a0f42a16c62b69",
+            "state": "pending"
+        },
+        "src/RedisObjectCache/Infrastructure/Providers/ObjectCacheServiceProvider.php": {
+            "blob": "8960f6af2d462117bec48a7b1d5535df9f4988bb",
+            "state": "pending"
+        },
+        "src/RedisObjectCache/UI/Console/DisableCommand.php": {
+            "blob": "fb68b440688bbe2df1b364b235471f49acce9556",
+            "state": "pending"
+        },
+        "src/RedisObjectCache/UI/Console/EnableCommand.php": {
+            "blob": "5bb129edd92d1b3f1767ae9bd7bc9a84fda689bd",
+            "state": "pending"
+        },
+        "src/RedisObjectCache/UI/Console/FlushCommand.php": {
+            "blob": "fda2e35b1c6c6f39da1397c79ffd8b0d7272e805",
+            "state": "pending"
+        },
+        "src/RedisObjectCache/UI/Console/StatusCommand.php": {
+            "blob": "e23c0547cecdb2a605e3f6a33a34470fac4fc160",
+            "state": "pending"
+        },
+        "src/Role/Infrastructure/Laravel/Console/RoleDumpCommand.php": {
+            "blob": "5348497f8d4cb6eb651804dcfa04c611739913fa",
+            "state": "pending"
+        },
+        "src/Role/Infrastructure/Laravel/Console/RoleImportCommand.php": {
+            "blob": "6c7a7bb22fa38a8749b65481ebdd5f59cf1b63e3",
+            "state": "pending"
+        },
+        "src/Role/Infrastructure/Laravel/Console/RoleListCommand.php": {
+            "blob": "095b203e0e9255b2e0ffbc88d8a9b23b34c4409b",
+            "state": "pending"
+        },
+        "src/Role/Infrastructure/Laravel/Console/RoleMakeCommand.php": {
+            "blob": "1bc4d8020b41f9f07df1d65c69c4ebd6f0ef02d8",
+            "state": "pending"
+        },
+        "src/Role/Infrastructure/Laravel/Console/RolePruneCommand.php": {
+            "blob": "982590232983402b614af1987ccd1c0eeebc0b30",
+            "state": "pending"
+        },
+        "src/Role/Infrastructure/Laravel/Console/RoleShowCommand.php": {
+            "blob": "0462086d5e65beaf27bb21782d8eda77c94f15f1",
+            "state": "pending"
+        },
+        "src/Role/Infrastructure/Laravel/EnsureUserHasRole.php": {
+            "blob": "3c1da4fcd6069432689df35f012c58e1bf5c4fe9",
+            "state": "pending"
+        },
+        "src/Role/Infrastructure/Laravel/RoleDirective.php": {
+            "blob": "0f975f224332e31c68b156db9f5e3f59247b7a51",
+            "state": "pending"
+        },
+        "src/Role/Infrastructure/Laravel/RoleServiceProvider.php": {
+            "blob": "9e2b759bbb9930b11b30e83fbcca5f2e689fb18d",
+            "state": "pending"
+        },
+        "src/Role/Infrastructure/Laravel/RolesCheck.php": {
+            "blob": "f6c6393f0ad24f87f8a62d9efb5441440a98036d",
+            "state": "pending"
+        },
+        "src/Role/config/roles.php": {
+            "blob": "8805e8afbe5efcafc187934cc9236a144c4483e7",
+            "state": "pending"
+        },
+        "src/Route/Application/Services/AnsweringTemplate.php": {
+            "blob": "7de573c43f57dc3c82eb0e25887114a3b8c7c706",
+            "state": "pending"
+        },
+        "src/Route/Application/UseCases/BindWordPressParametersUseCase.php": {
+            "blob": "f16285814fa8e8b3abf494bfef8457889f484ece",
+            "state": "pending"
+        },
+        "src/Route/Application/UseCases/RegisterWordPressTypesUseCase.php": {
+            "blob": "d15d9840d293b1084519368ca2043e45829ebb8a",
+            "state": "pending"
+        },
+        "src/Route/Domain/Contracts/ConditionResolverInterface.php": {
+            "blob": "6389803d66be8b215ed1d82dd9b4fdff1ad154c6",
+            "state": "pending"
+        },
+        "src/Route/Domain/Contracts/WordPressRouteInterface.php": {
+            "blob": "d5b1e6fc34fec2bd2d61b0f6b317bce496bbe833",
+            "state": "pending"
+        },
+        "src/Route/Domain/Contracts/WordPressTypeResolverInterface.php": {
+            "blob": "82662371e17090216312b2aeb099cf58630ad902",
+            "state": "pending"
+        },
+        "src/Route/Domain/Enums/TemplateOutcome.php": {
+            "blob": "88648ec4533b34af4d8ceef7ae7321d54d4f8c8e",
+            "state": "pending"
+        },
+        "src/Route/Domain/Models/TemplateResolution.php": {
+            "blob": "3331753541bdd867ccca7d9d9a044df521076df6",
+            "state": "pending"
+        },
+        "src/Route/Infrastructure/Listeners/ApplyApplicationRouteContext.php": {
+            "blob": "e0c8e0a755cca3ca5884cd79f3f398072cf815b5",
+            "state": "pending"
+        },
+        "src/Route/Infrastructure/Middleware/WordPressBindings.php": {
+            "blob": "6b5ebb8b2a73de129d6006516323ee358611dbdc",
+            "state": "pending"
+        },
+        "src/Route/Infrastructure/Middleware/WordPressHeaders.php": {
+            "blob": "0ba30d7a1a801c6236e78966b06b0a2e5d32cf04",
+            "state": "pending"
+        },
+        "src/Route/Infrastructure/Middleware/WordPressShutdown.php": {
+            "blob": "0d27f222b0e6484cb3a2f0ba86f47e16a65a77e5",
+            "state": "pending"
+        },
+        "src/Route/Infrastructure/Middleware/WordPressTemplateEnhancement.php": {
+            "blob": "d19239f74bf6bf8a6094644a7fd524cd5cf3b7cc",
+            "state": "pending"
+        },
+        "src/Route/Infrastructure/Models/Route.php": {
+            "blob": "346750022fc1080e0e9761326c382467282f6fbd",
+            "state": "pending"
+        },
+        "src/Route/Infrastructure/Providers/RouteServiceProvider.php": {
+            "blob": "992f874e507209c0c78f601935549c58942b859f",
+            "state": "pending"
+        },
+        "src/Route/Infrastructure/Services/Contracts/WordPressConditionManagerInterface.php": {
+            "blob": "df51f1c129cf888a01d83504302049b7da70b08c",
+            "state": "pending"
+        },
+        "src/Route/Infrastructure/Services/Contracts/WordPressTypeResolverInterface.php": {
+            "blob": "791bfc98a151c3f038bbbf462ea07e1a2525c266",
+            "state": "pending"
+        },
+        "src/Route/Infrastructure/Services/ExtendedRouter.php": {
+            "blob": "2ce72103fe367b3cb10136543d498ed50ffc442a",
+            "state": "pending"
+        },
+        "src/Route/Infrastructure/Services/Resolvers/WordPressTypeResolver.php": {
+            "blob": "0779ccc78e3602971c9b044ba5845f439cca04e8",
+            "state": "pending"
+        },
+        "src/Route/Infrastructure/Services/WordPressConditionManager.php": {
+            "blob": "163eb6017645f3a3b4d9419a4281211c4f26d073",
+            "state": "pending"
+        },
+        "src/Route/Infrastructure/Services/WordPressRoutingService.php": {
+            "blob": "3dc886ba4e5537f83d97f829ebb789a9d835c1c0",
+            "state": "pending"
+        },
+        "src/Route/UI/Http/Controllers/FrontendController.php": {
+            "blob": "85b9bf1afd4e583784bfbde28ca53f0b4fd4baf6",
+            "state": "pending"
+        },
+        "src/Route/UI/Http/Responses/PublicDirectoryIndexRedirect.php": {
+            "blob": "c48aab1d2002f30d76f287cd9d6399bac198a860",
+            "state": "pending"
+        },
+        "src/Route/UI/Http/Responses/SetupRequiredResponse.php": {
+            "blob": "0cc12fc3d6b2c8ae5e3dd0fd0ad802e18e2170db",
+            "state": "pending"
+        },
+        "src/Schedule/Application/Services/ScheduleStatus.php": {
+            "blob": "6ec74c696b4656f7ab20ec9590685cae13ebfdf6",
+            "state": "pending"
+        },
+        "src/Schedule/Infrastructure/Checks/ScheduleDriverCheck.php": {
+            "blob": "209484548661e088333f2f7c2d468adcc9cee528",
+            "state": "pending"
+        },
+        "src/Schedule/Infrastructure/Drivers/LaravelQueueDriver.php": {
+            "blob": "e0ceb36550ac66c0c8602e84eece8644695d089f",
+            "state": "pending"
+        },
+        "src/Schedule/Infrastructure/Jobs/RunScheduledEvent.php": {
+            "blob": "2d6ea460bfaf622546435c74d4a15deca449f1c0",
+            "state": "pending"
+        },
+        "src/Schedule/Infrastructure/Services/LateEventRecovery.php": {
+            "blob": "7e06b311580d64a7668748f92a5219aa0c8d1bcd",
+            "state": "pending"
+        },
+        "src/Schedule/Infrastructure/Services/MigrationNotice.php": {
+            "blob": "efdc2c509cc480bab151cf91b8a678a1aed1e7a5",
+            "state": "pending"
+        },
+        "src/Schedule/Infrastructure/Services/ScheduleFailures.php": {
+            "blob": "c67d33241275ffa79d57ea0a4b1602c913419e59",
+            "state": "pending"
+        },
+        "src/Schedule/SchedulerDiscoveryServiceProvider.php": {
+            "blob": "5714b293b56c6d28de209bfca7fe61fcf6d49ffc",
+            "state": "pending"
+        },
+        "src/Schedule/SchedulerServiceProvider.php": {
+            "blob": "2822d5a8b5e468c786af48c2758d2beba42995c7",
+            "state": "pending"
+        },
+        "src/Schedule/UI/Console/ScheduleListCommand.php": {
+            "blob": "e2db32922d932c2d37dad83719a2cccd9205e3d5",
+            "state": "pending"
+        },
+        "src/Schedule/UI/Console/ScheduleMigrateCommand.php": {
+            "blob": "ae86b3827e761e1689d21969783654d1578099ae",
+            "state": "pending"
+        },
+        "src/Schedule/UI/Console/ScheduleRecoverCommand.php": {
+            "blob": "ef195176307db6e33a8a7ce33810cc7b7c9ff743",
+            "state": "pending"
+        },
+        "src/Services/Translater.php": {
+            "blob": "9ba3916c186e2e4e55429f39a05176bd14a3c1f1",
+            "state": "pending"
+        },
+        "src/Services/WordPress/Database/DatabaseConnectionService.php": {
+            "blob": "f31126dd7fc459c973164303fe36f1f77421c5e9",
+            "state": "pending"
+        },
+        "src/Services/WordPress/Database/EnvironmentFileHandler.php": {
+            "blob": "96668035e7a8627f0054d37f69c3c00530d7190e",
+            "state": "pending"
+        },
+        "src/Services/WordPress/Installation/DTO/DatabaseConfig.php": {
+            "blob": "e1131faacd46e37c8a52296f9c588ffabd0e9934",
+            "state": "pending"
+        },
+        "src/Services/WordPress/Installation/DTO/InstallationConfig.php": {
+            "blob": "5a2c32703ae50285cf6c51f5791736a3f309bb32",
+            "state": "pending"
+        },
+        "src/Services/WordPress/Installation/DatabaseConnectionException.php": {
+            "blob": "47355b3f6b441798f4746d8fef63099e24b587c6",
+            "state": "pending"
+        },
+        "src/Services/WordPress/Installation/DatabaseService.php": {
+            "blob": "8a55f7cb39d19ec7511033b9b0615537b5a3b618",
+            "state": "pending"
+        },
+        "src/Services/WordPress/Installation/Exceptions/LanguageApiException.php": {
+            "blob": "409719a8b7262a917d6edb1152567eb3bcca657a",
+            "state": "pending"
+        },
+        "src/Services/WordPress/Installation/InstallationService.php": {
+            "blob": "382ab06a127cf4ecb7a3973b97573a83a0f91faf",
+            "state": "pending"
+        },
+        "src/Services/WordPress/Installation/LanguageService.php": {
+            "blob": "16f3db97bb9b6e9ffe6ee4a87c7c92e2890323b5",
+            "state": "pending"
+        },
+        "src/Services/WordPress/Installation/LocalEnvironmentDetector.php": {
+            "blob": "94c0655bd8d2815390a797bc0739cdb30dd92eb7",
+            "state": "pending"
+        },
+        "src/Services/WordPress/Installation/SaltsService.php": {
+            "blob": "2b293c97a930d849f22d9029c579a073e43bf2c7",
+            "state": "pending"
+        },
+        "src/Services/WordPress/Installation/WordPressInstallLoaderService.php": {
+            "blob": "ca97cdf805116172fa9cc674401a8ef6f9646f87",
+            "state": "pending"
+        },
+        "src/Services/WordPress/Installation/WordPressInstallationException.php": {
+            "blob": "46588f13832ee05810279225bc3f924ff68171cd",
+            "state": "pending"
+        },
+        "src/Support/AbstractRecursiveIterator.php": {
+            "blob": "c5d166f5f1ab144a541ea2016bf2a8b7c5a5ac7d",
+            "state": "pending"
+        },
+        "src/Support/Domain/StringHelper.php": {
+            "blob": "1881a78215a29d2db4963146e416583ffc77f4fe",
+            "state": "pending"
+        },
+        "src/Support/Domain/Value.php": {
+            "blob": "2f68c64909825579f29a6bf225e5d2550d573fc2",
+            "state": "pending"
+        },
+        "src/Support/Facades/Ability.php": {
+            "blob": "9d2a92ecf998dc482e31e7e33c49f81d5a59b65a",
+            "state": "pending"
+        },
+        "src/Support/Facades/Action.php": {
+            "blob": "47f90cebb4e5de703f50652091a02640a4226327",
+            "state": "pending"
+        },
+        "src/Support/Facades/Ajax.php": {
+            "blob": "045c599c1d5822d7c2af89a1cebf7d02379d36fb",
+            "state": "pending"
+        },
+        "src/Support/Facades/Asset.php": {
+            "blob": "54236e552c3199461c414c9cf9eaeec74d3adeb4",
+            "state": "pending"
+        },
+        "src/Support/Facades/Constant.php": {
+            "blob": "b637ef89234fff4b9533506d1a42155a99bbbc76",
+            "state": "pending"
+        },
+        "src/Support/Facades/Filter.php": {
+            "blob": "48f7a54e137956c7511aba201ed8fe06525baf6f",
+            "state": "pending"
+        },
+        "src/Support/Facades/ImageSize.php": {
+            "blob": "3e01be476f386bdb944f53755bb0ef96949593ce",
+            "state": "pending"
+        },
+        "src/Support/Facades/Mail.php": {
+            "blob": "f52ae9351638ef7d32ad51f1699f50523d8dbb3a",
+            "state": "pending"
+        },
+        "src/Support/Facades/Meta.php": {
+            "blob": "227bc57154e2bef34bd49759887ef19788ec2734",
+            "state": "pending"
+        },
+        "src/Support/Facades/MetaQuery.php": {
+            "blob": "cfbd9615aca17e98a6a942e3e9e45ceb3c95894d",
+            "state": "pending"
+        },
+        "src/Support/Facades/Option.php": {
+            "blob": "ca4558ebd3c5b13ab92357f920f74cd678c863d8",
+            "state": "pending"
+        },
+        "src/Support/Facades/PostQuery.php": {
+            "blob": "78e3d8fcbc5e51e5aa12414df54d02adc47dbeea",
+            "state": "pending"
+        },
+        "src/Support/Facades/PostType.php": {
+            "blob": "940786a930124970bec18e80d5ee3bff9e900095",
+            "state": "pending"
+        },
+        "src/Support/Facades/Role.php": {
+            "blob": "68f88eca8a5d905d974d6628d95b3c84626f80f5",
+            "state": "pending"
+        },
+        "src/Support/Facades/TaxQuery.php": {
+            "blob": "19a5639f3f4667dd09e2408718c610b2c7fce07e",
+            "state": "pending"
+        },
+        "src/Support/Facades/Taxonomy.php": {
+            "blob": "3f96aede11fe470da3f69bb3f3b5276652b57e45",
+            "state": "pending"
+        },
+        "src/Support/Facades/Theme.php": {
+            "blob": "3479afdeff7684c83c589b8a228f8f7e08f8dbac",
+            "state": "pending"
+        },
+        "src/Support/Facades/WPHash.php": {
+            "blob": "75aa964a88385ba818bf9d3427c9a7a49b94e479",
+            "state": "pending"
+        },
+        "src/Support/Facades/WordPressError.php": {
+            "blob": "1b72e37549ca3bb6f90fc15a5fbae7f7559937f6",
+            "state": "pending"
+        },
+        "src/Support/NpmRunner.php": {
+            "blob": "9197e0971a3a63df55a5259666135c4d8c1ec9f8",
+            "state": "pending"
+        },
+        "src/Support/RecursiveMenuIterator.php": {
+            "blob": "e8f8ccd61a1f87d4bc2e6894d6e9b7599f8024b6",
+            "state": "pending"
+        },
+        "src/Support/Slug.php": {
+            "blob": "94a1c9a9a40149a83a71ab2f3c1881ce857be3bf",
+            "state": "pending"
+        },
+        "src/Support/Uri.php": {
+            "blob": "9db19f74099bd42873bc002209a94403f39e471a",
+            "state": "pending"
+        },
+        "src/Support/WordPress.php": {
+            "blob": "6d420a3eb341ff44d36fa58c7526f2bc31ed3731",
+            "state": "pending"
+        },
+        "src/Taxonomy/Application/Services/TaxonomyService.php": {
+            "blob": "7d94f3ed6f007947a0749d8e1fbb01d67ed8dd08",
+            "state": "pending"
+        },
+        "src/Taxonomy/Domain/Contracts/LabelTranslatorInterface.php": {
+            "blob": "f064b242ab00a45f285915c02f678bba9b0ad048",
+            "state": "pending"
+        },
+        "src/Taxonomy/Domain/Contracts/TaxonomyAttributeInterface.php": {
+            "blob": "5c09d240ca1f923d87f3bf2a0199c2aa5bbd5942",
+            "state": "pending"
+        },
+        "src/Taxonomy/Domain/Contracts/TaxonomyFactoryInterface.php": {
+            "blob": "2186e120e4fc3762ad7743364bde6c45f5850af1",
+            "state": "pending"
+        },
+        "src/Taxonomy/Domain/Contracts/TaxonomyRegistryInterface.php": {
+            "blob": "8a06606eb59731292d7529586664fbb78e107e03",
+            "state": "pending"
+        },
+        "src/Taxonomy/Domain/Contracts/TaxonomyRepositoryInterface.php": {
+            "blob": "009b9c243461fcd46aa0c0872d47949a5bbd9926",
+            "state": "pending"
+        },
+        "src/Taxonomy/Domain/Contracts/TaxonomyServiceInterface.php": {
+            "blob": "868b5afffa40e190f5a03865915e8331b44af2f2",
+            "state": "pending"
+        },
+        "src/Taxonomy/Domain/Models/AbstractTaxonomy.php": {
+            "blob": "f3c7c1d4039eb2525a683a5277b602dc3b5ac22d",
+            "state": "pending"
+        },
+        "src/Taxonomy/Domain/Models/Taxonomy.php": {
+            "blob": "5736faefe07c455679f58d0a99e5dd696d70b7ae",
+            "state": "pending"
+        },
+        "src/Taxonomy/Infrastructure/Adapters/WordPressTaxonomyRegistry.php": {
+            "blob": "cb186a9f0a1f601e1b05e4a5507abab7ece19899",
+            "state": "pending"
+        },
+        "src/Taxonomy/Infrastructure/Factories/TaxonomyFactory.php": {
+            "blob": "7adeb59ae8639ad1fa9a6fb2a3fc9afe2da6caee",
+            "state": "pending"
+        },
+        "src/Taxonomy/Infrastructure/Providers/TaxonomyServiceProvider.php": {
+            "blob": "a341973d42bf955d250e1874bfd5449be46bc136",
+            "state": "pending"
+        },
+        "src/Taxonomy/Infrastructure/Repositories/TaxonomyRepository.php": {
+            "blob": "33fd8eb1333883281238d525701b5792476fbe95",
+            "state": "pending"
+        },
+        "src/Taxonomy/Infrastructure/Services/TaxonomyConfiguration.php": {
+            "blob": "88be8f1e2004853c6e90ef47f5b041ec10822d4b",
+            "state": "pending"
+        },
+        "src/Taxonomy/Infrastructure/Services/TaxonomyDiscovery.php": {
+            "blob": "7f95c8346a42284a0fc15d562182af71cccf69ff",
+            "state": "pending"
+        },
+        "src/Taxonomy/Infrastructure/Services/WordPressLabelTranslator.php": {
+            "blob": "1c40c5730142eef883173afe164f374d6e1628a2",
+            "state": "pending"
+        },
+        "src/Taxonomy/UI/Console/TaxonomyMakeCommand.php": {
+            "blob": "383ab4bf679bd23f3f86bdbf4c5661f5176e5e0c",
+            "state": "pending"
+        },
+        "src/Testing/IsolatesWordPressHooks.php": {
+            "blob": "9aac3b72cde49b2ba674e422f509f26e5dfef847",
+            "state": "pending"
+        },
+        "src/Testing/ModuleRegistrations.php": {
+            "blob": "d6fc1c6fc8e0a33a2cf5e209d8875714ead1fefd",
+            "state": "pending"
+        },
+        "src/Testing/OncePerProcessHooks.php": {
+            "blob": "35d73f7d1673b3762efef793d05940ff45f0628d",
+            "state": "pending"
+        },
+        "src/Testing/WordPressHookState.php": {
+            "blob": "e0d4600d134db26479d7637417672daca01c4750",
+            "state": "pending"
+        },
+        "src/Testing/WordPressLoadRecorder.php": {
+            "blob": "287649df20a53b8c4edd5d10a84f0e67f7d3c610",
+            "state": "pending"
+        },
+        "src/Theme/Application/Services/ThemeAvailability.php": {
+            "blob": "61c7706dafd61979aae821d40475095b8cd221fd",
+            "state": "pending"
+        },
+        "src/Theme/Application/Services/ThemeManager.php": {
+            "blob": "577bd3742eb55f5422ad5fec6e38f41b56250e9c",
+            "state": "pending"
+        },
+        "src/Theme/Application/Services/ThemeRegistrar.php": {
+            "blob": "3d85dd25aef29b9db38a61d8839d0ce9b2cdb6fe",
+            "state": "pending"
+        },
+        "src/Theme/Domain/Contracts/ContainerInterface.php": {
+            "blob": "dddfe40239f18aa2989952156e1eada6ff8498e8",
+            "state": "pending"
+        },
+        "src/Theme/Domain/Contracts/ContentUrlResolverInterface.php": {
+            "blob": "95be741a4b3b1e8582fb917e410221ebfb275387",
+            "state": "pending"
+        },
+        "src/Theme/Domain/Contracts/ResettableThemeCacheInterface.php": {
+            "blob": "91239914c2ce0e8404fb882f16a2f9ffaba8cf2e",
+            "state": "pending"
+        },
+        "src/Theme/Domain/Contracts/ThemeAssetSetupInterface.php": {
+            "blob": "c16eb853eaf3b585d62987174af3db68f90f19ed",
+            "state": "pending"
+        },
+        "src/Theme/Domain/Contracts/ThemeAssetUrlResolverInterface.php": {
+            "blob": "00c94bd35bb860795fa9912859aff4bd517b66df",
+            "state": "pending"
+        },
+        "src/Theme/Domain/Contracts/ThemeComponent.php": {
+            "blob": "355c94f2907e7cec92d1529be7dfe246dfef20cd",
+            "state": "pending"
+        },
+        "src/Theme/Domain/Contracts/ThemeComponentSetupInterface.php": {
+            "blob": "ddb0cbc6bd6c04eb7ee9634244e62a95f0731399",
+            "state": "pending"
+        },
+        "src/Theme/Domain/Contracts/ThemeConfigurationLoaderInterface.php": {
+            "blob": "8674da9e3244b68542cc3c9afb555fd856c2094f",
+            "state": "pending"
+        },
+        "src/Theme/Domain/Contracts/ThemeFeatureRegistrarInterface.php": {
+            "blob": "571362599b693cffd7b75df517f0c2f95f5c4faa",
+            "state": "pending"
+        },
+        "src/Theme/Domain/Contracts/ThemeJsonResolverInterface.php": {
+            "blob": "91f0cf89fa3435b14b9248c1ba87a5299fd681f6",
+            "state": "pending"
+        },
+        "src/Theme/Domain/Contracts/ThemeModuleInterface.php": {
+            "blob": "c2bfac0ed0e2c08bfb973c78f935498af4b17415",
+            "state": "pending"
+        },
+        "src/Theme/Domain/Contracts/ThemeRegistrarInterface.php": {
+            "blob": "502a8232feff7214708c8622ed0004dcd22abcd1",
+            "state": "pending"
+        },
+        "src/Theme/Domain/Contracts/ThemeRouteLoaderInterface.php": {
+            "blob": "0995c80b327d6f190c6a7e90b3697d6eebf1b912",
+            "state": "pending"
+        },
+        "src/Theme/Domain/Contracts/ThemeService.php": {
+            "blob": "d09f7ec3efb491ddd5d715c1574e96203c6c3424",
+            "state": "pending"
+        },
+        "src/Theme/Domain/Contracts/WordPressThemeInterface.php": {
+            "blob": "647310b3b5a04b99bc05b283c4557f2baf4002f0",
+            "state": "pending"
+        },
+        "src/Theme/Domain/Exceptions/ThemeException.php": {
+            "blob": "cfa1efa981d9185eda7d3421c9b2e39a6429c5ca",
+            "state": "pending"
+        },
+        "src/Theme/Domain/Exceptions/ThemeSetupException.php": {
+            "blob": "72644e4b09d7c40b2b2463145d32ac356bfb7619",
+            "state": "pending"
+        },
+        "src/Theme/Domain/Models/ImageSize.php": {
+            "blob": "ffc057bb40849127f48ef3702ae201d5518b137d",
+            "state": "pending"
+        },
+        "src/Theme/Domain/Models/Menus.php": {
+            "blob": "ae1531f76331d26a390d27472c0fc73f691212e7",
+            "state": "pending"
+        },
+        "src/Theme/Domain/Models/Sidebar.php": {
+            "blob": "ff17797823444eb9b9b614646e202fc7b86abd2b",
+            "state": "pending"
+        },
+        "src/Theme/Domain/Models/Templates.php": {
+            "blob": "6e3bfa29d103486190d1601c22870e578a356688",
+            "state": "pending"
+        },
+        "src/Theme/Domain/Models/ThemeInitializer.php": {
+            "blob": "822a01581dc97fca38b2c4553913c49f78c46b46",
+            "state": "pending"
+        },
+        "src/Theme/Domain/Models/ThemeMetadata.php": {
+            "blob": "212ab58fa06c4dafd3419122653d2328f210fe6d",
+            "state": "pending"
+        },
+        "src/Theme/Domain/Models/ThemeModule.php": {
+            "blob": "014b7b8dbe0268c5e8bccf47bd94df993573f925",
+            "state": "pending"
+        },
+        "src/Theme/Domain/Support/ThemeCollection.php": {
+            "blob": "25c6fff1d47959590eb0584e00f33549c3c12b51",
+            "state": "pending"
+        },
+        "src/Theme/Domain/Support/ThemeConfig.php": {
+            "blob": "49499f288d3b17896407f7fd4c1a673a1f70716d",
+            "state": "pending"
+        },
+        "src/Theme/Infrastructure/Adapters/DomainContainerAdapter.php": {
+            "blob": "1a933fb3d9130b73301a45dd6f11744fb68bfab0",
+            "state": "pending"
+        },
+        "src/Theme/Infrastructure/Models/LaravelThemeModule.php": {
+            "blob": "b44ec5873999e9d4f80aa94a8306468d87a408e8",
+            "state": "pending"
+        },
+        "src/Theme/Infrastructure/Providers/ThemeComponentProvider.php": {
+            "blob": "71112fbd530de470617a9e3ffc3446cc7d394468",
+            "state": "pending"
+        },
+        "src/Theme/Infrastructure/Providers/ThemeServiceProvider.php": {
+            "blob": "950937a04ab4d101ee0a07679dd922cfa64d2850",
+            "state": "pending"
+        },
+        "src/Theme/Infrastructure/Repositories/ThemeRepository.php": {
+            "blob": "d720c489385a14b6249d65c8c5070a7c342cd197",
+            "state": "pending"
+        },
+        "src/Theme/Infrastructure/Services/EditorStyleResolver.php": {
+            "blob": "9441f09240abeb79b15d52fbc8791429f44f34a2",
+            "state": "pending"
+        },
+        "src/Theme/Infrastructure/Services/ModuleThemeAssetSetup.php": {
+            "blob": "552ab2b5100823004ec4628caa493cbda59213b5",
+            "state": "pending"
+        },
+        "src/Theme/Infrastructure/Services/ModuleThemeComponentSetup.php": {
+            "blob": "888addf1bacdceed245947339a9fef67bc202efc",
+            "state": "pending"
+        },
+        "src/Theme/Infrastructure/Services/ModuleThemeConfigurationLoader.php": {
+            "blob": "2ee1d0406d3c4bc14dc8dca2911e4ab8b59655bc",
+            "state": "pending"
+        },
+        "src/Theme/Infrastructure/Services/ModuleThemeRouteLoader.php": {
+            "blob": "e10151973fb3bcb30cd43784f0727abfce517b09",
+            "state": "pending"
+        },
+        "src/Theme/Infrastructure/Services/Support.php": {
+            "blob": "d6a2115ad66850a7a04daace3e1663eb0fa3c456",
+            "state": "pending"
+        },
+        "src/Theme/Infrastructure/Services/ThemeAssetFileResolver.php": {
+            "blob": "a756cbe859a76ed0e5b82b012a3c88de2d30367f",
+            "state": "pending"
+        },
+        "src/Theme/Infrastructure/Services/ThemeAutoloader.php": {
+            "blob": "54445a894558c9640ac3edcf6c6900c3c553bf91",
+            "state": "pending"
+        },
+        "src/Theme/Infrastructure/Services/ThemeJsonResolver.php": {
+            "blob": "fbed4409977d8e2572af61cae70b52bd9df039b8",
+            "state": "pending"
+        },
+        "src/Theme/Infrastructure/Services/ThemeUpdateGuard.php": {
+            "blob": "5509926ffefec98aa5a04058c7dd6bd0886eb6f3",
+            "state": "pending"
+        },
+        "src/Theme/Infrastructure/Services/WordPressContentUrlResolver.php": {
+            "blob": "55f88fcb8216c087977fb946422a7f891788c477",
+            "state": "pending"
+        },
+        "src/Theme/Infrastructure/Services/WordPressThemeAdapter.php": {
+            "blob": "2df6be7edfc5ea5df556496cede56f2c00f9b48a",
+            "state": "pending"
+        },
+        "src/Theme/Infrastructure/Services/WordPressThemeFeatureRegistrar.php": {
+            "blob": "a1551f3e9978a08a05da3a0b7fec39f56e390b14",
+            "state": "pending"
+        },
+        "src/Theme/Infrastructure/Services/WordPressThemeParser.php": {
+            "blob": "7e0194fc97d9c905f01286a2d9a9744b34b70e59",
+            "state": "pending"
+        },
+        "src/Theme/UI/Console/BaseThemeCommand.php": {
+            "blob": "c88e903de4154c755ad0eb1329903f72b5e25cb8",
+            "state": "pending"
+        },
+        "src/Theme/UI/Console/Commands/ThemeActivateCommand.php": {
+            "blob": "12d88ed89ce74c550d293a480821dd9364c3b671",
+            "state": "pending"
+        },
+        "src/Theme/UI/Console/Commands/ThemeStatusCommand.php": {
+            "blob": "0a0920b9a155fda58a3d4b02e98fed3a704ecffc",
+            "state": "pending"
+        },
+        "src/Theme/UI/Console/MakeThemeCommand.php": {
+            "blob": "ab22136a32ccf5ff66e7b79c68bd78a11f934f0d",
+            "state": "pending"
+        },
+        "src/Theme/UI/Console/RemoveThemeCommand.php": {
+            "blob": "1848281a83a14e590942f0d5a796fe8313da0d7a",
+            "state": "pending"
+        },
+        "src/Theme/UI/Http/MissingThemeNotice.php": {
+            "blob": "e5643cd62d4c42c3fc14055b86903c43b23a2319",
+            "state": "pending"
+        },
+        "src/Theme/UI/Http/MissingThemePage.php": {
+            "blob": "e0d6db8a7d18a3a31e2f338c942c7f1ab4df988c",
+            "state": "pending"
+        },
+        "src/Theme/config/theme.php": {
+            "blob": "2bdbd58d2665dfb8a9fea2e4147b9e3823e0ac1f",
+            "state": "pending"
+        },
+        "src/Translation/Domain/Contracts/TranslationCompilerInterface.php": {
+            "blob": "7c7b8418ccdc7fae7d4139a35609155dd9d4b1ba",
+            "state": "pending"
+        },
+        "src/Translation/Infrastructure/Adapters/TranslatingEntityRegistry.php": {
+            "blob": "7af8c8341fe41765e9b87ba2ead6e6f2201e75b6",
+            "state": "pending"
+        },
+        "src/Translation/Infrastructure/Services/GettextMoCompiler.php": {
+            "blob": "c0230ebcb3b40128a6e428e064f9d93ccf1b51cb",
+            "state": "pending"
+        },
+        "src/VersionCheck/Application/Services/PackageVersionChecker.php": {
+            "blob": "430d37ff383e0930c775001c0623c02b8909810d",
+            "state": "pending"
+        },
+        "src/VersionCheck/Domain/Contracts/VersionCheckerInterface.php": {
+            "blob": "1d6b5e6174acf26a7091e40304f6f0dfc0aefefd",
+            "state": "pending"
+        },
+        "src/VersionCheck/Domain/Contracts/VersionSource.php": {
+            "blob": "5f323beab10be7de77d15dfa8db8b85956f2e9c3",
+            "state": "pending"
+        },
+        "src/VersionCheck/Domain/Contracts/VersionSourceResolver.php": {
+            "blob": "388c85df03ad83c80d3ee182f2a0c20ca765f498",
+            "state": "pending"
+        },
+        "src/VersionCheck/Domain/Services/StableVersions.php": {
+            "blob": "92975766d0682b883d0cf3df2d5879bb1b9c7bc7",
+            "state": "pending"
+        },
+        "src/VersionCheck/Domain/Services/VersionComparator.php": {
+            "blob": "83bae374864f7022ab94ba805a262314d40c08de",
+            "state": "pending"
+        },
+        "src/VersionCheck/Infrastructure/Providers/VersionCheckServiceProvider.php": {
+            "blob": "4e81a69e8f722688d30d978d6d3ef1b52e387c37",
+            "state": "pending"
+        },
+        "src/VersionCheck/Infrastructure/Services/PackagistVersionChecker.php": {
+            "blob": "7ce6c94102a56bdc5cff164bf212b9691f317caa",
+            "state": "pending"
+        },
+        "src/VersionCheck/Infrastructure/Sources/ComposerRepositorySource.php": {
+            "blob": "0ff4793a8e0a1ec58c1468e855394058c277b1f0",
+            "state": "pending"
+        },
+        "src/VersionCheck/Infrastructure/Sources/FirstAnsweringSource.php": {
+            "blob": "06c4dca9d53ab5f9aa6262988567ffab6046cb57",
+            "state": "pending"
+        },
+        "src/VersionCheck/Infrastructure/Sources/GitHubSource.php": {
+            "blob": "23adff4dfe94b8ee447abb2b80097a06cb27b39e",
+            "state": "pending"
+        },
+        "src/VersionCheck/Infrastructure/Sources/HttpGet.php": {
+            "blob": "80b3fdceac58fec2f2b00bce1739a311cf8fe6e4",
+            "state": "pending"
+        },
+        "src/VersionCheck/Infrastructure/Sources/VersionSources.php": {
+            "blob": "c917a59826af115c9ae5316f43be214c0572f9ae",
+            "state": "pending"
+        },
+        "src/VersionCheck/UI/Http/AdminNotice.php": {
+            "blob": "9a76f4f03c58e438c8b3d895ed773d5eb0d30172",
+            "state": "pending"
+        },
+        "src/VersionCheck/UI/Http/SiteHealthCheck.php": {
+            "blob": "62a9f603665ea36be564288e40d3e7050169b9a8",
+            "state": "pending"
+        },
+        "src/View/Application/Services/TemplateHierarchyService.php": {
+            "blob": "e1697310d075005fbcf69877764d48d7e05d0c96",
+            "state": "pending"
+        },
+        "src/View/Application/UseCases/MakeTemplateIncludableUseCase.php": {
+            "blob": "75ee6ded287a3ff6b72a1fe163c0455d55133a7a",
+            "state": "pending"
+        },
+        "src/View/Application/UseCases/RegisterTemplateHierarchyFiltersUseCase.php": {
+            "blob": "cdc5c76f2a13960e01dadbe67d935325c70cfbe8",
+            "state": "pending"
+        },
+        "src/View/Application/UseCases/ResolveBladeTemplateUseCase.php": {
+            "blob": "5e23975d8f6c9ab46101d4c640bca490267ef775",
+            "state": "pending"
+        },
+        "src/View/Domain/Contracts/TemplateFinderInterface.php": {
+            "blob": "fb42d89600d1adf6931640f9bf92f8fd6026b3bc",
+            "state": "pending"
+        },
+        "src/View/Domain/Contracts/TemplateHierarchyFilterInterface.php": {
+            "blob": "3a189a5ec01c2b499248e354091bf9b420af4049",
+            "state": "pending"
+        },
+        "src/View/Domain/Models/ResolvedTemplate.php": {
+            "blob": "21af05af78355ea323b89691412fc5c6dbc89e53",
+            "state": "pending"
+        },
+        "src/View/Infrastructure/Providers/TemplateHierarchyServiceProvider.php": {
+            "blob": "d9d623bb0942187e419dd3dded272ba9507799eb",
+            "state": "pending"
+        },
+        "src/View/Infrastructure/Services/FileSystemTemplateFinder.php": {
+            "blob": "8f8f42a7807fc17ead0f31fdebb84de33a54cbb3",
+            "state": "pending"
+        },
+        "src/View/Infrastructure/Services/TemplateMarker.php": {
+            "blob": "e8afda9538f7f71e8985e325531f7ffe92df378e",
+            "state": "pending"
+        },
+        "src/View/Infrastructure/Services/WordPressTemplateHierarchyFilter.php": {
+            "blob": "7c8532cecc93135bb71815df95867b9157a11d5a",
+            "state": "pending"
+        },
+        "src/View/ViewServiceProvider.php": {
+            "blob": "daa5a515222dcf805def3405035d83fb42258db4",
+            "state": "pending"
+        },
+        "src/WordPress/AppUrl.php": {
+            "blob": "13c620859cd9194024396a97769e9d3a7e6e8be6",
+            "state": "pending"
+        },
+        "src/WordPress/Bootstrap.php": {
+            "blob": "ca11a74a16b13bd089daebc535ca7c4308645c08",
+            "state": "pending"
+        },
+        "src/WordPress/Commands/LaunchPadInstallCommand.php": {
+            "blob": "57a17b8439f12c475b195b8149a161777c69d2e5",
+            "state": "pending"
+        },
+        "src/WordPress/Commands/LaunchPadSetupCommand.php": {
+            "blob": "a540d0183d3827d0c222bf08ee95f1ceebeda81d",
+            "state": "pending"
+        },
+        "src/WordPress/Commands/SaltsGenerateCommand.php": {
+            "blob": "866a3a75f40e369244363055f9509c18b34c74d0",
+            "state": "pending"
+        },
+        "src/WordPress/Config/ConstantManager.php": {
+            "blob": "e299272664626ebc6c99493ef2da29aa9f69ba00",
+            "state": "pending"
+        },
+        "src/WordPress/Config/ConstantServiceProvider.php": {
+            "blob": "5ea267d667a09d582d17265e179a265019e304f6",
+            "state": "pending"
+        },
+        "src/WordPress/DatabaseSettings.php": {
+            "blob": "7c2e08e611750360478c7b46eaa21c8f60ca1937",
+            "state": "pending"
+        },
+        "src/WordPress/Events/WordPressBooting.php": {
+            "blob": "bca0fdfefbccee2f5b89883962128905c411bda7",
+            "state": "pending"
+        },
+        "src/WordPress/Exceptions/ConstantAlreadyDefinedException.php": {
+            "blob": "8aea264221a5ef8386b2459e625ee6fcfdc70932",
+            "state": "pending"
+        },
+        "src/WordPress/Exceptions/UndefinedConstantException.php": {
+            "blob": "8eba9963f70827918711ffb65c3e3bc793685ea5",
+            "state": "pending"
+        },
+        "src/WordPress/Exceptions/WordPressNotLoadedException.php": {
+            "blob": "e1d0b9e7bb052d42595b247dc0202917e5c7c573",
+            "state": "pending"
+        },
+        "src/WordPress/Infrastructure/Services/Options.php": {
+            "blob": "96e185b4eea7f2a23d4be90b06da1c8c926723c5",
+            "state": "pending"
+        },
+        "src/WordPress/Infrastructure/Services/OptionsInterface.php": {
+            "blob": "abf0ae965b567b6be838454eb354d3f1017b85aa",
+            "state": "pending"
+        },
+        "src/WordPress/Multisite.php": {
+            "blob": "8b43a94a24dba77e8d9ade6c43e4c1e5d69b6e92",
+            "state": "pending"
+        },
+        "src/WordPress/QueryTrait.php": {
+            "blob": "1f7fdb2f2e97d547ee43300861000c49e25bdade",
+            "state": "pending"
+        },
+        "src/WordPress/SqliteIntegration.php": {
+            "blob": "2987a4174491fe9ec1ca79fdda2194fc72d08069",
+            "state": "pending"
+        },
+        "src/WordPress/WordPressServiceProvider.php": {
+            "blob": "25a22e5a7b72757876c7ac68029ffe7db37509b7",
+            "state": "pending"
+        },
+        "src/WpCli/Infrastructure/Providers/WpCliServiceProvider.php": {
+            "blob": "6c735128150d9f5c7b98e200f9c99daa81b41136",
+            "state": "pending"
+        },
+        "src/WpCli/UI/Console/WpCliMakeCommand.php": {
+            "blob": "a387ee78dc023f58095a4c634aae83a838c31fc9",
+            "state": "pending"
+        },
+        "src/WpRest/Infrastructure/Providers/WpRestAttributeServiceProvider.php": {
+            "blob": "b083e02c63adb9b37d6d05dd37e0f534d247b9c6",
+            "state": "pending"
+        }
+    }
+}
