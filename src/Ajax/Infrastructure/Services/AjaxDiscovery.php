@@ -102,11 +102,16 @@ final class AjaxDiscovery implements DiscoveryInterface
     public function apply(): void
     {
         foreach ($this->getItems() as $discoveredItem) {
-            [
-                'class' => $className,
-                'method' => $methodName,
-                'attribute' => $ajaxAttribute,
-            ] = $discoveredItem;
+            if (! is_array($discoveredItem)
+                || ! is_string($discoveredItem['class'] ?? null)
+                || ! is_string($discoveredItem['method'] ?? null)
+                || ! ($discoveredItem['attribute'] ?? null) instanceof \ReflectionAttribute) {
+                continue;
+            }
+
+            $className = $discoveredItem['class'];
+            $methodName = $discoveredItem['method'];
+            $ajaxAttribute = $discoveredItem['attribute'];
 
             $ajax = null;
 

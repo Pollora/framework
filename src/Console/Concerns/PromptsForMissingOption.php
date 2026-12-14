@@ -7,6 +7,7 @@ namespace Pollora\Console\Concerns;
 use Closure;
 use Illuminate\Support\Collection;
 use Pollora\Console\Contracts\PromptsForMissingOption as PromptsForMissingOptionContract;
+use Pollora\Support\Domain\Value;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
@@ -133,19 +134,21 @@ trait PromptsForMissingOption
                     $options = [];
                 }
 
+                $label = Value::string($label);
+
                 $answer = match ($type) {
                     'confirm' => confirm(
                         label: $label,
-                        default: $default
+                        default: (bool) $default
                     ),
                     'select' => select(
                         label: $label,
-                        options: $options,
-                        default: $default
+                        options: array_map(Value::string(...), Value::array($options)),
+                        default: is_int($default) || is_string($default) ? $default : null
                     ),
                     default => text(
                         label: $label,
-                        default: $default,
+                        default: Value::string($default),
                         validate: $this->buildValidationClosure($validation, $optionName)
                     )
                 };

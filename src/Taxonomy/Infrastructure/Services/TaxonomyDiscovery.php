@@ -18,6 +18,7 @@ use Pollora\Discovery\Domain\Services\HasInstancePool;
 use Pollora\Discovery\Domain\Services\IsDiscovery;
 use Pollora\Entity\Adapter\Out\WordPress\TaxonomyRegistryAdapter;
 use Pollora\Entity\Domain\Model\Taxonomy as EntityTaxonomy;
+use Pollora\Support\Domain\Value;
 use Pollora\Taxonomy\Domain\Contracts\TaxonomyServiceInterface;
 use Pollora\Translation\Infrastructure\Adapters\TranslatingEntityRegistry;
 use Psr\Log\LoggerInterface;
@@ -68,6 +69,7 @@ final class TaxonomyDiscovery implements ConfigurableDiscoveryInterface, Discove
 
         // Extract object type from args, default to ['post']
         $objectType = $args['object_type'] ?? ['post'];
+        $objectType = is_string($objectType) ? $objectType : Value::stringList($objectType);
         unset($args['object_type']);
 
         // Create the Entity Taxonomy instance directly without auto-registration
@@ -133,16 +135,16 @@ final class TaxonomyDiscovery implements ConfigurableDiscoveryInterface, Discove
     public function apply(): void
     {
         foreach ($this->getItems() as $discoveredItem) {
-            [
-                'class' => $className,
-                'attribute' => $taxonomyAttribute,
-                'structure' => $structure
-            ] = $discoveredItem;
+            if (! is_array($discoveredItem) || ! is_string($discoveredItem['class'] ?? null)) {
+                continue;
+            }
+
+            $className = $discoveredItem['class'];
 
             try {
                 // Process the complete taxonomy configuration
                 $reflectionCache = $discoveredItem['reflection_cache'] ?? null;
-                $this->processTaxonomy($className, $reflectionCache);
+                $this->processTaxonomy($className, $reflectionCache instanceof ReflectionCacheInterface ? $reflectionCache : null);
             } catch (\Throwable $e) {
                 // Log the error but continue with other taxonomies
                 $this->logger?->error(sprintf('Failed to register Taxonomy from class %s', $className), ['exception' => $e]);
@@ -386,7 +388,7 @@ final class TaxonomyDiscovery implements ConfigurableDiscoveryInterface, Discove
                     $additionalArgs = $instance->withArgs();
 
                     if (is_array($additionalArgs) && $additionalArgs !== []) {
-                        $config->mergeArgs($additionalArgs);
+                        $config->mergeArgs(Value::map($additionalArgs));
                     }
                 }
             }

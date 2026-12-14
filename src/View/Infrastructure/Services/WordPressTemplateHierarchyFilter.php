@@ -7,6 +7,7 @@ namespace Pollora\View\Infrastructure\Services;
 use Illuminate\Support\Str;
 use Illuminate\View\FileViewFinder;
 use Illuminate\View\ViewFinderInterface;
+use Pollora\Support\Domain\Value;
 use Pollora\View\Application\UseCases\MakeTemplateIncludableUseCase;
 use Pollora\View\Application\UseCases\ResolveBladeTemplateUseCase;
 use Pollora\View\Domain\Contracts\TemplateFinderInterface;
@@ -126,10 +127,10 @@ class WordPressTemplateHierarchyFilter implements TemplateHierarchyFilterInterfa
         }
 
         // Group templates by base name to avoid duplicates
-        return collect([...$pages, ...$files, ...$templates])
+        return array_map(Value::string(...), collect([...$pages, ...$files, ...$templates])
             ->groupBy(fn ($item) => Str::of($item)->afterLast('/')->before('.'))
             ->flatten()
-            ->toArray();
+            ->toArray());
     }
 
     /**
@@ -147,7 +148,7 @@ class WordPressTemplateHierarchyFilter implements TemplateHierarchyFilterInterfa
         if (function_exists('wp_cache_get')) {
             $cached = wp_cache_get('pollora/theme_templates', 'themes');
             if (is_array($cached) && isset($cached[$postType])) {
-                return $cached[$postType];
+                return Value::stringMap($cached[$postType]);
             }
         }
 
@@ -183,7 +184,7 @@ class WordPressTemplateHierarchyFilter implements TemplateHierarchyFilterInterfa
         if (function_exists('wp_cache_set')) {
             $existing = [];
             if (function_exists('wp_cache_get')) {
-                $existing = wp_cache_get('pollora/theme_templates', 'themes') ?: [];
+                $existing = Value::array(wp_cache_get('pollora/theme_templates', 'themes'));
             }
 
             $existing[$postType] = $filtered;
@@ -261,11 +262,11 @@ class WordPressTemplateHierarchyFilter implements TemplateHierarchyFilterInterfa
         $iterator->setMaxDepth($maxDepth);
 
         foreach ($iterator as $file) {
-            if (! $file->isFile()) {
+            if (! $file instanceof \SplFileInfo || ! $file->isFile()) {
                 continue;
             }
 
-            if (! str_ends_with((string) $file->getFilename(), '.blade.php')) {
+            if (! str_ends_with($file->getFilename(), '.blade.php')) {
                 continue;
             }
 

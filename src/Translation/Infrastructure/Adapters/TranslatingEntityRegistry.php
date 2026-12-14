@@ -6,6 +6,7 @@ namespace Pollora\Translation\Infrastructure\Adapters;
 
 use Pollora\Entity\Port\Out\EntityRegistryPort;
 use Pollora\I18n\Runtime\Translator;
+use Pollora\Support\Domain\Value;
 
 /**
  * Translates an entity just before WordPress registers it.
@@ -77,9 +78,9 @@ final readonly class TranslatingEntityRegistry implements EntityRegistryPort
             return;
         }
 
-        $loaded = $GLOBALS['l10n'][self::DEFAULT_DOMAIN] ?? null;
+        $loaded = Value::array($GLOBALS['l10n'] ?? null)[self::DEFAULT_DOMAIN] ?? null;
 
-        if ($loaded !== null && ! is_a($loaded, 'NOOP_Translations')) {
+        if (is_object($loaded) && ! is_a($loaded, 'NOOP_Translations')) {
             return;
         }
 
@@ -112,14 +113,14 @@ final readonly class TranslatingEntityRegistry implements EntityRegistryPort
         $textDomain = $args['text_domain'] ?? null;
         $domain = is_string($textDomain) && $textDomain !== '' ? $textDomain : self::DEFAULT_DOMAIN;
 
-        if (isset($args['labels'][self::DEFAULT_LABELS])) {
+        if (isset(Value::array($args['labels'] ?? null)[self::DEFAULT_LABELS])) {
             [$args, $names] = $this->withTranslatedTexts($args, $names, $domain);
         }
 
         $this->registry->register(
             $slug,
-            Translator::resolve($args, $domain),
-            Translator::resolve($names, $domain),
+            Value::array(Translator::resolve($args, $domain)),
+            Value::array(Translator::resolve($names, $domain)),
         );
     }
 
@@ -132,8 +133,11 @@ final readonly class TranslatingEntityRegistry implements EntityRegistryPort
     {
         self::loadFrameworkTextDomain();
 
-        $labels = $args['labels'];
-        [$kind, $rawSingular, $rawPlural] = $labels[self::DEFAULT_LABELS];
+        $labels = Value::array($args['labels'] ?? null);
+        $defaults = Value::array($labels[self::DEFAULT_LABELS] ?? null);
+        $kind = $defaults[0] ?? null;
+        $rawSingular = Value::string($defaults[1] ?? '');
+        $rawPlural = Value::string($defaults[2] ?? '');
         unset($labels[self::DEFAULT_LABELS]);
 
         $singular = $this->translateText($rawSingular, $domain);
@@ -181,11 +185,16 @@ final readonly class TranslatingEntityRegistry implements EntityRegistryPort
         }
 
         if (isset($args['admin_cols']) && is_array($args['admin_cols'])) {
-            foreach ($args['admin_cols'] as $column => $configuration) {
+            $columns = $args['admin_cols'];
+
+            foreach ($columns as $column => $configuration) {
                 if (is_array($configuration) && isset($configuration['title']) && is_string($configuration['title'])) {
-                    $args['admin_cols'][$column]['title'] = $this->translateText($configuration['title'], $domain);
+                    $configuration['title'] = $this->translateText($configuration['title'], $domain);
+                    $columns[$column] = $configuration;
                 }
             }
+
+            $args['admin_cols'] = $columns;
         }
 
         return [$args, $labels];
