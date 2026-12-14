@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Pollora\Asset\Infrastructure\Services;
 
 use Illuminate\Foundation\Vite;
+use Pollora\Support\Domain\Value;
 
 /**
  * Reads the asset URLs of entry points from the manifest of a Vite instance.
@@ -28,28 +29,33 @@ final class ViteManifestReader extends Vite
         $buildDirectory = $vite->buildDirectory;
         $manifest = $vite->manifest($buildDirectory);
 
-        $assets = collect($entrypoints)
-            ->map(fn ($entrypoint) => $manifest[$entrypoint] ?? null)
-            ->filter()
-            ->reduce(function (array $assets, array $chunk) use ($vite, $buildDirectory): array {
-                $file = $chunk['file'];
-                $filePath = $vite->assetPath(sprintf('%s/%s', $buildDirectory, $file));
+        $scripts = [];
+        $styles = [];
 
-                // Determine file type based on extension
-                if (pathinfo($file, PATHINFO_EXTENSION) === 'css') {
-                    $assets['css'][] = $filePath;
-                } else {
-                    $assets['js'][] = $filePath;
-                }
+        foreach ($entrypoints as $entrypoint) {
+            // An entry point the manifest does not describe with a file is left out
+            $chunk = Value::array($manifest[$entrypoint] ?? null);
+            $file = Value::string($chunk['file'] ?? null);
 
-                // Add additional CSS files
-                foreach ($chunk['css'] ?? [] as $css) {
-                    $assets['css'][] = $vite->assetPath(sprintf('%s/%s', $buildDirectory, $css));
-                }
+            if ($file === '') {
+                continue;
+            }
 
-                return $assets;
-            }, ['js' => [], 'css' => []]);
+            $filePath = $vite->assetPath(sprintf('%s/%s', $buildDirectory, $file));
 
-        return collect($assets)->map(fn ($paths): array => array_unique($paths))->all();
+            // Determine file type based on extension
+            if (pathinfo($file, PATHINFO_EXTENSION) === 'css') {
+                $styles[] = $filePath;
+            } else {
+                $scripts[] = $filePath;
+            }
+
+            // Add additional CSS files
+            foreach (Value::stringList($chunk['css'] ?? null) as $css) {
+                $styles[] = $vite->assetPath(sprintf('%s/%s', $buildDirectory, $css));
+            }
+        }
+
+        return ['js' => array_unique($scripts), 'css' => array_unique($styles)];
     }
 }

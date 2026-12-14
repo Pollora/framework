@@ -38,7 +38,7 @@ class WordPressThemeParser
         if (preg_match('/\/\*[\s\S]*?\*\//m', $contents, $matches)) {
             $headerBlock = $matches[0];
 
-            return $this->parseHeaderBlock($headerBlock);
+            return Value::map($this->parseHeaderBlock($headerBlock));
         }
 
         return [];

@@ -62,7 +62,7 @@ class LaravelThemeModule extends ThemeModule
             throw new \LogicException(sprintf('The cached services path of the %s "%s" needs the Laravel application, %s given.', 'theme', $this->getName(), $app::class));
         }
 
-        return $vapor ? $app->getCachedConfigPath() : $app->getCachedServicesPath();
+        return Value::string($vapor ? $app->getCachedConfigPath() : $app->getCachedServicesPath());
     }
 
     /**
