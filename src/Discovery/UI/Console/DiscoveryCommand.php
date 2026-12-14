@@ -10,6 +10,7 @@ use Illuminate\Console\Command;
 use Pollora\Console\Support\ConsoleInput;
 use Pollora\Discovery\Application\Services\DiscoveryManager;
 use Pollora\Modules\Domain\Contracts\ModuleDiscoveryOrchestratorInterface;
+use Pollora\Support\Domain\Value;
 use Spatie\StructureDiscoverer\Cache\NullDiscoverCacheDriver;
 
 /**
@@ -215,47 +216,47 @@ final class DiscoveryCommand extends Command
             $engine = $discoveryManager->getEngine();
 
             if (method_exists($engine, 'getPerformanceStats')) {
-                $stats = $engine->getPerformanceStats();
+                $stats = Value::array($engine->getPerformanceStats());
 
                 // Display context stats
                 if (isset($stats['context'])) {
-                    $context = $stats['context'];
+                    $context = Value::array($stats['context']);
                     $this->line('📊 Discovery Context:');
-                    $this->line('  • Classes processed: '.$context['total_classes']);
-                    $this->line('  • Discovery executions: '.$context['total_discovery_executions']);
-                    $this->line(sprintf('  • Cache efficiency: %s%%', $context['cache_efficiency']));
+                    $this->line('  • Classes processed: '.Value::string($context['total_classes']));
+                    $this->line('  • Discovery executions: '.Value::string($context['total_discovery_executions']));
+                    $this->line(sprintf('  • Cache efficiency: %s%%', Value::string($context['cache_efficiency'])));
 
                     if (isset($context['stats'])) {
-                        $contextStats = $context['stats'];
-                        $this->line('  • Cache hits: '.$contextStats['cache_hits']);
-                        $this->line('  • Cache misses: '.$contextStats['cache_misses']);
+                        $contextStats = Value::array($context['stats']);
+                        $this->line('  • Cache hits: '.Value::string($contextStats['cache_hits']));
+                        $this->line('  • Cache misses: '.Value::string($contextStats['cache_misses']));
                         if ($contextStats['errors'] > 0) {
-                            $this->line('  • Errors handled: '.$contextStats['errors']);
+                            $this->line('  • Errors handled: '.Value::string($contextStats['errors']));
                         }
                     }
                 }
 
                 // Display instance pool stats
                 if (isset($stats['instance_pool'])) {
-                    $pool = $stats['instance_pool'];
+                    $pool = Value::array($stats['instance_pool']);
                     $this->line('🏊 Instance Pool:');
-                    $this->line(sprintf('  • Pool size: %s instances', $pool['pool_size']));
-                    $this->line(sprintf('  • Hit ratio: %s%%', $pool['hit_ratio_percent']));
-                    $this->line('  • Total requests: '.$pool['total_requests']);
+                    $this->line(sprintf('  • Pool size: %s instances', Value::string($pool['pool_size'])));
+                    $this->line(sprintf('  • Hit ratio: %s%%', Value::string($pool['hit_ratio_percent'])));
+                    $this->line('  • Total requests: '.Value::string($pool['total_requests']));
 
                     if ($pool['circular_dependencies'] > 0) {
-                        $this->line('  • Circular deps avoided: '.$pool['circular_dependencies']);
+                        $this->line('  • Circular deps avoided: '.Value::string($pool['circular_dependencies']));
                     }
 
                     if ($pool['instantiation_errors'] > 0) {
-                        $this->line('  • Instantiation errors: '.$pool['instantiation_errors']);
+                        $this->line('  • Instantiation errors: '.Value::string($pool['instantiation_errors']));
                     }
                 }
 
                 // Display static cache stats
                 if (isset($stats['static_cache_size'])) {
                     $this->line('💾 Static Cache:');
-                    $this->line('  • Cached structure sets: '.$stats['static_cache_size']);
+                    $this->line('  • Cached structure sets: '.Value::string($stats['static_cache_size']));
                 }
 
                 $this->info('');
