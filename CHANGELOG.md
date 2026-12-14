@@ -33,6 +33,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Development only: PHPStan runs at level 6, with no baseline entries. The PHPDoc of the source now gives the key and value types of every array and the type arguments of every generic class. No native signature changes. The Harness ratchet records level 6.
 - Development only: PHPStan reads the configuration files of the modules (`src/<Module>/config`) as configuration, where `env()` is correct since they are merged with `mergeConfigFrom()` and cached by `config:cache`. The baseline drops from 52 to 27 entries.
 
+### Deprecated
+
+- **Two infrastructure types in the signatures of `ThemeRegistrar` change in 14.0** (#799): the `WordPressThemeParser` of the `$themeParser` constructor parameter and protected property becomes a `Pollora\Theme\Domain\Contracts\ThemeParserInterface`, a port added by 14.0, and the `LaravelThemeModule` return type of `createThemeModule()` becomes `ThemeModuleInterface`. The class, its constructor, the property and the method stay; the notice is in the PHPDoc only, with no runtime warning.
+
 ## [v13.46.0](https://github.com/Pollora/framework/compare/v13.45.5...v13.46.0) - 2026-12-09
 
 ### Changed
