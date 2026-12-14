@@ -47,6 +47,6 @@ final class SettingsFactory
         $settings['redis'] = array_merge($redis, array_filter($own, static fn (mixed $value): bool => $value !== null));
         $settings['prefix'] = SitePrefix::resolve($config, $salt);
 
-        return $settings;
+        return Value::map($settings);
     }
 }

@@ -31,6 +31,7 @@ class RoleShowCommand extends Command
         }
 
         $slug = RoleReference::slug(ConsoleInput::string($this->argument('role')));
+        /** @var array<string, array<string, mixed>> $roles WordPress keys its roles by slug */
         $roles = \wp_roles()->roles;
         $role = $roles[$slug] ?? null;
 
@@ -50,7 +51,7 @@ class RoleShowCommand extends Command
 
         $superRoles = (array) config('roles.super_roles', ['administrator']);
         $declaredCapabilities = in_array($slug, $superRoles, true) ? $registry->declaredCapabilities() : [];
-        $marker = is_array($role[RoleCompiler::MARKER] ?? null) ? $role[RoleCompiler::MARKER] : [];
+        $marker = Value::map($role[RoleCompiler::MARKER] ?? null);
         $capabilities = [];
 
         foreach (array_keys(array_filter(Value::array($role['capabilities'] ?? []))) as $capability) {
@@ -75,7 +76,7 @@ class RoleShowCommand extends Command
             return self::SUCCESS;
         }
 
-        $this->components->twoColumnDetail(sprintf('<fg=green;options=bold>%s</> %s', $slug, $role['name']), $result['declared_by'] ?? 'stored in the database');
+        $this->components->twoColumnDetail(sprintf('<fg=green;options=bold>%s</> %s', $slug, Value::string($role['name'])), $result['declared_by'] ?? 'stored in the database');
 
         if ($definition?->inherits !== null) {
             $this->components->twoColumnDetail('inherits', $definition->inherits);

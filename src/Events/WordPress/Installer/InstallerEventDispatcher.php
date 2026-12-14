@@ -68,7 +68,7 @@ class InstallerEventDispatcher extends AbstractEventDispatcher
 
                 // destination_name is the plugin folder: the header is in the main file WordPress found in it.
                 $mainFile = method_exists($upgrader, 'plugin_info') ? $upgrader->plugin_info() : false;
-                if (! $mainFile) {
+                if (! is_string($mainFile) || $mainFile === '') {
                     return;
                 }
 
@@ -299,6 +299,9 @@ class InstallerEventDispatcher extends AbstractEventDispatcher
             require_once ABSPATH.'wp-admin/includes/plugin.php';
         }
 
-        return get_plugins();
+        /** @var array<string, array<string, string>> $plugins The headers WordPress reads from each plugin */
+        $plugins = get_plugins();
+
+        return $plugins;
     }
 }

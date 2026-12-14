@@ -24,10 +24,14 @@ use Pollora\Theme\Application\Services\ThemeManager;
 use Pollora\Theme\Application\Services\ThemeRegistrar;
 use Pollora\Theme\Domain\Contracts\ContainerInterface;
 use Pollora\Theme\Domain\Contracts\ContentUrlResolverInterface;
+use Pollora\Theme\Domain\Contracts\ThemeAssetSetupInterface;
 use Pollora\Theme\Domain\Contracts\ThemeAssetUrlResolverInterface;
+use Pollora\Theme\Domain\Contracts\ThemeComponentSetupInterface;
+use Pollora\Theme\Domain\Contracts\ThemeConfigurationLoaderInterface;
 use Pollora\Theme\Domain\Contracts\ThemeFeatureRegistrarInterface;
 use Pollora\Theme\Domain\Contracts\ThemeJsonResolverInterface;
 use Pollora\Theme\Domain\Contracts\ThemeRegistrarInterface;
+use Pollora\Theme\Domain\Contracts\ThemeRouteLoaderInterface;
 use Pollora\Theme\Domain\Contracts\ThemeService;
 use Pollora\Theme\Domain\Contracts\WordPressThemeInterface;
 use Pollora\Theme\Domain\Support\ThemeCollection;
@@ -36,6 +40,10 @@ use Pollora\Theme\Infrastructure\Adapters\DomainContainerAdapter;
 use Pollora\Theme\Infrastructure\Models\LaravelThemeModule;
 use Pollora\Theme\Infrastructure\Repositories\ThemeRepository;
 use Pollora\Theme\Infrastructure\Services\EditorStyleResolver;
+use Pollora\Theme\Infrastructure\Services\ModuleThemeAssetSetup;
+use Pollora\Theme\Infrastructure\Services\ModuleThemeComponentSetup;
+use Pollora\Theme\Infrastructure\Services\ModuleThemeConfigurationLoader;
+use Pollora\Theme\Infrastructure\Services\ModuleThemeRouteLoader;
 use Pollora\Theme\Infrastructure\Services\ThemeAssetFileResolver;
 use Pollora\Theme\Infrastructure\Services\ThemeAutoloader;
 use Pollora\Theme\Infrastructure\Services\ThemeJsonResolver;
@@ -249,6 +257,12 @@ class ThemeServiceProvider extends ServiceProvider
             $app->make(ContainerInterface::class),
             $app->make(WordPressThemeParser::class)
         ));
+
+        // Ports the registrar and the manager reach the module services through
+        $this->app->singleton(ThemeAssetSetupInterface::class, ModuleThemeAssetSetup::class);
+        $this->app->singleton(ThemeComponentSetupInterface::class, ModuleThemeComponentSetup::class);
+        $this->app->singleton(ThemeConfigurationLoaderInterface::class, ModuleThemeConfigurationLoader::class);
+        $this->app->singleton(ThemeRouteLoaderInterface::class, ModuleThemeRouteLoader::class);
 
         // Theme autoloader service
         $this->app->singleton(ThemeAutoloader::class);

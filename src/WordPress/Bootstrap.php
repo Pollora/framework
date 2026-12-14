@@ -61,7 +61,7 @@ class Bootstrap
 
         $appUrl = AppUrl::normalize(Value::string(config('app.url')));
 
-        add_filter('option_home', static fn (mixed $home): mixed => Multisite::isMainSite($GLOBALS)
+        add_filter('option_home', static fn (mixed $home): mixed => Multisite::isMainSite(Value::map($GLOBALS))
             ? Multisite::mainSiteHome($home, $appUrl)
             : $home);
     }
@@ -102,7 +102,7 @@ class Bootstrap
      */
     private function withWordPressErrorHandling(callable $callback): void
     {
-        $previousHandler = set_error_handler(function (int $level, string $message, string $file = '', int $line = 0) use (&$previousHandler) {
+        $previousHandler = set_error_handler(function (int $level, string $message, string $file = '', int $line = 0) use (&$previousHandler): bool {
             // Silently ignore deprecation warnings from WordPress/plugins
             if (in_array($level, [E_DEPRECATED, E_USER_DEPRECATED], true)) {
                 return true;
@@ -110,7 +110,8 @@ class Bootstrap
 
             // Forward all other errors to the previous handler (Laravel's)
             if ($previousHandler !== null) {
-                return $previousHandler($level, $message, $file, $line);
+                // As PHP reads it: only false hands the error on to the internal handler
+                return $previousHandler($level, $message, $file, $line) !== false;
             }
 
             return false;
@@ -570,7 +571,7 @@ class Bootstrap
                 return;
             }
 
-            $domain = defined('DOMAIN_CURRENT_SITE') ? (string) constant('DOMAIN_CURRENT_SITE') : null;
+            $domain = defined('DOMAIN_CURRENT_SITE') ? Value::string(constant('DOMAIN_CURRENT_SITE')) : null;
 
             fwrite(STDERR, Multisite::redirectMessage($host, $domain));
 

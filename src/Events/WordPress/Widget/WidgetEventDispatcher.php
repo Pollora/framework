@@ -223,9 +223,11 @@ class WidgetEventDispatcher extends AbstractEventDispatcher
         }
 
         $widgetBase = $matches[1];
-        foreach ($wp_widget_factory->widgets as $widget) {
-            if ($widget->id_base === $widgetBase) {
-                return $widget->name;
+        $widgets = is_object($wp_widget_factory) ? ($wp_widget_factory->widgets ?? null) : null;
+
+        foreach (Value::array($widgets) as $widget) {
+            if (is_object($widget) && ($widget->id_base ?? null) === $widgetBase) {
+                return Value::nullableString($widget->name ?? null);
             }
         }
 

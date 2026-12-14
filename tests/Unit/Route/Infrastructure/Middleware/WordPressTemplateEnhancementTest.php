@@ -67,6 +67,17 @@ describe('when WordPress wants the output enhanced', function (): void {
         'streamed' => [fn (): Response => new StreamedResponse(fn (): null => null)],
     ]);
 
+    it('keeps the rendered page when a filter callback answers something else than a text', function (): void {
+        Brain\Monkey\Functions\when('apply_filters')->justReturn();
+
+        $response = $this->middleware->handle(
+            Request::create('/'),
+            fn (): Response => new Response('<html><body>page</body></html>')
+        );
+
+        expect($response->getContent())->toBe('<html><body>page</body></html>');
+    });
+
     it('keeps the rendered page when a filter callback throws', function (): void {
         Brain\Monkey\Functions\when('apply_filters')->alias(function (): never {
             throw new RuntimeException('broken optimiser');
