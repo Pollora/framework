@@ -64,6 +64,12 @@ describe('ModuleDownloader over HTTP', function (): void {
         expect(downloaderIn($this->tmp)->getAvailableVersions())->toBe(['v1.0.0', 'v1.1.0']);
     });
 
+    it('leaves out the tags that have no name', function (): void {
+        Http::fake(['api.github.com/repos/Pollora/theme-default/tags' => Http::response([['name' => 'v1.0.0'], ['sha' => 'abc'], 'broken', ['name' => 7]])]);
+
+        expect(downloaderIn($this->tmp)->getAvailableVersions())->toBe(['v1.0.0']);
+    });
+
     it('lists no version when GitHub refuses the request', function (): void {
         Http::fake(['api.github.com/*' => Http::response('', 500)]);
 

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Pollora\Modules\Infrastructure\Services;
 
 use Illuminate\Contracts\Config\Repository;
+use Pollora\Support\Domain\Value;
 
 /**
  * Make nwidart/laravel-modules' `module:make` write the lean Pollora module.
@@ -81,7 +82,7 @@ class LeanModuleMake
             rtrim((string) $module->getPath(), '/'),
             $this->template->replacements(
                 (string) $module->getName(),
-                (string) $this->config->get('modules.namespace', 'Modules'),
+                Value::string($this->config->get('modules.namespace', 'Modules'), 'Modules'),
             ),
         );
     }

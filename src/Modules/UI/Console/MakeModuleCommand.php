@@ -13,6 +13,7 @@ use Illuminate\Support\Str;
 use Pollora\Console\Support\ConsoleInput;
 use Pollora\Modules\Infrastructure\Services\ModuleScaffolderService;
 use Pollora\Modules\Infrastructure\Services\ModuleTemplate;
+use Pollora\Support\Domain\Value;
 use Pollora\Support\NpmRunner;
 
 /**
@@ -61,7 +62,7 @@ class MakeModuleCommand extends Command
         }
 
         $name = Str::studly($name);
-        $modulesPath = rtrim((string) config('modules.paths.modules', base_path('Modules')), '/');
+        $modulesPath = rtrim(Value::string(config('modules.paths.modules', base_path('Modules'))), '/');
         $modulePath = $modulesPath.'/'.$name;
 
         if ($this->files->isDirectory($modulePath)) {
@@ -76,7 +77,7 @@ class MakeModuleCommand extends Command
 
         $replacements = $this->template->replacements(
             $name,
-            (string) config('modules.namespace', 'Modules'),
+            Value::string(config('modules.namespace', 'Modules'), 'Modules'),
             ConsoleInput::string($this->option('description')),
             ConsoleInput::string($this->option('author')),
         );

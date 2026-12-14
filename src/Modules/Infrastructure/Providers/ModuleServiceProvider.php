@@ -32,6 +32,7 @@ use Pollora\Modules\UI\Console\ModuleFrontendCommand;
 use Pollora\Modules\UI\Console\ModuleOutdatedCommand;
 use Pollora\Modules\UI\Http\ModulesAdminPage;
 use Pollora\Modules\UI\Http\ModuleVersionsHealthCheck;
+use Pollora\Support\Domain\Value;
 use Pollora\VersionCheck\Domain\Contracts\VersionSourceResolver;
 use Pollora\VersionCheck\Infrastructure\Sources\HttpGet;
 use Pollora\VersionCheck\Infrastructure\Sources\VersionSources;
@@ -67,7 +68,7 @@ class ModuleServiceProvider extends ServiceProvider
         $this->app->singleton(VersionSources::class, fn (Container $app): VersionSources => new VersionSources(
             $app->make(HttpGet::class),
             base_path('composer.json'),
-            $app->make('config')->get('modules.versions.github_token'),
+            Value::nullableString($app->make('config')->get('modules.versions.github_token')),
         ));
 
         $this->app->bind(VersionSourceResolver::class, VersionSources::class);

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Pollora\Modules\UI\Http;
 
 use Pollora\Modules\Application\Services\ModuleVersions;
+use Pollora\Support\Domain\Value;
 
 /**
  * Site Health: "Pollora modules are up to date", for the modules installed by Composer.
@@ -19,10 +20,12 @@ class ModuleVersionsHealthCheck
      */
     public function addTests(array $tests): array
     {
-        $tests['direct']['pollora_modules_update'] = [
+        $direct = Value::map($tests['direct'] ?? []);
+        $direct['pollora_modules_update'] = [
             'label' => __('Pollora modules are up to date', 'pollora'),
             'test' => $this->test(...),
         ];
+        $tests['direct'] = $direct;
 
         return $tests;
     }

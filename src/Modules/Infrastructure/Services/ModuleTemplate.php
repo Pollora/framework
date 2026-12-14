@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Pollora\Modules\Infrastructure\Services;
 
 use Illuminate\Support\Str;
+use Pollora\Support\Domain\Value;
 
 /**
  * The lean module Pollora generates, and the Laravel layers added on request.
@@ -165,7 +166,7 @@ class ModuleTemplate
         if (in_array('provider', $layers, true)) {
             $this->updateJson($modulePath.'/module.json', function (array $manifest) use ($namespace): array {
                 $provider = $namespace.'\\Providers\\'.basename(str_replace('\\', '/', $namespace)).'ServiceProvider';
-                $manifest['providers'] = array_values(array_unique([...($manifest['providers'] ?? []), $provider]));
+                $manifest['providers'] = array_values(array_unique([...Value::stringList($manifest['providers'] ?? []), $provider]));
 
                 return $manifest;
             });
@@ -173,16 +174,34 @@ class ModuleTemplate
 
         $this->updateJson($modulePath.'/composer.json', function (array $composer) use ($layers, $namespace): array {
             if (in_array('database', $layers, true)) {
-                $composer['autoload']['psr-4'][$namespace.'\\Database\\Factories\\'] = 'database/factories/';
-                $composer['autoload']['psr-4'][$namespace.'\\Database\\Seeders\\'] = 'database/seeders/';
+                $composer = $this->withPsr4($composer, 'autoload', [
+                    $namespace.'\\Database\\Factories\\' => 'database/factories/',
+                    $namespace.'\\Database\\Seeders\\' => 'database/seeders/',
+                ]);
             }
 
             if (in_array('tests', $layers, true)) {
-                $composer['autoload-dev']['psr-4'][$namespace.'\\Tests\\'] = 'tests/';
+                $composer = $this->withPsr4($composer, 'autoload-dev', [$namespace.'\\Tests\\' => 'tests/']);
             }
 
             return $composer;
         });
+    }
+
+    /**
+     * A composer manifest with PSR-4 mappings added to one of its autoload sections.
+     *
+     * @param  array<string, mixed>  $composer
+     * @param  array<string, string>  $mappings
+     * @return array<string, mixed>
+     */
+    private function withPsr4(array $composer, string $section, array $mappings): array
+    {
+        $autoload = Value::map($composer[$section] ?? []);
+        $autoload['psr-4'] = [...Value::map($autoload['psr-4'] ?? []), ...$mappings];
+        $composer[$section] = $autoload;
+
+        return $composer;
     }
 
     /**
@@ -202,9 +221,9 @@ class ModuleTemplate
             return;
         }
 
-        $updated = $update($data);
+        $updated = $update(Value::map($data));
 
-        if ($updated !== $data) {
+        if ($updated !== Value::map($data)) {
             file_put_contents($path, json_encode($updated, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES)."\n");
         }
     }

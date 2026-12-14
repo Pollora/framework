@@ -104,6 +104,8 @@ class ModuleDiscoveryOrchestrator implements ModuleDiscoveryOrchestratorInterfac
 
     /**
      * Get all enabled Laravel modules and their discovery data.
+     *
+     * @return array<string, array<string, mixed>>
      */
     public function discoverAndReturnLaravelModules(): array
     {

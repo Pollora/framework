@@ -12,6 +12,7 @@ use Pollora\Modules\Domain\Exceptions\ModuleLockedException;
 use Pollora\Modules\Domain\Exceptions\ModuleStateException;
 use Pollora\Modules\Infrastructure\Activation\ConnectorActivator;
 use Pollora\Modules\Infrastructure\Activation\JsonStateConnector;
+use Pollora\Support\Domain\Value;
 
 /**
  * The modules an administrator sees and switches: their state, why a switch is
@@ -44,7 +45,7 @@ class ModuleStates
             return $activator->connector();
         }
 
-        return new JsonStateConnector((string) $this->config->get('modules.activators.file.statuses-file', base_path('modules_statuses.json')));
+        return new JsonStateConnector(Value::string($this->config->get('modules.activators.file.statuses-file', base_path('modules_statuses.json'))));
     }
 
     /**
@@ -57,7 +58,7 @@ class ModuleStates
 
     public function capability(): string
     {
-        return (string) $this->config->get('modules.admin.capability', 'activate_plugins');
+        return Value::string($this->config->get('modules.admin.capability', 'activate_plugins'), 'activate_plugins');
     }
 
     /**
