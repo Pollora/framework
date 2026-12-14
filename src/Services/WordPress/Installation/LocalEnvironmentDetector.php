@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Pollora\Services\WordPress\Installation;
 
-use Illuminate\Support\Arr;
+use Pollora\Support\Domain\Value;
 
 /**
  * Service for detecting and configuring local development environments.
@@ -31,7 +31,7 @@ class LocalEnvironmentDetector
     /**
      * Configuration for common development environments
      *
-     * @var array<mixed>
+     * @var array<string, array{detector: string|callable(): mixed, config: array<string, mixed>}>
      */
     private static array $environments = [
         'ddev' => [
@@ -109,17 +109,21 @@ class LocalEnvironmentDetector
      * Build configuration from environment variables with fallbacks
      *
      * @param  array<string, mixed>  $config
-     * @return array<string, mixed>
+     * @return array<string, string>
      */
     private static function buildConfig(array $config): array
     {
-        return collect($config)
-            ->map(function ($value, $key) {
-                [$envVar, $default] = Arr::wrap($value);
+        $built = [];
 
-                return getenv($envVar) ?: $default;
-            })
-            ->all();
+        foreach ($config as $key => $pair) {
+            $pair = Value::array($pair);
+            $envVar = Value::string($pair[0] ?? '');
+            $default = Value::string($pair[1] ?? '');
+            $value = getenv($envVar);
+            $built[$key] = is_string($value) && $value !== '' && $value !== '0' ? $value : $default;
+        }
+
+        return $built;
     }
 
     /**

@@ -7,6 +7,7 @@ namespace Pollora\Services\WordPress\Installation;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Config;
 use Pollora\Hook\Domain\Contract\Filter;
+use Pollora\Support\Domain\Value;
 use Pollora\WordPress\AppUrl;
 
 /**
@@ -171,7 +172,7 @@ class WordPressInstallLoaderService
      */
     private function defineConstants(): self
     {
-        $appUrl = AppUrl::normalize((string) Config::get('app.url'));
+        $appUrl = AppUrl::normalize(Value::string(Config::get('app.url')));
 
         if (! defined('COOKIEHASH')) {
             define('COOKIEHASH', md5($appUrl));

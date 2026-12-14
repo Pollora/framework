@@ -8,6 +8,7 @@ use Exception;
 use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Pollora\Support\Domain\Value;
 use Pollora\WordPress\Exceptions\WordPressNotLoadedException;
 
 /**
@@ -31,7 +32,7 @@ trait QueryTrait
      */
     public function isDatabaseConfigured(): bool
     {
-        $config = DB::connection()->getConfig();
+        $config = Value::map(DB::connection()->getConfig());
 
         if (! DatabaseSettings::isComplete($config)) {
             return false;

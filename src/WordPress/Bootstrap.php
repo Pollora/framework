@@ -12,6 +12,7 @@ use Illuminate\Support\Str;
 use Pollora\Application\Application\Services\ConsoleDetectionService;
 use Pollora\Application\Domain\Contracts\DebugDetectorInterface;
 use Pollora\Hook\Domain\Contract\Action;
+use Pollora\Support\Domain\Value;
 use Pollora\Support\Facades\Constant;
 use Pollora\Support\WordPress;
 use Pollora\Testing\WordPressLoadRecorder;
@@ -58,7 +59,7 @@ class Bootstrap
             return;
         }
 
-        $appUrl = AppUrl::normalize((string) config('app.url'));
+        $appUrl = AppUrl::normalize(Value::string(config('app.url')));
 
         add_filter('option_home', static fn (mixed $home): mixed => Multisite::isMainSite($GLOBALS)
             ? Multisite::mainSiteHome($home, $appUrl)
@@ -70,7 +71,7 @@ class Bootstrap
      */
     public function boot(): void
     {
-        $this->db = DB::getConfig();
+        $this->db = Value::array(DB::getConfig());
         $this->setDatabaseConstants();
 
         if ($this->isDatabaseConfigured()) {
@@ -244,7 +245,7 @@ class Bootstrap
             return;
         }
 
-        $apiPlugins = (array) $apiPlugins;
+        $apiPlugins = Value::stringList((array) $apiPlugins);
 
         if (in_array('*', $apiPlugins, true)) {
             return;
@@ -269,7 +270,7 @@ class Bootstrap
      *
      * Uses a direct DB query to avoid triggering the pre_option filter recursion.
      *
-     * @param  array<mixed>  $apiPlugins
+     * @param  array<string>  $apiPlugins
      * @return array<mixed>
      */
     private function resolveAllowedPlugins(array $apiPlugins): array
@@ -279,7 +280,7 @@ class Bootstrap
                 ->where('option_name', 'active_plugins')
                 ->value('option_value');
 
-            $allPlugins = $raw ? (array) @unserialize($raw, ['allowed_classes' => false]) : []; // nosemgrep -- allowed_classes is false: no object can be instantiated
+            $allPlugins = is_string($raw) && $raw !== '' ? Value::stringList((array) @unserialize($raw, ['allowed_classes' => false])) : []; // nosemgrep -- allowed_classes is false: no object can be instantiated
         } catch (\Throwable) {
             return [];
         }
@@ -485,7 +486,7 @@ class Bootstrap
 
             // If setting DB_HOST and a port is provided, concatenate host and port
             if ($constant === 'DB_HOST' && isset($this->db['port']) && $this->db['port']) {
-                Constant::queue($constant, $this->db[$key].':'.$this->db['port']);
+                Constant::queue($constant, Value::string($this->db[$key]).':'.Value::string($this->db['port']));
             } else {
                 Constant::queue($constant, $this->db[$key]);
             }
@@ -508,7 +509,7 @@ class Bootstrap
             Constant::queue('ABSPATH', $basePath.$wpPath);
         }
 
-        $appUrl = AppUrl::normalize((string) config('app.url'));
+        $appUrl = AppUrl::normalize(Value::string(config('app.url')));
 
         // In a network WordPress ignores these two constants for the sites it stores itself.
         if (! Multisite::isConfigured()) {
@@ -526,7 +527,7 @@ class Bootstrap
     private function setConsoleServerVariables(): void
     {
         $_SERVER['SERVER_PROTOCOL'] = 'https';
-        $appUrl = (string) config('app.url');
+        $appUrl = Value::string(config('app.url'));
 
         if (! Multisite::isConfigured()) {
             $_SERVER['HTTP_HOST'] = AppUrl::host($appUrl) ?? 'localhost';
