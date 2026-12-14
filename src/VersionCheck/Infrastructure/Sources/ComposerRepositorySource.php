@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Pollora\VersionCheck\Infrastructure\Sources;
 
+use Pollora\Support\Domain\Value;
 use Pollora\VersionCheck\Domain\Contracts\VersionSource;
 use Pollora\VersionCheck\Domain\Services\StableVersions;
 
@@ -22,7 +23,7 @@ class ComposerRepositorySource implements VersionSource
     {
         $data = $this->http->json(rtrim($this->url, '/').'/p2/'.$package.'.json');
 
-        $releases = $data['packages'][$package] ?? null;
+        $releases = Value::array(Value::array($data)['packages'] ?? null)[$package] ?? null;
 
         if (! is_array($releases)) {
             return null;

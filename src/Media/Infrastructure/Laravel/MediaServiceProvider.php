@@ -30,6 +30,7 @@ use Pollora\Media\Infrastructure\Laravel\Console\MediaThumbsPruneCommand;
 use Pollora\Media\Infrastructure\Laravel\Console\MediaThumbsWarmCommand;
 use Pollora\Media\Infrastructure\Laravel\Console\MediaVisibilityCommand;
 use Pollora\Media\Infrastructure\WordPress\WordPressMedia;
+use Pollora\Support\Domain\Value;
 use RuntimeException;
 
 /**
@@ -64,7 +65,7 @@ class MediaServiceProvider extends ServiceProvider
 
         // The file names of the sizes are signed with the application key.
         $this->app->singleton(ImageSizes::class, fn (Application $app): ImageSizes => new ImageSizes(
-            static fn (): string => (string) $app->make('config')->get('app.key'),
+            static fn (): string => Value::string($app->make('config')->get('app.key')),
         ));
 
         $this->app->singleton(WordPressMedia::class, fn (Application $app): WordPressMedia => new WordPressMedia(
@@ -134,10 +135,10 @@ class MediaServiceProvider extends ServiceProvider
         $defaults = new ThumbnailLimits;
 
         return new ThumbnailLimits(
-            (int) $config->get('media.thumbnails.max_pixels', $defaults->maxPixels),
-            (int) $config->get('media.thumbnails.max_bytes', $defaults->maxBytes),
-            (int) $config->get('media.thumbnails.concurrency', $defaults->concurrency),
-            (int) $config->get('media.thumbnails.wait', $defaults->wait),
+            Value::int($config->get('media.thumbnails.max_pixels', $defaults->maxPixels)),
+            Value::int($config->get('media.thumbnails.max_bytes', $defaults->maxBytes)),
+            Value::int($config->get('media.thumbnails.concurrency', $defaults->concurrency)),
+            Value::int($config->get('media.thumbnails.wait', $defaults->wait)),
         );
     }
 
@@ -145,18 +146,18 @@ class MediaServiceProvider extends ServiceProvider
     {
         $config = $app->make('config');
         $disk = $this->diskName();
-        $source = (string) $config->get('media.thumbnails.imgproxy.source', 'url');
+        $source = Value::string($config->get('media.thumbnails.imgproxy.source', 'url'), 'url');
         $bucket = $source === 's3' && $disk !== null ? $config->get("filesystems.disks.{$disk}.bucket") : null;
         $optional = static fn (string $key): ?string => is_scalar($value = $config->get($key)) && (string) $value !== '' ? (string) $value : null;
 
         return new ThumbnailDriverSettings(
-            (string) $config->get('media.thumbnails.driver', ThumbnailDriverSettings::POLLORA),
+            Value::string($config->get('media.thumbnails.driver', ThumbnailDriverSettings::POLLORA), ThumbnailDriverSettings::POLLORA),
             $optional('media.thumbnails.bunny.pull_zone'),
             $optional('media.thumbnails.bunny.api_key'),
             $optional('media.thumbnails.imgproxy.url'),
             $optional('media.thumbnails.imgproxy.key'),
             $optional('media.thumbnails.imgproxy.salt'),
-            (int) $config->get('media.thumbnails.imgproxy.signature_size', 32),
+            Value::int($config->get('media.thumbnails.imgproxy.signature_size', 32)),
             $source,
             is_string($bucket) && $bucket !== '' ? $bucket : null,
         );
@@ -189,9 +190,9 @@ class MediaServiceProvider extends ServiceProvider
 
         return new MediaConfig(
             $url,
-            array_values((array) $config->get('media.legacy_urls', [])),
-            (string) $config->get('media.cache_control', 'public, max-age=31536000, immutable'),
-            (string) $config->get('media.private.expiry', '+6 hours'),
+            Value::stringList($config->get('media.legacy_urls', [])),
+            Value::string($config->get('media.cache_control', 'public, max-age=31536000, immutable')),
+            Value::string($config->get('media.private.expiry', '+6 hours')),
             (bool) $config->get('media.async_thumbnails', false),
         );
     }
