@@ -5,8 +5,11 @@ declare(strict_types=1);
 use Brain\Monkey\Functions;
 use Illuminate\Container\Container;
 use Illuminate\Foundation\AliasLoader;
+use Pollora\Modules\Domain\Contracts\ModuleAssetManagerInterface;
+use Pollora\Modules\Domain\Contracts\ModuleConfigurationLoaderInterface;
 use Pollora\Modules\Domain\Contracts\ModuleDiscoveryOrchestratorInterface;
 use Pollora\Modules\Domain\Contracts\ModuleRepositoryInterface;
+use Pollora\Modules\Domain\Contracts\ModuleRouteLoaderInterface;
 use Pollora\Modules\Infrastructure\Services\ModuleAssetManager;
 use Pollora\Modules\Infrastructure\Services\ModuleConfigurationLoader;
 use Pollora\Modules\Infrastructure\Services\ModuleRouteLoader;
@@ -136,6 +139,7 @@ describe('wiring into the module services', function (): void {
             $calls[] = 'config:'.basename($modulePath).':'.$type;
         });
         $this->container->instance(ModuleConfigurationLoader::class, $config);
+        $this->container->bind(ModuleConfigurationLoaderInterface::class, ModuleConfigurationLoader::class);
 
         $assets = Mockery::mock(ModuleAssetManager::class);
         $assets->shouldReceive('setupModuleAssets')->andReturnUsing(function (string $name, string $modulePath, string $type) use (&$calls): void {
@@ -148,12 +152,14 @@ describe('wiring into the module services', function (): void {
             $calls[] = 'blade';
         });
         $this->container->instance(ModuleAssetManager::class, $assets);
+        $this->container->bind(ModuleAssetManagerInterface::class, ModuleAssetManager::class);
 
         $routes = Mockery::mock(ModuleRouteLoader::class);
         $routes->shouldReceive('loadModuleRoutes')->andReturnUsing(function ($module) use (&$calls): void {
             $calls[] = 'routes:'.$module->getName();
         });
         $this->container->instance(ModuleRouteLoader::class, $routes);
+        $this->container->bind(ModuleRouteLoaderInterface::class, ModuleRouteLoader::class);
 
         $this->registrar->register('acme', $path);
 
@@ -174,6 +180,7 @@ describe('wiring into the module services', function (): void {
         $assets->shouldReceive('loadModuleIncludes')->once();
         $assets->shouldNotReceive('registerModuleBladeDirectives');
         $this->container->instance(ModuleAssetManager::class, $assets);
+        $this->container->bind(ModuleAssetManagerInterface::class, ModuleAssetManager::class);
 
         $this->registrar->register('acme', makeRegistrarPlugin($this->root, 'acme'));
     });
@@ -241,14 +248,17 @@ describe('failures in a module service', function (): void {
         $config = Mockery::mock(ModuleConfigurationLoader::class);
         $config->shouldReceive('loadModuleConfiguration')->andThrow(new RuntimeException('config failed'));
         $this->container->instance(ModuleConfigurationLoader::class, $config);
+        $this->container->bind(ModuleConfigurationLoaderInterface::class, ModuleConfigurationLoader::class);
 
         $assets = Mockery::mock(ModuleAssetManager::class);
         $assets->shouldReceive('setupModuleAssets')->andThrow(new RuntimeException('assets failed'));
         $this->container->instance(ModuleAssetManager::class, $assets);
+        $this->container->bind(ModuleAssetManagerInterface::class, ModuleAssetManager::class);
 
         $routes = Mockery::mock(ModuleRouteLoader::class);
         $routes->shouldReceive('loadModuleRoutes')->andThrow(new RuntimeException('routes failed'));
         $this->container->instance(ModuleRouteLoader::class, $routes);
+        $this->container->bind(ModuleRouteLoaderInterface::class, ModuleRouteLoader::class);
 
         $repository = Mockery::mock(PluginRepository::class);
         $repository->shouldReceive('resetCache')->andThrow(new RuntimeException('cache failed'));
