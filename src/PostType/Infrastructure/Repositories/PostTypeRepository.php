@@ -6,6 +6,7 @@ namespace Pollora\PostType\Infrastructure\Repositories;
 
 use Pollora\PostType\Domain\Contracts\PostTypeRegistryInterface;
 use Pollora\PostType\Domain\Contracts\PostTypeRepositoryInterface;
+use Pollora\Support\Domain\Value;
 
 /**
  * WordPress implementation of the PostType repository.
@@ -38,7 +39,7 @@ class PostTypeRepository implements PostTypeRepositoryInterface
      */
     public function save(object $postType): bool
     {
-        $slug = method_exists($postType, 'getSlug') ? $postType->getSlug() : '';
+        $slug = Value::string(method_exists($postType, 'getSlug') ? $postType->getSlug() : '');
 
         if (empty($slug)) {
             return false;

@@ -89,7 +89,7 @@ trait HasConfiguringSupport
         }
 
         // Get the args built from entity properties via ArgumentHelper
-        $entityArgs = $configuredEntity->getArgs() ?? [];
+        $entityArgs = Value::map($configuredEntity->getArgs());
 
         // Merge the args with configuring() taking priority
         $finalArgs = array_merge($attributeArgs, $entityArgs);
