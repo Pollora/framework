@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Pollora\BlockPattern\Infrastructure\Helpers;
 
 use Pollora\BlockPattern\Domain\Contracts\PatternDataProcessorInterface;
+use Pollora\Support\Domain\Value;
 
 /**
  * Helper class for processing block pattern data.
@@ -61,19 +62,19 @@ class PatternDataProcessor implements PatternDataProcessorInterface
             ->map(function ($value, $key) use ($theme) {
                 $arrayProperties = ['categories', 'keywords', 'blockTypes', 'postTypes'];
                 if (in_array($key, $arrayProperties, true)) {
-                    return $value ? explode(',', $value) : null;
+                    return $value ? explode(',', Value::string($value)) : null;
                 }
 
                 if ($key === 'viewportWidth') {
-                    return $value ? (int) $value : null;
+                    return $value ? Value::int($value) : null;
                 }
 
                 if ($key === 'inserter') {
-                    return $value ? in_array(strtolower($value), ['yes', 'true'], true) : null;
+                    return $value ? in_array(strtolower(Value::string($value)), ['yes', 'true'], true) : null;
                 }
 
                 if (in_array($key, ['title', 'description'], true)) {
-                    if (! function_exists('translate_with_gettext_context') || ! method_exists($theme, 'get')) {
+                    if (! is_string($value) || ! function_exists('translate_with_gettext_context') || ! method_exists($theme, 'get')) {
                         return $value;
                     }
 

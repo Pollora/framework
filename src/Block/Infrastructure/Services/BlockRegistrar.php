@@ -14,6 +14,7 @@ use Pollora\Asset\Infrastructure\Services\ViteManager;
 use Pollora\Block\Domain\Contracts\BlockRegistrarInterface;
 use Pollora\Block\Domain\Services\InnerBlocksTag;
 use Pollora\Hook\Domain\Contract\Filter as HookFilter;
+use Pollora\Support\Domain\Value;
 
 /**
  * Scans block directories and registers Gutenberg blocks using the Asset system.
@@ -134,15 +135,16 @@ class BlockRegistrar implements BlockRegistrarInterface
             return;
         }
 
-        $metadata = json_decode((string) file_get_contents($metadataFile), true);
+        $decoded = json_decode((string) file_get_contents($metadataFile), true);
 
-        if (! is_array($metadata) || ! isset($metadata['name'])) {
+        if (! is_array($decoded) || ! isset($decoded['name'])) {
             Log::warning('BlockRegistrar: Invalid block.json in '.$blockDir);
 
             return;
         }
 
-        $blockName = $metadata['name'];
+        $metadata = Value::map($decoded);
+        $blockName = Value::string($metadata['name']);
 
         // The framework registers every module's blocks by convention; a
         // BlocksServiceProvider kept from an earlier release registers them
@@ -194,7 +196,7 @@ class BlockRegistrar implements BlockRegistrarInterface
      */
     private function registerBindableAttributes(string $blockName, array $metadata): void
     {
-        $bindings = $metadata['pollora']['bindings'] ?? null;
+        $bindings = Value::array($metadata['pollora'] ?? null)['bindings'] ?? null;
 
         if ($bindings === null) {
             return;
@@ -448,7 +450,7 @@ class BlockRegistrar implements BlockRegistrarInterface
 
         $buildPath = public_path($buildDirectory);
         $manifest = $this->readJson($buildPath.'/'.$container->getManifestPath());
-        $file = $manifest['editor.deps.json']['file'] ?? null;
+        $file = Value::array($manifest['editor.deps.json'] ?? null)['file'] ?? null;
         $handles = is_string($file) ? $this->readJson($buildPath.'/'.$file) : [];
 
         return $this->builtEditorDependencies[$buildDirectory] = array_values(array_filter($handles, is_string(...)));

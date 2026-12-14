@@ -9,6 +9,7 @@ use Pollora\BlockCategory\Domain\Contracts\BlockCategoryServiceInterface;
 use Pollora\BlockCategory\Domain\Models\BlockCategory;
 use Pollora\Collection\Domain\Contracts\CollectionFactoryInterface;
 use Pollora\Config\Domain\Contracts\ConfigRepositoryInterface;
+use Pollora\Support\Domain\Value;
 
 /**
  * Application service for block category use cases.
@@ -38,7 +39,7 @@ class BlockCategoryService implements BlockCategoryServiceInterface
             return;
         }
 
-        $configuredCategories = $this->collectionFactory->make($configData);
+        $configuredCategories = $this->collectionFactory->make(Value::map($configData));
 
         if ($configuredCategories->isEmpty()) {
             return;
