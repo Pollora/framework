@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Pollora\Taxonomy\Infrastructure\Adapters;
 
+use Pollora\Support\Domain\Value;
 use Pollora\Taxonomy\Domain\Contracts\TaxonomyRegistryInterface;
 
 /**
@@ -24,14 +25,19 @@ class WordPressTaxonomyRegistry implements TaxonomyRegistryInterface
         }
 
         $args = $this->prepareTaxonomyArgs($taxonomy);
-        $slug = method_exists($taxonomy, 'getSlug') ? $taxonomy->getSlug() : '';
+        $slug = Value::string(method_exists($taxonomy, 'getSlug') ? $taxonomy->getSlug() : '');
         $objectType = method_exists($taxonomy, 'getObjectType') ? $taxonomy->getObjectType() : 'post';
+        $objectType = is_array($objectType) ? Value::stringList($objectType) : Value::string($objectType);
 
         if (empty($slug)) {
             return false;
         }
 
-        $result = \register_taxonomy($slug, $objectType, $args); // @phpstan-ignore argument.type (the arguments are free-form project configuration; the stub lists only the documented keys)
+        $result = \register_taxonomy(
+            $slug, // @phpstan-ignore argument.type (the key of a taxonomy comes from the project; WordPress checks it itself)
+            $objectType,
+            $args // @phpstan-ignore argument.type (the arguments are free-form project configuration; the stub lists only the documented keys)
+        );
 
         return ! \is_wp_error($result);
     }
@@ -74,7 +80,7 @@ class WordPressTaxonomyRegistry implements TaxonomyRegistryInterface
     private function prepareTaxonomyArgs(object $taxonomy): array
     {
         // Use the methods if they exist
-        $args = method_exists($taxonomy, 'getArgs') ? $taxonomy->getArgs() : [];
+        $args = Value::map(method_exists($taxonomy, 'getArgs') ? $taxonomy->getArgs() : []);
 
         // Add labels if not explicitly provided
         if (! isset($args['labels'])) {
@@ -82,8 +88,8 @@ class WordPressTaxonomyRegistry implements TaxonomyRegistryInterface
             $plural = method_exists($taxonomy, 'getPluralName') ? $taxonomy->getPluralName() : '';
 
             $args['labels'] = $this->generateLabels(
-                $singular ?? '',
-                $plural ?? ''
+                Value::string($singular),
+                Value::string($plural)
             );
         }
 
