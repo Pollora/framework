@@ -49,7 +49,7 @@ class BlockCategoryService implements BlockCategoryServiceInterface
         $formattedCategories = $configuredCategories->map(function (array $args, string $slug): array {
             $blockCategory = new BlockCategory(
                 $slug,
-                $args['label'] ?? $args['title'] ?? ''
+                Value::string($args['label'] ?? $args['title'] ?? '')
             );
 
             return $blockCategory->toArray();

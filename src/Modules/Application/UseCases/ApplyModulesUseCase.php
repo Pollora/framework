@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Pollora\Modules\Application\UseCases;
 
-use Pollora\Modules\Infrastructure\Services\ModuleDiscoveryOrchestrator;
+use Pollora\Modules\Domain\Contracts\ModuleDiscoveryOrchestratorInterface;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -17,7 +17,7 @@ use Psr\Log\LoggerInterface;
 class ApplyModulesUseCase
 {
     public function __construct(
-        private readonly ModuleDiscoveryOrchestrator $orchestrator,
+        private readonly ModuleDiscoveryOrchestratorInterface $orchestrator,
         private readonly ?LoggerInterface $logger = null
     ) {}
 

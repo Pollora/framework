@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Pollora\Logging\Infrastructure\Providers;
 
+use Illuminate\Contracts\Container\Container;
 use Illuminate\Support\ServiceProvider;
 use Pollora\Logging\Application\Services\WordPressErrorLoggingService;
 use Pollora\Logging\Domain\Contracts\WordPressErrorHookRegistrarInterface;
@@ -43,7 +44,7 @@ class LoggingServiceProvider extends ServiceProvider
 
         $this->app->singleton(WordPressErrorHandler::class);
         $this->app->singleton(WordPressErrorLoggingService::class);
-        $this->app->singleton(WordPressErrorReporterInterface::class, fn ($app) => $app->make(WordPressErrorLoggingService::class));
+        $this->app->singleton(WordPressErrorReporterInterface::class, fn (Container $app) => $app->make(WordPressErrorLoggingService::class));
     }
 
     /**

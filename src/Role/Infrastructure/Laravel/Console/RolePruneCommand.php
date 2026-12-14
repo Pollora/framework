@@ -33,6 +33,7 @@ class RolePruneCommand extends Command
             return self::FAILURE;
         }
 
+        /** @var array<string, array{name?: string, capabilities?: array<string, bool>}> $roles The shape WordPress stores */
         $roles = \wp_roles()->roles;
         $reassign = $this->option('reassign');
         $reassign = is_string($reassign) && $reassign !== '' ? $reassign : null;

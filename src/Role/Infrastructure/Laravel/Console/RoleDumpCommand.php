@@ -30,6 +30,7 @@ class RoleDumpCommand extends Command
             return self::FAILURE;
         }
 
+        /** @var array<string, array<string, mixed>> $compiled WordPress keys its roles by slug */
         $compiled = \wp_roles()->roles;
         $stored = $store->storedRoles();
         $changes = [];

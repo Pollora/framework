@@ -242,6 +242,8 @@ final class TaxonomyDiscovery implements ConfigurableDiscoveryInterface, Discove
         $singular = $this->generateSingular($className, $taxonomy->singular);
         $plural = $this->generatePlural($taxonomy->plural, $singular);
         $objectType = $taxonomy->objectType ?? ['post'];
+        $objectType = is_array($objectType) ? array_values($objectType) : $objectType;
+
         $textDomain = $taxonomy->textDomain ?? 'pollora';
 
         $initialArgs = [

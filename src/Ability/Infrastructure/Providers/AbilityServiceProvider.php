@@ -53,10 +53,12 @@ class AbilityServiceProvider extends ServiceProvider
             $app->make(RegisterAbilityService::class)
         ));
 
-        $this->app->singleton(AbilityDiscovery::class, fn (Application $app): AbilityDiscovery => new AbilityDiscovery(
-            $app->make('wp.abilities'),
-            $app->bound(LoggerInterface::class) ? $app->make(LoggerInterface::class) : null,
-        ));
+        $this->app->singleton(function (Application $app): AbilityDiscovery {
+            /** @var AbilityFactory $abilities The factory bound above */
+            $abilities = $app->make('wp.abilities');
+
+            return new AbilityDiscovery($abilities, $app->bound(LoggerInterface::class) ? $app->make(LoggerInterface::class) : null);
+        });
     }
 
     /**

@@ -42,10 +42,12 @@ class AjaxServiceProvider extends ServiceProvider
         $this->app->singleton(RegisterAjaxActionService::class, fn (Application $app): RegisterAjaxActionService => new RegisterAjaxActionService($app->make(AjaxActionRegistrarPort::class)));
         $this->app->singleton('wp.ajax', fn (Application $app): AjaxFactory => new AjaxFactory($app->make(RegisterAjaxActionService::class)));
 
-        $this->app->singleton(AjaxDiscovery::class, fn (Application $app): AjaxDiscovery => new AjaxDiscovery(
-            $app->make('wp.ajax'),
-            $app->bound(LoggerInterface::class) ? $app->make(LoggerInterface::class) : null,
-        ));
+        $this->app->singleton(function (Application $app): AjaxDiscovery {
+            /** @var AjaxFactory $ajax The factory bound above */
+            $ajax = $app->make('wp.ajax');
+
+            return new AjaxDiscovery($ajax, $app->bound(LoggerInterface::class) ? $app->make(LoggerInterface::class) : null);
+        });
     }
 
     /**

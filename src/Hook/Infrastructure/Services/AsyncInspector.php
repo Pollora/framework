@@ -44,8 +44,10 @@ class AsyncInspector
         foreach ((array) $wp_filter as $hook) {
             foreach (is_object($hook) && isset($hook->callbacks) ? (array) $hook->callbacks : [] as $callbacks) {
                 foreach ((array) $callbacks as $callback) {
-                    if (($callback['function'] ?? null) instanceof QueuedHandler) {
-                        $registrations[] = $callback['function'];
+                    $function = Value::array($callback)['function'] ?? null;
+
+                    if ($function instanceof QueuedHandler) {
+                        $registrations[] = $function;
                     }
                 }
             }

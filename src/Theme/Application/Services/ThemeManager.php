@@ -12,8 +12,8 @@ use Pollora\Application\Application\Services\ConsoleDetectionService;
 use Pollora\Collection\Domain\Contracts\CollectionInterface;
 use Pollora\Foundation\Support\IncludesFiles;
 use Pollora\Modules\Domain\Contracts\ModuleRepositoryInterface;
-use Pollora\Modules\Infrastructure\Services\ModuleAssetManager;
 use Pollora\Support\Domain\Value;
+use Pollora\Theme\Domain\Contracts\ThemeAssetSetupInterface;
 use Pollora\Theme\Domain\Contracts\ThemeModuleInterface;
 use Pollora\Theme\Domain\Contracts\ThemeRegistrarInterface;
 use Pollora\Theme\Domain\Contracts\ThemeService;
@@ -160,13 +160,8 @@ class ThemeManager implements ThemeService
     protected function registerThemeDirectories(ThemeMetadata $theme): void
     {
         // Use the mutualized module asset manager for view registration
-        if ($this->app->bound(ModuleAssetManager::class)) {
-            $moduleAssetManager = $this->app->make(ModuleAssetManager::class);
-            $moduleAssetManager->registerModuleViewPaths(
-                $theme->getBasePath(),
-                'theme',
-                $theme->getName()
-            );
+        if ($this->app->bound(ThemeAssetSetupInterface::class)) {
+            $this->app->make(ThemeAssetSetupInterface::class)->registerViewPaths($theme->getName(), $theme->getBasePath());
         } else {
             // Fallback: resolve the finder from the view factory at call time
             // to ensure we get the same instance Laravel uses (not the one

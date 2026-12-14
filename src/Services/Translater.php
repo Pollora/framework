@@ -80,7 +80,12 @@ class Translater
      * Recursively translate nested array values by key.
      *
      * @param  array<int, string>  $keys  The array of keys to traverse
-     * @param  array<array-key, mixed>  $item  Reference to the item array being modified
+     *
+     * @template TKey of array-key
+     *
+     * @param  array<TKey, mixed>  $item  Reference to the item array being modified
+     *
+     * @param-out array<TKey, mixed> $item
      */
     protected function recursiveTranslateByKey(array $keys, array &$item): void
     {
@@ -109,7 +114,11 @@ class Translater
     /**
      * Recursively translate all values in an array.
      *
-     * @param  array<array-key, mixed>  $item  Reference to the item being translated
+     * @template TKey of array-key
+     *
+     * @param  array<TKey, mixed>  $item  Reference to the item being translated
+     *
+     * @param-out array<TKey, mixed> $item
      */
     protected function recursiveTranslate(&$item): void
     {

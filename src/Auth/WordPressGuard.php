@@ -215,8 +215,8 @@ class WordPressGuard implements StatefulGuard
             return false;
         }
 
-        $lifetime = (int) $session['expiration'] - (int) $session['login'];
-        $withoutRemember = (int) apply_filters('auth_cookie_expiration', self::SESSION_LIFETIME, $userId, false);
+        $lifetime = Value::int($session['expiration']) - Value::int($session['login']);
+        $withoutRemember = Value::int(apply_filters('auth_cookie_expiration', self::SESSION_LIFETIME, $userId, false));
 
         return $lifetime > $withoutRemember;
     }

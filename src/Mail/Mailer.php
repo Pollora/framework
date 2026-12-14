@@ -154,7 +154,7 @@ class Mailer
      * - Content-Type: Skipped (managed by Laravel)
      *
      * @param  Message  $mail  The Laravel mail message instance to modify
-     * @param  string|array<string, mixed>  $headers  Headers to process and apply
+     * @param  string|array<mixed>  $headers  Headers to process and apply
      *
      * @internal This method is used internally by the send() method
      */

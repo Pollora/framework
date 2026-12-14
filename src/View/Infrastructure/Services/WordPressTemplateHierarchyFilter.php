@@ -156,7 +156,7 @@ class WordPressTemplateHierarchyFilter implements TemplateHierarchyFilterInterfa
 
         /** @var FileViewFinder $viewFinder */
         $viewFinder = $this->viewFinder;
-        $viewPaths = $this->existingViewPaths($viewFinder->getPaths());
+        $viewPaths = $this->existingViewPaths(Value::stringList($viewFinder->getPaths()));
 
         // Last to first, so the path the view finder reads first wins a relative path both hold, as it does when
         // the template is rendered (the active theme over its parent).

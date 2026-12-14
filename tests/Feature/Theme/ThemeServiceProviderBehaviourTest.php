@@ -16,8 +16,12 @@ use Pollora\Hook\Domain\Contract\HookInterface;
 use Pollora\Theme\Application\Services\ThemeManager;
 use Pollora\Theme\Application\Services\ThemeRegistrar;
 use Pollora\Theme\Domain\Contracts\ContainerInterface;
+use Pollora\Theme\Domain\Contracts\ThemeAssetSetupInterface;
+use Pollora\Theme\Domain\Contracts\ThemeComponentSetupInterface;
+use Pollora\Theme\Domain\Contracts\ThemeConfigurationLoaderInterface;
 use Pollora\Theme\Domain\Contracts\ThemeJsonResolverInterface;
 use Pollora\Theme\Domain\Contracts\ThemeRegistrarInterface;
+use Pollora\Theme\Domain\Contracts\ThemeRouteLoaderInterface;
 use Pollora\Theme\Domain\Contracts\ThemeService;
 use Pollora\Theme\Domain\Contracts\WordPressThemeInterface;
 use Pollora\Theme\Domain\Support\ThemeCollection;
@@ -26,6 +30,10 @@ use Pollora\Theme\Infrastructure\Adapters\DomainContainerAdapter;
 use Pollora\Theme\Infrastructure\Providers\ThemeServiceProvider;
 use Pollora\Theme\Infrastructure\Repositories\ThemeRepository;
 use Pollora\Theme\Infrastructure\Services\EditorStyleResolver;
+use Pollora\Theme\Infrastructure\Services\ModuleThemeAssetSetup;
+use Pollora\Theme\Infrastructure\Services\ModuleThemeComponentSetup;
+use Pollora\Theme\Infrastructure\Services\ModuleThemeConfigurationLoader;
+use Pollora\Theme\Infrastructure\Services\ModuleThemeRouteLoader;
 use Pollora\Theme\Infrastructure\Services\WordPressThemeAdapter;
 use Pollora\Theme\UI\Console\Commands\ThemeActivateCommand;
 use Pollora\Theme\UI\Console\Commands\ThemeStatusCommand;
@@ -77,6 +85,16 @@ describe('ThemeServiceProvider registration', function (): void {
             ->and($this->app->make('theme'))->toBe($this->app->make(ThemeService::class))
             ->and($this->app->make(WordPressThemeInterface::class))->toBeInstanceOf(WordPressThemeAdapter::class);
     });
+
+    it('binds each port of the registrar to the module service behind it', function (string $port, string $adapter): void {
+        expect($this->app->make($port))->toBeInstanceOf($adapter)
+            ->and($this->app->make($port))->toBe($this->app->make($port));
+    })->with([
+        'assets' => [ThemeAssetSetupInterface::class, ModuleThemeAssetSetup::class],
+        'components' => [ThemeComponentSetupInterface::class, ModuleThemeComponentSetup::class],
+        'configuration' => [ThemeConfigurationLoaderInterface::class, ModuleThemeConfigurationLoader::class],
+        'routes' => [ThemeRouteLoaderInterface::class, ModuleThemeRouteLoader::class],
+    ]);
 
     it('binds the theme repository with its parser and collection factory', function (): void {
         expect($this->app->make('theme.repository'))->toBeInstanceOf(ThemeRepository::class);

@@ -53,6 +53,7 @@ final readonly class RolesCheck implements CheckInterface
             return CheckResult::skipped('WordPress is not loaded.');
         }
 
+        /** @var array<string, array{name?: string, capabilities?: array<string, bool>}> $roles The shape WordPress stores */
         $roles = \wp_roles()->roles;
 
         $errors = [];

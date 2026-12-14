@@ -227,7 +227,7 @@ class BlockRegistrar implements BlockRegistrarInterface
 
         $this->filter->add(
             'block_bindings_supported_attributes_'.$blockName,
-            static fn (array $supported): array => array_values(array_unique([...$supported, ...$attributes]))
+            static fn (array $supported): array => array_values(array_unique([...Value::stringList($supported), ...$attributes]))
         );
     }
 

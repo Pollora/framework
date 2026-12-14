@@ -121,7 +121,7 @@ class BindingListCommand extends Command
             $attributes = \get_block_bindings_supported_attributes($name);
 
             if ($attributes !== []) {
-                $blocks[$name] = array_values($attributes);
+                $blocks[Value::string($name)] = Value::stringList($attributes);
             }
         }
 

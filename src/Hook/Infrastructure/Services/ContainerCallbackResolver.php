@@ -24,6 +24,9 @@ class ContainerCallbackResolver implements CallbackResolverInterface
      */
     public function resolve(string $className): object
     {
-        return $this->container->make($className);
+        /** @var object $instance The container builds the class it is asked for */
+        $instance = $this->container->make($className);
+
+        return $instance;
     }
 }

@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace Pollora\Doctor\Infrastructure\Providers;
 
+use Illuminate\Contracts\Container\Container;
 use Illuminate\Support\ServiceProvider;
 use Pollora\Doctor\Application\Services\Doctor;
+use Pollora\Doctor\Domain\Contracts\CheckInterface;
 use Pollora\Doctor\Infrastructure\Checks\ApiSecurityPluginsCheck;
 use Pollora\Doctor\Infrastructure\Checks\AppUrlCheck;
 use Pollora\Doctor\Infrastructure\Checks\AssetBuildCheck;
@@ -30,6 +32,7 @@ use Pollora\Doctor\Infrastructure\Checks\WpRocketPackageCheck;
 use Pollora\Doctor\UI\Console\DoctorCommand;
 use Pollora\Doctor\UI\Http\SiteHealthTests;
 use Pollora\Hook\Domain\Contract\Filter;
+use Pollora\Support\Domain\Value;
 
 /**
  * pollora:doctor and its Site Health tests: one list of checks, two places to read them.
@@ -70,7 +73,12 @@ class DoctorServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->tag(self::CHECKS, self::CHECKS_TAG);
-        $this->app->singleton(Doctor::class, fn ($app): Doctor => new Doctor($app->tagged(self::CHECKS_TAG)));
+        $this->app->singleton(function (Container $app): Doctor {
+            /** @var iterable<CheckInterface> $checks The classes tagged above */
+            $checks = $app->tagged(self::CHECKS_TAG);
+
+            return new Doctor($checks);
+        });
 
         if ($this->app->runningInConsole()) {
             $this->commands([DoctorCommand::class]);
@@ -79,6 +87,6 @@ class DoctorServiceProvider extends ServiceProvider
 
     public function boot(Filter $filter): void
     {
-        $filter->add('site_status_tests', fn (array $tests): array => $this->app->make(SiteHealthTests::class)->register($tests));
+        $filter->add('site_status_tests', fn (array $tests): array => $this->app->make(SiteHealthTests::class)->register(Value::map($tests)));
     }
 }
