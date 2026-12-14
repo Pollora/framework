@@ -112,6 +112,23 @@ describe('WordPressTypeResolver', function (): void {
         expect($this->resolver->resolveUser())->toBe($current);
     });
 
+    it('takes the first registered user, ID 1, for a user', function (): void {
+        $admin = new WP_User;
+        $admin->ID = 1;
+
+        Functions\when('get_queried_object')->justReturn();
+        Functions\when('wp_get_current_user')->justReturn($admin);
+
+        expect($this->resolver->resolveUser())->toBe($admin);
+    });
+
+    it('does not take a current user that is not a WP_User', function (): void {
+        Functions\when('get_queried_object')->justReturn();
+        Functions\when('wp_get_current_user')->justReturn((object) ['ID' => 5]);
+
+        expect($this->resolver->resolveUser())->toBeNull();
+    });
+
     it('does not take a visitor for a user', function (): void {
         $visitor = new WP_User;
         $visitor->ID = 0;
