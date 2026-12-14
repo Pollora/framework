@@ -82,7 +82,7 @@ class ModuleTemplate
             $replacements,
             fn (object $item): bool => $withAssets
                 || ! method_exists($item, 'getRelativePathname')
-                || ! $this->isAssetFile($item->getRelativePathname()),
+                || ! $this->isAssetFile(Value::string($item->getRelativePathname())),
         );
 
         $this->scaffolder->ensureDirectoryExists($modulePath.'/resources/views/blocks');

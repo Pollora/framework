@@ -194,7 +194,7 @@ class ModuleScaffolderService
      * @param  string  $destination  Base destination directory
      * @param  string  $relativePath  File's relative path within source
      * @param  array<string, string>  $replacements  Placeholder replacements for filenames
-     * @param  callable|null  $pathResolver  Optional: fn(string $relativePath, string $targetDir, string $targetPath): ?array
+     * @param  (callable(string, string, string): (array{dir: string, path: string}|null))|null  $pathResolver  Another place for a file under app/
      * @return array{dir: string, path: string}
      */
     public function getTargetPathInfo(

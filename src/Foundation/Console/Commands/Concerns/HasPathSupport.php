@@ -10,6 +10,7 @@ use Symfony\Component\Console\Input\InputOption;
 
 trait HasPathSupport
 {
+    /** @var non-empty-string */
     const PATH_OPTION = 'path';
 
     /**

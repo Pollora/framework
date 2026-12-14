@@ -118,10 +118,10 @@ class ModuleServiceProvider extends ServiceProvider
         $action->add('admin_menu', fn () => $this->app->make(ModulesAdminPage::class)->addMenuPage());
         $action->add('load-plugins_page_'.ModulesAdminPage::SLUG, fn () => $this->app->make(ModulesAdminPage::class)->handleRequest());
 
-        $filter->add('views_plugins', fn (array $views): array => $this->app->make(ModulesAdminPage::class)->addView($views));
+        $filter->add('views_plugins', fn (array $views): array => $this->app->make(ModulesAdminPage::class)->addView(Value::stringMap($views)));
 
         // Versions of the modules installed by Composer: fetched once a day, never on a front-end request
-        $filter->add('site_status_tests', fn (array $tests): array => $this->app->make(ModuleVersionsHealthCheck::class)->addTests($tests));
+        $filter->add('site_status_tests', fn (array $tests): array => $this->app->make(ModuleVersionsHealthCheck::class)->addTests(Value::map($tests)));
 
         $action->add(self::REFRESH_VERSIONS_EVENT, fn () => $this->app->make(ModuleVersions::class)->refresh());
         $action->add('admin_init', function (): void {
