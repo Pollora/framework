@@ -57,7 +57,7 @@ class ThemeManager implements ThemeService
     /**
      * Collection of parent themes in the hierarchy.
      *
-     * @var array<ThemeMetadata>
+     * @var array<int, ThemeMetadata>
      */
     protected array $parentThemes = [];
 

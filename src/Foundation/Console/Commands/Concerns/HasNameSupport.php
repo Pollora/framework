@@ -8,6 +8,7 @@ use Pollora\Console\Support\ConsoleInput;
 
 trait HasNameSupport
 {
+    /** @var non-empty-string */
     const NAME_OPTION = 'name';
 
     /**

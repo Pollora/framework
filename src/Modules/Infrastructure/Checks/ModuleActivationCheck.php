@@ -59,6 +59,7 @@ final readonly class ModuleActivationCheck implements CheckInterface
             return CheckResult::skipped('nwidart/laravel-modules is not installed.');
         }
 
+        /** @var ActivatorInterface $activator Whatever the application binds: the analysis would take the one bound while it runs */
         $activator = $this->app->make(ActivatorInterface::class);
         $usesConnectorActivator = $activator instanceof ConnectorActivator;
         $connector = $activator instanceof ConnectorActivator
@@ -115,7 +116,7 @@ final readonly class ModuleActivationCheck implements CheckInterface
     private function moduleNames(): array
     {
         try {
-            return array_values(array_map(fn (object $module): string => (string) $module->getName(), $this->app->make('modules')->all()));
+            return array_values(array_map(fn (object $module): string => Value::string($module->getName()), $this->app->make('modules')->all()));
         } catch (Throwable) {
             return [];
         }
@@ -126,7 +127,7 @@ final readonly class ModuleActivationCheck implements CheckInterface
         return match (true) {
             $connector instanceof JsonStateConnector => basename($connector->path()),
             $connector instanceof DatabaseStateConnector => 'the '.$connector->option().' option',
-            default => method_exists($connector, 'label') ? (string) $connector->label() : $connector::class,
+            default => method_exists($connector, 'label') ? Value::string($connector->label()) : $connector::class,
         };
     }
 

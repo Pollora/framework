@@ -9,12 +9,15 @@ use Illuminate\Contracts\Debug\ExceptionHandler;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Http\Request;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Translation\Translator;
+use Illuminate\View\Factory;
 use Pollora\Collection\Domain\Contracts\CollectionFactoryInterface;
 use Pollora\Collection\Infrastructure\Providers\CollectionServiceProvider;
 use Pollora\Config\Domain\Contracts\ConfigRepositoryInterface;
 use Pollora\Config\Infrastructure\Providers\ConfigServiceProvider;
 use Pollora\Hook\Domain\Contract\Action;
 use Pollora\Hook\Domain\Contract\Filter;
+use Pollora\Modules\Domain\Contracts\ModuleRepositoryInterface;
 use Pollora\Modules\Infrastructure\Providers\ModuleServiceProvider;
 use Pollora\Support\Domain\Value;
 use Pollora\Theme\Application\Services\ThemeManager;
@@ -242,7 +245,7 @@ class ThemeServiceProvider extends ServiceProvider
         $this->app->singleton(ContainerInterface::class, fn (Container $app): ContainerInterface => $this->createDomainContainer($app));
 
         // Theme registrar for self-registration pattern
-        $this->app->singleton(ThemeRegistrarInterface::class, fn ($app): ThemeRegistrar => new ThemeRegistrar(
+        $this->app->singleton(ThemeRegistrarInterface::class, fn (Container $app): ThemeRegistrar => new ThemeRegistrar(
             $app->make(ContainerInterface::class),
             $app->make(WordPressThemeParser::class)
         ));
@@ -251,13 +254,21 @@ class ThemeServiceProvider extends ServiceProvider
         $this->app->singleton(ThemeAutoloader::class);
 
         // Main theme service - implements domain interface
-        $this->app->singleton(ThemeService::class, fn ($app): ThemeManager => new ThemeManager(
-            $app,
-            $app->get('view')->getFinder(),
-            $app->make('translator')->getLoader(),
-            $app->bound('theme.repository') ? $app->make('theme.repository') : null,
-            $app->make(ThemeRegistrarInterface::class)
-        ));
+        $this->app->singleton(function (Container $app): ThemeService {
+            /** @var Factory $views The core view factory */
+            $views = $app->get('view');
+            /** @var Translator $translator The core translator */
+            $translator = $app->make('translator');
+            $repository = $app->bound('theme.repository') ? $app->make('theme.repository') : null;
+
+            return new ThemeManager(
+                $app,
+                $views->getFinder(),
+                $translator->getLoader(),
+                $repository instanceof ModuleRepositoryInterface ? $repository : null,
+                $app->make(ThemeRegistrarInterface::class)
+            );
+        });
     }
 
     /**
@@ -279,17 +290,17 @@ class ThemeServiceProvider extends ServiceProvider
         $this->app->singleton(WordPressThemeParser::class);
 
         // Theme JSON resolver - reads built theme.json from Vite output
-        $this->app->singleton(ThemeJsonResolverInterface::class, fn ($app): ThemeJsonResolver => new ThemeJsonResolver(
-            $app->make('path.public')
+        $this->app->singleton(ThemeJsonResolverInterface::class, fn (Container $app): ThemeJsonResolver => new ThemeJsonResolver(
+            Value::string($app->make('path.public'))
         ));
 
         // Editor styles - reads the theme's built stylesheets from Vite output
-        $this->app->singleton(EditorStyleResolver::class, fn ($app): EditorStyleResolver => new EditorStyleResolver(
-            $app->make('path.public')
+        $this->app->singleton(EditorStyleResolver::class, fn (Container $app): EditorStyleResolver => new EditorStyleResolver(
+            Value::string($app->make('path.public'))
         ));
 
         // Deprecated theme repository - kept for backward compatibility only
-        $this->app->singleton('theme.repository', fn ($app): ThemeRepository => new ThemeRepository(
+        $this->app->singleton('theme.repository', fn (\Illuminate\Container\Container $app): ThemeRepository => new ThemeRepository(
             $app,
             $app->make(WordPressThemeParser::class),
             $app->make(CollectionFactoryInterface::class)
@@ -304,7 +315,7 @@ class ThemeServiceProvider extends ServiceProvider
     private function registerBackwardCompatibility(): void
     {
         // Legacy service alias
-        $this->app->singleton('theme', fn ($app) => $app->make(ThemeService::class));
+        $this->app->singleton('theme', fn (Container $app) => $app->make(ThemeService::class));
 
         // Legacy class aliases for backward compatibility
         if (! class_exists('Pollora\\Modules\\Domain\\Models\\LaravelThemeModule')) {
@@ -573,10 +584,10 @@ class ThemeServiceProvider extends ServiceProvider
     private function registerCommands(): void
     {
         $commands = [
-            'theme.generator' => fn ($app): MakeThemeCommand => new MakeThemeCommand($app->make('config'), $app->make('files')),
-            'theme.remover' => fn ($app): RemoveThemeCommand => new RemoveThemeCommand($app->make('config'), $app->make('files')),
-            'theme.status' => fn ($app): ThemeStatusCommand => new ThemeStatusCommand,
-            'theme.activator' => fn ($app): ThemeActivateCommand => new ThemeActivateCommand,
+            'theme.generator' => fn (Container $app): MakeThemeCommand => new MakeThemeCommand($app->make('config'), $app->make('files')),
+            'theme.remover' => fn (Container $app): RemoveThemeCommand => new RemoveThemeCommand($app->make('config'), $app->make('files')),
+            'theme.status' => fn (Container $app): ThemeStatusCommand => new ThemeStatusCommand,
+            'theme.activator' => fn (Container $app): ThemeActivateCommand => new ThemeActivateCommand,
         ];
 
         foreach ($commands as $name => $factory) {

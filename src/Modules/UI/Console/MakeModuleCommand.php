@@ -126,7 +126,7 @@ class MakeModuleCommand extends Command
                 output: $this->getOutput(),
                 fileFilter: fn (object $item): bool => method_exists($item, 'getRelativePathname')
                     && $item->getRelativePathname() !== 'LICENSE'
-                    && ($withAssets || ! $this->template->isAssetFile($item->getRelativePathname())),
+                    && ($withAssets || ! $this->template->isAssetFile(Value::string($item->getRelativePathname()))),
                 removeDirs: ['bin', '.github'],
             );
 

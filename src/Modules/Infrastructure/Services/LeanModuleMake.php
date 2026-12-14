@@ -79,9 +79,9 @@ class LeanModuleMake
         }
 
         $this->template->writeDefault(
-            rtrim((string) $module->getPath(), '/'),
+            rtrim(Value::string($module->getPath()), '/'),
             $this->template->replacements(
-                (string) $module->getName(),
+                Value::string($module->getName()),
                 Value::string($this->config->get('modules.namespace', 'Modules'), 'Modules'),
             ),
         );
