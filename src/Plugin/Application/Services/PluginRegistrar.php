@@ -6,14 +6,15 @@ namespace Pollora\Plugin\Application\Services;
 
 use Illuminate\Contracts\Container\Container as ContainerContract;
 use Illuminate\Foundation\Application;
+use Pollora\Modules\Domain\Contracts\ModuleAssetManagerInterface;
+use Pollora\Modules\Domain\Contracts\ModuleConfigurationLoaderInterface;
 use Pollora\Modules\Domain\Contracts\ModuleDiscoveryOrchestratorInterface;
 use Pollora\Modules\Domain\Contracts\ModuleRepositoryInterface;
-use Pollora\Modules\Infrastructure\Services\ModuleAssetManager;
-use Pollora\Modules\Infrastructure\Services\ModuleConfigurationLoader;
-use Pollora\Modules\Infrastructure\Services\ModuleRouteLoader;
+use Pollora\Modules\Domain\Contracts\ModuleRouteLoaderInterface;
 use Pollora\Plugin\Domain\Contracts\PluginModuleInterface;
+use Pollora\Plugin\Domain\Contracts\PluginParserInterface;
+use Pollora\Plugin\Domain\Contracts\PluginRepositoryInterface;
 use Pollora\Plugin\Infrastructure\Models\LaravelPluginModule;
-use Pollora\Plugin\Infrastructure\Repositories\PluginRepository;
 use Pollora\Plugin\Infrastructure\Services\WordPressPluginParser;
 use Pollora\Support\Domain\Value;
 use Psr\Log\LoggerInterface;
@@ -59,6 +60,9 @@ class PluginRegistrar
      *
      * @param  ContainerContract  $app  Application container
      * @param  WordPressPluginParser  $pluginParser  Plugin parser service
+     *
+     * The WordPressPluginParser type of $pluginParser, parameter and property, is deprecated: 14.0 declares
+     * PluginParserInterface.
      */
     public function __construct(
         protected ContainerContract $app,
@@ -224,6 +228,8 @@ class PluginRegistrar
      * @param  string  $pluginName  Plugin name
      * @param  string  $pluginPath  Plugin path
      * @return LaravelPluginModule Plugin module instance
+     *
+     * The LaravelPluginModule return type is deprecated: 14.0 declares PluginModuleInterface.
      */
     protected function createPluginModule(string $pluginName, string $pluginPath): LaravelPluginModule
     {
@@ -245,7 +251,7 @@ class PluginRegistrar
         try {
             $repository = $this->app->get(ModuleRepositoryInterface::class);
 
-            if ($repository instanceof PluginRepository) {
+            if ($repository instanceof PluginRepositoryInterface) {
                 $repository->resetCache();
             }
         } catch (\Exception $exception) {
@@ -332,13 +338,13 @@ class PluginRegistrar
      */
     protected function loadPluginConfiguration(PluginModuleInterface $plugin): void
     {
-        if (! $this->app->has(ModuleConfigurationLoader::class)) {
+        if (! $this->app->has(ModuleConfigurationLoaderInterface::class)) {
             return;
         }
 
         try {
-            /** @var ModuleConfigurationLoader $configLoader */
-            $configLoader = $this->app->get(ModuleConfigurationLoader::class);
+            /** @var ModuleConfigurationLoaderInterface $configLoader */
+            $configLoader = $this->app->get(ModuleConfigurationLoaderInterface::class);
 
             $configLoader->loadModuleConfiguration(
                 $plugin->getPath(),
@@ -363,13 +369,13 @@ class PluginRegistrar
      */
     protected function loadPluginRoutes(PluginModuleInterface $plugin): void
     {
-        if (! $this->app->has(ModuleRouteLoader::class)) {
+        if (! $this->app->has(ModuleRouteLoaderInterface::class)) {
             return;
         }
 
         try {
-            /** @var ModuleRouteLoader $routeLoader */
-            $routeLoader = $this->app->get(ModuleRouteLoader::class);
+            /** @var ModuleRouteLoaderInterface $routeLoader */
+            $routeLoader = $this->app->get(ModuleRouteLoaderInterface::class);
             $routeLoader->loadModuleRoutes($plugin);
         } catch (\Exception $exception) {
             $this->logError('Failed to load plugin routes: '.$exception->getMessage());
@@ -383,13 +389,13 @@ class PluginRegistrar
      */
     protected function setupPluginAssets(PluginModuleInterface $plugin): void
     {
-        if (! $this->app->has(ModuleAssetManager::class)) {
+        if (! $this->app->has(ModuleAssetManagerInterface::class)) {
             return;
         }
 
         try {
-            /** @var ModuleAssetManager $assetManager */
-            $assetManager = $this->app->get(ModuleAssetManager::class);
+            /** @var ModuleAssetManagerInterface $assetManager */
+            $assetManager = $this->app->get(ModuleAssetManagerInterface::class);
 
             // Setup asset management (plugin uses 'plugin' as container name)
             $assetManager->setupModuleAssets(
