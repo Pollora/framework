@@ -8,6 +8,7 @@ use Illuminate\Database\ConnectionResolverInterface;
 use Illuminate\Database\Query\Builder;
 use Pollora\Modules\Domain\Contracts\ModuleStateConnector;
 use Pollora\Modules\Domain\Exceptions\ModuleStateException;
+use Pollora\Support\Domain\Value;
 use Throwable;
 
 /**
@@ -75,7 +76,7 @@ class DatabaseStateConnector implements ModuleStateConnector
 
         $decoded = is_string($value) ? json_decode($value, true) : [];
 
-        return $this->states = array_map(fn (mixed $state): bool => (bool) $state, is_array($decoded) ? $decoded : []);
+        return $this->states = array_map(fn (mixed $state): bool => (bool) $state, Value::map($decoded));
     }
 
     public function set(string $module, bool $enabled): void

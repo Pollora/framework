@@ -19,6 +19,7 @@ trait HasModuleSupport
 {
     use ResolvesSourceDirectory;
 
+    /** @var non-empty-string */
     const MODULE_OPTION = 'module';
 
     /**
