@@ -5,11 +5,14 @@ All notable changes to the Pollora framework will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased](https://github.com/Pollora/framework/compare/v13.46.0...develop)
+## [Unreleased](https://github.com/Pollora/framework/compare/v13.46.1...develop)
+
+## [v13.46.1](https://github.com/Pollora/framework/compare/v13.46.0...v13.46.1) - 2026-12-15
 
 ### Deprecated
 
 - **`ModuleCollection` and `PluginCollection` are deprecated, and removed in 14.0.** Both live in the domain and extend `Illuminate\Support\Collection`. Use `ModuleList` and `PluginList`, immutable lists with the same domain methods and no Laravel dependency (`collect($list->all())` gives a Laravel collection back). `PluginManager::collect()` and `PluginRepository::collect()` are deprecated for `pluginList()`; they return the same objects as before in 13.x.
+- **Two infrastructure types in the signatures of `ThemeRegistrar` change in 14.0** (#799): the `WordPressThemeParser` of the `$themeParser` constructor parameter and protected property becomes a `Pollora\Theme\Domain\Contracts\ThemeParserInterface`, a port added by 14.0, and the `LaravelThemeModule` return type of `createThemeModule()` becomes `ThemeModuleInterface`. The class, its constructor, the property and the method stay; the notice is in the PHPDoc only, with no runtime warning.
 
 ### Fixed
 
@@ -35,12 +38,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Development only: PHPStan runs at level 9, with no baseline entries. Values that come from the configuration, from WordPress options and globals, from decoded JSON and from the container are checked or narrowed where they were used as if their type were known (`Pollora\Support\Domain\Value` is the internal helper for it), and a PSR-11 stub types `ContainerInterface::get(Foo::class)` as `Foo`. Four calls carry an inline ignore with its reason. The few behaviours that follow: a discovered item that does not describe a class or method is skipped, a GitHub tag without a name is left out of `ModuleDownloader::getAvailableVersions()`, `pollora:media:migrate --replace-urls` stops with an error when WordPress's database object is not available, a `wp_mail` filter answering a field with the wrong type keeps the original value, and a login design token that is neither a text nor a list of texts is dropped. The Harness ratchet records level 9.
 - Development only: PHPStan runs at level 8, with no baseline entries. Nullable values are narrowed or checked where they were used as if they could not be null. The Harness ratchet records level 8.
 - Development only: PHPStan runs at level 7, with no baseline entries. Two lines carry an inline ignore with its reason: the dynamic `children` property of menu items, and the cron arguments passed to `do_action_ref_array()` unchanged. The Harness ratchet records level 7.
+- Development only: the module check (`ModuleActivationCheck`) reads the module names in a plain loop instead of a closure, after PHPStan reported `object::getName()` there twice on runs that had not touched the file. The Harness mutation cache of `develop` is switched on (`mutation.baseline`), and the reasons of the two architecture exemptions (ARCH-01, ARCH-03) now say what is left for 14.0.
 - Development only: PHPStan runs at level 6, with no baseline entries. The PHPDoc of the source now gives the key and value types of every array and the type arguments of every generic class. No native signature changes. The Harness ratchet records level 6.
 - Development only: PHPStan reads the configuration files of the modules (`src/<Module>/config`) as configuration, where `env()` is correct since they are merged with `mergeConfigFrom()` and cached by `config:cache`. The baseline drops from 52 to 27 entries.
-
-### Deprecated
-
-- **Two infrastructure types in the signatures of `ThemeRegistrar` change in 14.0** (#799): the `WordPressThemeParser` of the `$themeParser` constructor parameter and protected property becomes a `Pollora\Theme\Domain\Contracts\ThemeParserInterface`, a port added by 14.0, and the `LaravelThemeModule` return type of `createThemeModule()` becomes `ThemeModuleInterface`. The class, its constructor, the property and the method stay; the notice is in the PHPDoc only, with no runtime warning.
 
 ## [v13.46.0](https://github.com/Pollora/framework/compare/v13.45.5...v13.46.0) - 2026-12-09
 
