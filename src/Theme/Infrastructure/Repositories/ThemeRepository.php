@@ -10,6 +10,8 @@ use Pollora\Collection\Domain\Contracts\CollectionInterface;
 use Pollora\Modules\Domain\Contracts\ModuleInterface;
 use Pollora\Modules\Domain\Contracts\ModuleRepositoryInterface;
 use Pollora\Modules\Domain\Exceptions\ModuleException;
+use Pollora\Support\Domain\Value;
+use Pollora\Theme\Domain\Contracts\ResettableThemeCacheInterface;
 use Pollora\Theme\Domain\Contracts\ThemeModuleInterface;
 use Pollora\Theme\Domain\Contracts\ThemeRegistrarInterface;
 use Pollora\Theme\Infrastructure\Services\WordPressThemeParser;
@@ -23,8 +25,9 @@ use Psr\Log\LoggerInterface;
  * It automatically synchronizes with the registrar to provide access to active themes
  * through the standard ModuleRepositoryInterface contract.
  */
-class ThemeRepository implements ModuleRepositoryInterface
+class ThemeRepository implements ModuleRepositoryInterface, ResettableThemeCacheInterface
 {
+    /** @var array<string, ModuleInterface> */
     protected array $cachedThemes = [];
 
     protected bool $cacheLoaded = false;
@@ -35,6 +38,9 @@ class ThemeRepository implements ModuleRepositoryInterface
         protected CollectionFactoryInterface $collectionFactory
     ) {}
 
+    /**
+     * @return array<string, ModuleInterface>
+     */
     public function all(): array
     {
         if (! $this->cacheLoaded) {
@@ -73,28 +79,40 @@ class ThemeRepository implements ModuleRepositoryInterface
         return $this->find($name) instanceof ModuleInterface;
     }
 
+    /**
+     * @return array<string, ModuleInterface>
+     */
     public function getByStatus(bool $status): array
     {
         return array_filter($this->all(), fn (ModuleInterface $module): bool => $module->isEnabled() === $status);
     }
 
+    /**
+     * @return array<string, ModuleInterface>
+     */
     public function allEnabled(): array
     {
         return $this->getByStatus(true);
     }
 
+    /**
+     * @return array<string, ModuleInterface>
+     */
     public function allDisabled(): array
     {
         return $this->getByStatus(false);
     }
 
+    /**
+     * @return array<string, ModuleInterface>
+     */
     public function getOrdered(string $direction = 'asc'): array
     {
         $themes = $this->allEnabled();
 
         uasort($themes, function (ModuleInterface $a, ModuleInterface $b) use ($direction): int {
-            $priorityA = (int) $a->get('priority', 0);
-            $priorityB = (int) $b->get('priority', 0);
+            $priorityA = Value::int($a->get('priority', 0));
+            $priorityB = Value::int($b->get('priority', 0));
 
             if ($priorityA === $priorityB) {
                 return 0;
@@ -110,6 +128,9 @@ class ThemeRepository implements ModuleRepositoryInterface
         return $themes;
     }
 
+    /**
+     * @return array<string, ModuleInterface>
+     */
     public function scan(): array
     {
         $this->loadThemes(true);

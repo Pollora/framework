@@ -10,6 +10,7 @@ use Pollora\Asset\Application\Services\MissingBuilds;
 use Pollora\Asset\Domain\Contracts\ViteManagerInterface;
 use Pollora\Asset\Domain\Exceptions\AssetException;
 use Pollora\Asset\Domain\Models\AssetContainer;
+use Pollora\Support\Domain\Value;
 
 /**
  * Infrastructure implementation of ViteManagerInterface using Vite and asset containers.
@@ -24,6 +25,7 @@ use Pollora\Asset\Domain\Models\AssetContainer;
  */
 class ViteManager implements ViteManagerInterface
 {
+    /** @var string|null Unused by the manager, kept as public API */
     public $buildDirectory;
 
     /**
@@ -56,8 +58,8 @@ class ViteManager implements ViteManagerInterface
      *
      * Without a build, there are none: see isMissingBuild().
      *
-     * @param  array  $entrypoints  List of entry points to process
-     * @return array Array of asset URLs grouped by type (js/css)
+     * @param  array<int, string>  $entrypoints  List of entry points to process
+     * @return array<mixed> Array of asset URLs grouped by type (js/css)
      *
      * @throws AssetException When entrypoints array is empty
      */
@@ -75,7 +77,7 @@ class ViteManager implements ViteManagerInterface
 
         // If basePath is empty or null, no additional processing is needed
         if ($basePath === '' || $basePath === '0') {
-            return $this->getViteInstance()->getAssetUrls($entrypoints);
+            return ViteManifestReader::assetUrls($this->getViteInstance(), $entrypoints);
         }
 
         // Prefix each entrypoint with the basePath
@@ -84,7 +86,7 @@ class ViteManager implements ViteManagerInterface
             $entrypoints
         );
 
-        return $this->getViteInstance()->getAssetUrls($prefixedEntrypoints);
+        return ViteManifestReader::assetUrls($this->getViteInstance(), $prefixedEntrypoints);
     }
 
     /**
@@ -167,7 +169,13 @@ class ViteManager implements ViteManagerInterface
     {
         // Laravel's Vite is a singleton: configuring it in place would switch the hot file
         // and build directory of every other container (theme, plugins, blocks) to this one
-        $this->vite = (clone ViteFacade::getFacadeRoot())
+        $vite = ViteFacade::getFacadeRoot();
+
+        if (! $vite instanceof Vite) {
+            throw new \LogicException(sprintf('The Vite facade must resolve to %s, %s given.', Vite::class, get_debug_type($vite)));
+        }
+
+        $this->vite = (clone $vite)
             ->useHotFile($this->container->getHotFile())
             ->useBuildDirectory($this->container->getBuildDirectory())
             ->useManifestFilename($this->container->getManifestPath());
@@ -204,37 +212,6 @@ class ViteManager implements ViteManagerInterface
     {
         // Bound to the Vite instance it is called on: the build directory must be that
         // instance's, not the one of whichever manager registered the macro last
-        ViteFacade::macro('getAssetUrls', function (array $entrypoints) {
-
-            $buildDirectory = $this->buildDirectory;
-
-            $manifest = $this->manifest($buildDirectory);
-
-            $assets = collect($entrypoints)
-                ->map(fn ($entrypoint) => $manifest[$entrypoint] ?? null)
-                ->filter()
-                ->reduce(function (array $assets, array $chunk) use ($buildDirectory): array {
-
-                    $file = $chunk['file'];
-                    $filePath = $this->assetPath(sprintf('%s/%s', $buildDirectory, $file));
-
-                    // Determine file type based on extension
-                    $extension = pathinfo($file, PATHINFO_EXTENSION);
-                    if ($extension === 'css') {
-                        $assets['css'][] = $filePath;
-                    } else {
-                        $assets['js'][] = $filePath;
-                    }
-
-                    // Add additional CSS files
-                    foreach ($chunk['css'] ?? [] as $css) {
-                        $assets['css'][] = $this->assetPath(sprintf('%s/%s', $buildDirectory, $css));
-                    }
-
-                    return $assets;
-                }, ['js' => [], 'css' => []]);
-
-            return collect($assets)->map(fn ($paths): array => array_unique($paths))->all();
-        });
+        Vite::macro('getAssetUrls', fn (array $entrypoints): array => ViteManifestReader::assetUrls($this, Value::stringList($entrypoints)));
     }
 }

@@ -18,7 +18,7 @@ class EntryNoteAdded extends EntryEvent
      * Constructor.
      *
      * @param  int  $noteId  The note ID
-     * @param  array  $entry  The entry data
+     * @param  array<string, mixed>  $entry  The entry data
      * @param  int  $userId  The user ID who added the note
      * @param  string  $userName  The username who added the note
      * @param  string  $note  The note content

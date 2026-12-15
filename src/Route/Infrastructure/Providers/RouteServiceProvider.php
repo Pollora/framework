@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Pollora\Route\Infrastructure\Providers;
 
+use Illuminate\Contracts\Container\Container;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Routing\Events\RouteMatched;
@@ -110,10 +111,10 @@ class RouteServiceProvider extends ServiceProvider
         $this->app->singleton(WordPressTypeResolverInterface::class, WordPressTypeResolver::class);
 
         // Register the condition manager (implements both interfaces)
-        $this->app->singleton(WordPressConditionManagerInterface::class, fn ($app): WordPressConditionManager => new WordPressConditionManager($app));
+        $this->app->singleton(WordPressConditionManagerInterface::class, fn (\Illuminate\Container\Container $app): WordPressConditionManager => new WordPressConditionManager($app));
 
         // Bind the domain interface to the same instance
-        $this->app->bind(ConditionResolverInterface::class, fn ($app) => $app->make(WordPressConditionManagerInterface::class));
+        $this->app->bind(ConditionResolverInterface::class, fn (Container $app) => $app->make(WordPressConditionManagerInterface::class));
 
         // Override the default router with our extended version (for custom Route model)
         $this->app->extend('router', fn ($router, Application $app): ExtendedRouter => new ExtendedRouter(
@@ -128,7 +129,7 @@ class RouteServiceProvider extends ServiceProvider
      */
     private function registerUseCases(): void
     {
-        $this->app->singleton(function ($app): RegisterWordPressTypesUseCase {
+        $this->app->singleton(function (Container $app): RegisterWordPressTypesUseCase {
             $logger = null;
             try {
                 $logger = $app->make('log');
@@ -142,7 +143,7 @@ class RouteServiceProvider extends ServiceProvider
             );
         });
 
-        $this->app->singleton(function ($app): BindWordPressParametersUseCase {
+        $this->app->singleton(function (Container $app): BindWordPressParametersUseCase {
             $logger = null;
             try {
                 $logger = $app->make('log');
@@ -163,7 +164,7 @@ class RouteServiceProvider extends ServiceProvider
     private function registerApplicationServices(): void
     {
         // Register the routing service (orchestrates condition resolution and use cases)
-        $this->app->singleton(WordPressRoutingService::class, fn ($app): WordPressRoutingService => new WordPressRoutingService(
+        $this->app->singleton(WordPressRoutingService::class, fn (Container $app): WordPressRoutingService => new WordPressRoutingService(
             $app->make(WordPressConditionManagerInterface::class),
             $app->make(RegisterWordPressTypesUseCase::class),
             $app->make(BindWordPressParametersUseCase::class),
@@ -180,7 +181,7 @@ class RouteServiceProvider extends ServiceProvider
      */
     protected function registerWpMatchMacro(): void
     {
-        Route::macro('wpMatch', function (array|string $methods, string $condition, ...$args) {
+        Route::macro('wpMatch', function (array|string $methods, string $condition, ...$args): WordPressRouteInterface {
             if ($args === []) {
                 throw new \InvalidArgumentException('The wp route requires at least a condition and a callback.');
             }
@@ -196,10 +197,16 @@ class RouteServiceProvider extends ServiceProvider
             }
 
             // Last argument is always the callback
+            /** @var array<mixed>|string|(callable(): mixed)|null $action The router rejects anything else */
             $action = $args[count($args) - 1];
 
             // Create the route with specific HTTP methods
             $route = Route::addRoute($methods, $uri, $action);
+
+            if (! $route instanceof WordPressRouteInterface) {
+                throw new \LogicException(sprintf('Route::wp() needs the routes of the Pollora router (%s), %s given: the router was replaced after RouteServiceProvider registered it.', ExtendedRouter::class, $route::class));
+            }
+
             $route->setIsWordPressRoute(true);
             $route->setCondition($resolvedCondition);
 
@@ -224,11 +231,11 @@ class RouteServiceProvider extends ServiceProvider
      */
     protected function registerWpMacro(): void
     {
-        Route::macro('wp', fn (string $condition, ...$args) => Route::wpMatch(
+        Route::macro('wp', fn (string $condition, ...$args) => Route::macroCall('wpMatch', [
             ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS', 'HEAD'],
             $condition,
-            ...$args
-        ));
+            ...$args,
+        ]));
     }
 
     /**

@@ -67,6 +67,10 @@ final class AbilityDiscovery implements DiscoveryInterface
         try {
             $className = $structure->namespace.'\\'.$structure->name;
 
+            if (! class_exists($className)) {
+                return;
+            }
+
             $attributes = (new \ReflectionClass($className))->getAttributes(Ability::class);
 
             if ($attributes === []) {
@@ -93,10 +97,14 @@ final class AbilityDiscovery implements DiscoveryInterface
     public function apply(): void
     {
         foreach ($this->getItems() as $discoveredItem) {
-            [
-                'class' => $className,
-                'attribute' => $abilityAttribute,
-            ] = $discoveredItem;
+            if (! is_array($discoveredItem)
+                || ! is_string($discoveredItem['class'] ?? null)
+                || ! ($discoveredItem['attribute'] ?? null) instanceof \ReflectionAttribute) {
+                continue;
+            }
+
+            $className = $discoveredItem['class'];
+            $abilityAttribute = $discoveredItem['attribute'];
 
             try {
                 /** @var Ability $ability */

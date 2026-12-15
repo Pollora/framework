@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Pollora\Dashboard\Infrastructure\Providers;
 
+use Illuminate\Contracts\Container\Container;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\ServiceProvider;
 use Pollora\Dashboard\Domain\Contracts\WordPressEnvironmentInterface;
@@ -28,7 +29,7 @@ class DashboardServiceProvider extends ServiceProvider
     {
         $this->app->singleton(WordPressEnvironmentInterface::class, WordPressEnvironment::class);
 
-        $this->app->singleton(SystemInfoCollector::class, fn ($app): SystemInfoCollector => new SystemInfoCollector(
+        $this->app->singleton(SystemInfoCollector::class, fn (Container $app): SystemInfoCollector => new SystemInfoCollector(
             $app->make(VersionComparator::class),
             $app->make(DiscoveryManager::class),
             $app,

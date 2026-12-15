@@ -48,7 +48,7 @@ class GettextMoCompiler implements TranslationCompilerInterface
         }
 
         $compiled = 0;
-        $poFiles = glob($directory.'/*.po');
+        $poFiles = glob($directory.'/*.po') ?: [];
 
         foreach ($poFiles as $poFile) {
             if ($this->compile($poFile)) {

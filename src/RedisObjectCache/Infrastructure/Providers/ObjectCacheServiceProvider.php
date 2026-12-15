@@ -20,6 +20,7 @@ use Pollora\RedisObjectCache\UI\Console\DisableCommand;
 use Pollora\RedisObjectCache\UI\Console\EnableCommand;
 use Pollora\RedisObjectCache\UI\Console\FlushCommand;
 use Pollora\RedisObjectCache\UI\Console\StatusCommand;
+use Pollora\Support\Domain\Value;
 use ReflectionClass;
 
 /**
@@ -44,7 +45,7 @@ final class ObjectCacheServiceProvider extends ServiceProvider
     {
         $config = $this->app->make('config');
         $config->set('pollora.object-cache', self::merge(
-            self::merge($this->packageDefaults(), require dirname(__DIR__, 4).'/config/object-cache.php'),
+            self::merge($this->packageDefaults(), Value::array(require dirname(__DIR__, 4).'/config/object-cache.php')),
             (array) $config->get('pollora.object-cache', []),
         ));
 
@@ -90,7 +91,7 @@ final class ObjectCacheServiceProvider extends ServiceProvider
      */
     private function settings(Application $app): array
     {
-        return SettingsFactory::make($app->make('config'), defined('WP_CACHE_KEY_SALT') && is_string(constant('WP_CACHE_KEY_SALT')) ? constant('WP_CACHE_KEY_SALT') : null);
+        return SettingsFactory::make($app->make('config'), Value::nullableString(defined('WP_CACHE_KEY_SALT') ? constant('WP_CACHE_KEY_SALT') : null));
     }
 
     /**
@@ -122,7 +123,7 @@ final class ObjectCacheServiceProvider extends ServiceProvider
      */
     private function packageDefaults(): array
     {
-        return require dirname((string) (new ReflectionClass(Settings::class))->getFileName(), 4).'/config/object-cache.php';
+        return Value::map(require dirname((string) (new ReflectionClass(Settings::class))->getFileName(), 4).'/config/object-cache.php');
     }
 
     /**

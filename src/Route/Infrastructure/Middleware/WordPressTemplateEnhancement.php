@@ -7,6 +7,7 @@ namespace Pollora\Route\Infrastructure\Middleware;
 use Closure;
 use Illuminate\Http\Request;
 use Pollora\Route\Infrastructure\Providers\RouteServiceProvider;
+use Pollora\Support\Domain\Value;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -55,7 +56,7 @@ class WordPressTemplateEnhancement
 
         $response = $next($request);
 
-        if ($this->canEnhance($response)) {
+        if ($response instanceof SymfonyResponse && $this->canEnhance($response)) {
             $this->enhance($response);
         }
 
@@ -130,7 +131,7 @@ class WordPressTemplateEnhancement
         }
 
         try {
-            $enhanced = (string) apply_filters('wp_template_enhancement_output_buffer', $content, $content);
+            $enhanced = Value::string(apply_filters('wp_template_enhancement_output_buffer', $content, $content), $content);
             do_action('wp_finalized_template_enhancement_output_buffer', $enhanced);
         } catch (\Throwable $throwable) {
             report($throwable);

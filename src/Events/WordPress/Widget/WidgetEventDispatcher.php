@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Pollora\Events\WordPress\Widget;
 
 use Pollora\Events\WordPress\AbstractEventDispatcher;
+use Pollora\Support\Domain\Value;
 
 /**
  * Event dispatcher for WordPress widget-related events.
@@ -29,8 +30,8 @@ class WidgetEventDispatcher extends AbstractEventDispatcher
     /**
      * Handle changes to the sidebars_widgets option.
      *
-     * @param  array  $oldWidgets  Previous widget configuration
-     * @param  array  $newWidgets  New widget configuration
+     * @param  array<string, mixed>  $oldWidgets  Previous widget configuration
+     * @param  array<string, mixed>  $newWidgets  New widget configuration
      */
     public function handleUpdateOptionSidebarsWidgets(array $oldWidgets, array $newWidgets): void
     {
@@ -63,8 +64,8 @@ class WidgetEventDispatcher extends AbstractEventDispatcher
     /**
      * Process changes in widget configurations.
      *
-     * @param  array  $oldWidgets  Previous widget configuration
-     * @param  array  $newWidgets  New widget configuration
+     * @param  array<string, mixed>  $oldWidgets  Previous widget configuration
+     * @param  array<string, mixed>  $newWidgets  New widget configuration
      */
     protected function handleWidgetChanges(array $oldWidgets, array $newWidgets): void
     {
@@ -73,10 +74,8 @@ class WidgetEventDispatcher extends AbstractEventDispatcher
                 continue;
             }
 
-            $oldSidebarWidgets = $oldWidgets[$sidebarId] ?? [];
-            if (! is_array($oldSidebarWidgets)) {
-                $oldSidebarWidgets = [];
-            }
+            $newSidebarWidgets = Value::stringList($newSidebarWidgets);
+            $oldSidebarWidgets = Value::stringList($oldWidgets[$sidebarId] ?? []);
 
             // Handle widget reordering: same widgets, different order
             if ($this->isReordered($oldSidebarWidgets, $newSidebarWidgets)) {
@@ -115,8 +114,8 @@ class WidgetEventDispatcher extends AbstractEventDispatcher
     /**
      * Whether both lists hold the same widgets (duplicates included) in a different order.
      *
-     * @param  array  $oldWidgets  Previous widget IDs of a sidebar
-     * @param  array  $newWidgets  New widget IDs of a sidebar
+     * @param  array<array-key, string>  $oldWidgets  Previous widget IDs of a sidebar
+     * @param  array<array-key, string>  $newWidgets  New widget IDs of a sidebar
      */
     protected function isReordered(array $oldWidgets, array $newWidgets): bool
     {
@@ -166,8 +165,8 @@ class WidgetEventDispatcher extends AbstractEventDispatcher
     /**
      * Handle widgets that have been moved between sidebars.
      *
-     * @param  array  $oldWidgets  Previous widget configuration
-     * @param  array  $newWidgets  New widget configuration
+     * @param  array<string, mixed>  $oldWidgets  Previous widget configuration
+     * @param  array<string, mixed>  $newWidgets  New widget configuration
      */
     protected function handleMovedWidgets(array $oldWidgets, array $newWidgets): void
     {
@@ -190,7 +189,7 @@ class WidgetEventDispatcher extends AbstractEventDispatcher
     /**
      * Get a mapping of widget IDs to their sidebar locations.
      *
-     * @param  array  $widgets  Widget configuration
+     * @param  array<string, mixed>  $widgets  Widget configuration
      * @return array<string, string> Map of widget IDs to sidebar IDs
      */
     protected function getWidgetLocations(array $widgets): array
@@ -201,7 +200,7 @@ class WidgetEventDispatcher extends AbstractEventDispatcher
                 continue;
             }
 
-            foreach ($sidebarWidgets as $widgetId) {
+            foreach (Value::stringList($sidebarWidgets) as $widgetId) {
                 $locations[$widgetId] = $sidebarId;
             }
         }
@@ -219,14 +218,16 @@ class WidgetEventDispatcher extends AbstractEventDispatcher
     {
         global $wp_widget_factory;
 
-        if (in_array(preg_match('/^(.+)-(\d+)$/', $widgetId, $matches), [0, false], true)) {
+        if (preg_match('/^(.+)-(\d+)$/', $widgetId, $matches) !== 1) {
             return null;
         }
 
         $widgetBase = $matches[1];
-        foreach ($wp_widget_factory->widgets as $widget) {
-            if ($widget->id_base === $widgetBase) {
-                return $widget->name;
+        $widgets = is_object($wp_widget_factory) ? ($wp_widget_factory->widgets ?? null) : null;
+
+        foreach (Value::array($widgets) as $widget) {
+            if (is_object($widget) && ($widget->id_base ?? null) === $widgetBase) {
+                return Value::nullableString($widget->name ?? null);
             }
         }
 
@@ -241,7 +242,7 @@ class WidgetEventDispatcher extends AbstractEventDispatcher
      */
     protected function getWidgetTitle(string $widgetId): ?string
     {
-        if (in_array(preg_match('/^(.+)-(\d+)$/', $widgetId, $matches), [0, false], true)) {
+        if (preg_match('/^(.+)-(\d+)$/', $widgetId, $matches) !== 1) {
             return null;
         }
 
@@ -249,7 +250,9 @@ class WidgetEventDispatcher extends AbstractEventDispatcher
         $instanceId = (int) $matches[2];
         $instances = get_option('widget_'.$widgetBase);
 
-        return $instances[$instanceId]['title'] ?? null;
+        $instance = Value::array($instances)[$instanceId] ?? null;
+
+        return is_array($instance) ? Value::nullableString($instance['title'] ?? null) : null;
     }
 
     /**

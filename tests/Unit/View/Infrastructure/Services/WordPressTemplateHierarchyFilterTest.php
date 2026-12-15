@@ -155,6 +155,67 @@ describe('WordPressTemplateHierarchyFilter theme templates', function (): void {
             ->toEqual(['landing.blade.php' => 'Landing', 'sub/product.blade.php' => 'Product page']);
     });
 
+    it('reads a theme root one level deep, without its node_modules nor its views a second time', function (): void {
+        $theme = hierarchyViewsDir([
+            'style.css' => '/* Theme Name: Child */',
+            'root.blade.php' => '{{-- Template Name: At the root --}}',
+            'templates/landing.blade.php' => '{{-- Template Name: One level down --}}',
+            'templates/deep/too-deep.blade.php' => '{{-- Template Name: Two levels down --}}',
+            'node_modules/package/stray.blade.php' => '{{-- Template Name: Dependency --}}',
+            'resources/views/about.blade.php' => '{{-- Template Name: About --}}',
+        ]);
+        $views = m::mock(ViewFinderInterface::class);
+        $views->shouldReceive('getPaths')->andReturn([$theme.'/resources/views', $theme]);
+
+        try {
+            expect(hierarchyFilter(views: $views)->extendThemeTemplates([], null, null, ''))->toEqual([
+                'root.blade.php' => 'At the root',
+                'templates/landing.blade.php' => 'One level down',
+                'about.blade.php' => 'About',
+            ]);
+        } finally {
+            hierarchyRemove($theme);
+        }
+    });
+
+    it('never enters a node_modules directory of a views path', function (): void {
+        $views = hierarchyViewsDir([
+            'landing.blade.php' => '{{-- Template Name: Landing --}}',
+            'node_modules/package/stray.blade.php' => '{{-- Template Name: Dependency --}}',
+            'vendor/package/overridden.blade.php' => '{{-- Template Name: Overridden package view --}}',
+        ]);
+        $finder = m::mock(ViewFinderInterface::class);
+        $finder->shouldReceive('getPaths')->andReturn([$views]);
+
+        try {
+            expect(hierarchyFilter(views: $finder)->extendThemeTemplates([], null, null, ''))->toEqual([
+                'landing.blade.php' => 'Landing',
+                'vendor/package/overridden.blade.php' => 'Overridden package view',
+            ]);
+        } finally {
+            hierarchyRemove($views);
+        }
+    });
+
+    it('names a template after the view path the view finder reads first', function (): void {
+        $themes = hierarchyViewsDir([
+            'child/landing.blade.php' => '{{-- Template Name: Child landing --}}',
+            'parent/landing.blade.php' => '{{-- Template Name: Parent landing --}}',
+            'parent/about.blade.php' => '{{-- Template Name: About --}}',
+        ]);
+        $views = m::mock(ViewFinderInterface::class);
+        $views->shouldReceive('getPaths')->andReturn([$themes.'/child', $themes.'/parent']);
+
+        try {
+            expect(hierarchyFilter(views: $views)->extendThemeTemplates([], null, null, ''))->toEqual([
+                'landing.blade.php' => 'Child landing',
+                'about.blade.php' => 'About',
+            ]);
+        } finally {
+            hierarchyRemove($themes);
+        }
+    });
+
     it('serves a post type from the cache once it has been scanned', function (): void {
         $filter = hierarchyFilter(views: $this->views);
         $filter->extendThemeTemplates([], null, null, 'page');

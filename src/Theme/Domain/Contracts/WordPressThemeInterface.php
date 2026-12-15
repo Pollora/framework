@@ -39,6 +39,8 @@ interface WordPressThemeInterface
 
     /**
      * Get WordPress content directories.
+     *
+     * @return array<int, string>
      */
     public function getThemeDirectories(): array;
 

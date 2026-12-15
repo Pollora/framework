@@ -17,7 +17,7 @@ class LaravelDebugDetector implements DebugDetectorInterface
      *
      * @param  Application  $app  The Laravel application instance
      */
-    public function __construct(private Application $app) {}
+    public function __construct(private readonly Application $app) {}
 
     /**
      * Determine if the application is in debug mode.
@@ -27,6 +27,6 @@ class LaravelDebugDetector implements DebugDetectorInterface
      */
     public function isDebugMode(): bool
     {
-        return $this->app['config']->get('app.debug', false);
+        return (bool) $this->app->make('config')->get('app.debug', false);
     }
 }

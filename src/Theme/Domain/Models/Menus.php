@@ -17,6 +17,7 @@ use Pollora\Config\Domain\Contracts\ConfigRepositoryInterface;
 use Pollora\Hook\Domain\Contract\Action;
 use Pollora\Hook\Domain\Contract\Filter;
 use Pollora\Services\Translater;
+use Pollora\Support\Domain\Value;
 use Pollora\Theme\Domain\Contracts\ThemeComponent;
 use Pollora\Theme\Domain\Contracts\ThemeFeatureRegistrarInterface;
 use Pollora\Theme\Domain\Support\ThemeConfig;
@@ -74,9 +75,8 @@ class Menus implements ThemeComponent
      */
     public function registerMenus(): void
     {
-        $menus = (array) ThemeConfig::get('menus', []);
-        $translater = new Translater($menus, 'menus');
-        $menus = $translater->translate(['*']);
+        $translater = new Translater(Value::map(ThemeConfig::get('menus', [])), 'menus');
+        $menus = Value::stringMap($translater->translate(['*']));
 
         $this->app->get(ThemeFeatureRegistrarInterface::class)->registerNavMenus($menus);
     }
@@ -84,11 +84,11 @@ class Menus implements ThemeComponent
     /**
      * Customizes attributes for menu link elements.
      *
-     * @param  array  $attributes  Current link attributes
+     * @param  array<string, mixed>  $attributes  Current link attributes
      * @param  \WP_Post  $item  Menu item object
      * @param  object  $args  Menu arguments object
      * @param  int  $depth  Current menu item depth
-     * @return array Modified attributes
+     * @return array<string, mixed> Modified attributes
      */
     public function handleLinkAttributes(array $attributes, $item, object $args, int $depth): array
     {
@@ -104,11 +104,11 @@ class Menus implements ThemeComponent
     /**
      * Customizes attributes for menu list item elements.
      *
-     * @param  array  $attributes  Current item attributes
+     * @param  array<string, mixed>  $attributes  Current item attributes
      * @param  \WP_Post  $item  Menu item object
      * @param  object  $args  Menu arguments object
      * @param  int  $depth  Current menu item depth
-     * @return array Modified attributes
+     * @return array<string, mixed> Modified attributes
      */
     public function handleItemAttributes(array $attributes, $item, object $args, int $depth): array
     {
@@ -124,10 +124,10 @@ class Menus implements ThemeComponent
     /**
      * Customizes attributes for submenu container elements.
      *
-     * @param  array  $attributes  Current submenu attributes
+     * @param  array<string, mixed>  $attributes  Current submenu attributes
      * @param  object  $args  Menu arguments object
      * @param  int  $depth  Current menu depth
-     * @return array Modified attributes
+     * @return array<string, mixed> Modified attributes
      */
     public function handleSubmenuAttributes(array $attributes, object $args, int $depth): array
     {
@@ -143,11 +143,11 @@ class Menus implements ThemeComponent
      * Processes and modifies attributes for any menu element based on configuration rules.
      *
      * @param  string  $elementType  Type of menu element (link, item, or submenu)
-     * @param  array  $attributes  Current element attributes
+     * @param  array<string, mixed>  $attributes  Current element attributes
      * @param  object  $args  Menu arguments object
      * @param  int  $depth  Current depth in menu hierarchy
      * @param  int  $order  Menu item order (-1 for submenus)
-     * @return array Modified attributes
+     * @return array<string, mixed> Modified attributes
      */
     protected function processElementAttributes(
         string $elementType,
@@ -156,7 +156,7 @@ class Menus implements ThemeComponent
         int $depth,
         int $order = -1
     ): array {
-        $attributes = array_merge($this->defaultAttributes, $attributes);
+        $attributes = Value::map(array_merge($this->defaultAttributes, $attributes));
 
         // Get element configuration from args
         $config = $this->getElementConfig($elementType, $args);
@@ -164,13 +164,15 @@ class Menus implements ThemeComponent
         if ($config !== null && $config !== []) {
             // Process each configuration rule
             foreach ($config as $rule) {
+                $rule = Value::array($rule);
+
                 if ($this->shouldApplyRule($rule, $depth, $order)) {
-                    $attributes = $this->applyRule($attributes, $rule);
+                    $attributes = Value::map($this->applyRule($attributes, $rule));
                 }
             }
         }
 
-        return $attributes;
+        return Value::map($attributes);
     }
 
     /**
@@ -178,7 +180,7 @@ class Menus implements ThemeComponent
      *
      * @param  string  $elementType  Type of menu element
      * @param  object  $args  Menu arguments object
-     * @return array|null Configuration array or null if not found
+     * @return array<string, mixed>|null Configuration array or null if not found
      */
     protected function getElementConfig(string $elementType, object $args): ?array
     {
@@ -189,13 +191,13 @@ class Menus implements ThemeComponent
 
         $configKey = $elementTypes[$elementType].'_config';
 
-        return property_exists($args, $configKey) ? (array) $args->{$configKey} : null;
+        return property_exists($args, $configKey) ? Value::map((array) $args->{$configKey}) : null;
     }
 
     /**
      * Determines if a configuration rule should be applied based on depth and order criteria.
      *
-     * @param  array  $rule  Configuration rule to evaluate
+     * @param  array<mixed>  $rule  Configuration rule to evaluate
      * @param  int  $depth  Current depth in menu hierarchy
      * @param  int  $order  Menu item order
      * @return bool True if rule should be applied
@@ -218,22 +220,22 @@ class Menus implements ThemeComponent
     /**
      * Applies a configuration rule to modify element attributes.
      *
-     * @param  array  $attributes  Current element attributes
-     * @param  array  $rule  Configuration rule to apply
-     * @return array Modified attributes
+     * @param  array<string, mixed>  $attributes  Current element attributes
+     * @param  array<mixed>  $rule  Configuration rule to apply
+     * @return array<mixed> Modified attributes
      */
     protected function applyRule(array $attributes, array $rule): array
     {
         // Handle classes
         if (isset($rule['class'])) {
-            $newClasses = is_array($rule['class']) ? $rule['class'] : explode(' ', (string) $rule['class']);
-            $currentClasses = isset($attributes['class']) ? explode(' ', (string) $attributes['class']) : [];
-            $attributes['class'] = implode(' ', array_filter(array_merge($currentClasses, $newClasses), static fn (string $class): bool => $class !== ''));
+            $newClasses = is_array($rule['class']) ? $rule['class'] : explode(' ', Value::string($rule['class']));
+            $currentClasses = isset($attributes['class']) ? explode(' ', Value::string($attributes['class'])) : [];
+            $attributes['class'] = implode(' ', array_filter(array_map(Value::string(...), array_merge($currentClasses, $newClasses)), static fn (string $class): bool => $class !== ''));
         }
 
         // Handle other attributes
         if (isset($rule['attrs'])) {
-            return array_merge($attributes, $rule['attrs']);
+            return array_merge($attributes, Value::array($rule['attrs']));
         }
 
         return $attributes;

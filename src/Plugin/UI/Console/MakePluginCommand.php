@@ -13,8 +13,10 @@ use Illuminate\Filesystem\Filesystem;
 use Pollora\Console\Concerns\PromptsForMissingOption;
 use Pollora\Console\Concerns\ReplacesExistingDirectory;
 use Pollora\Console\Contracts\PromptsForMissingOption as PromptsForMissingOptionContract;
+use Pollora\Console\Support\ConsoleInput;
 use Pollora\Modules\Infrastructure\Services\ModuleScaffolderService;
 use Pollora\Plugin\Domain\Models\PluginMetadata;
+use Pollora\Support\Domain\Value;
 use Pollora\Support\NpmRunner;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
@@ -85,7 +87,7 @@ class MakePluginCommand extends Command implements PromptsForMissingInput, Promp
      */
     public function handle(): int
     {
-        $this->plugin = $this->makePlugin($this->argument('name'));
+        $this->plugin = $this->makePlugin(ConsoleInput::string($this->argument('name')));
 
         if (! $this->validatePluginName() || ! $this->canGeneratePlugin()) {
             return self::FAILURE;
@@ -99,7 +101,7 @@ class MakePluginCommand extends Command implements PromptsForMissingInput, Promp
             basePath: $this->getPluginsPath(),
             targetPath: $this->plugin->getBasePath(),
             replacements: $this->getReplacements(),
-            version: $this->option('repo-version'),
+            version: ConsoleInput::nullableString($this->option('repo-version')),
             output: $this->getOutput(),
             fileFilter: fn (object $item): bool => ! $this->shouldExcludeAssetFile($item),
             removeDirs: ['bin'],
@@ -122,7 +124,7 @@ class MakePluginCommand extends Command implements PromptsForMissingInput, Promp
      */
     protected function validatePluginName(): bool
     {
-        $message = $this->validateNameFormat($this->argument('name'));
+        $message = $this->validateNameFormat(ConsoleInput::string($this->argument('name')));
         if ($message !== null) {
             $this->error($message);
 
@@ -231,18 +233,18 @@ class MakePluginCommand extends Command implements PromptsForMissingInput, Promp
      */
     protected function shouldExcludeAssetFile(object $item): bool
     {
-        if ($this->shouldIncludeAssets()) {
+        if ($this->shouldIncludeAssets() || ! method_exists($item, 'getRelativePathname')) {
             return false;
         }
 
-        $relativePath = $item->getRelativePathname();
+        $relativePath = Value::string($item->getRelativePathname());
 
         foreach ($this->assetFilesToExclude as $excludePattern) {
             if (str_ends_with($excludePattern, '/')) {
-                if (str_starts_with((string) $relativePath, $excludePattern)) {
+                if (str_starts_with($relativePath, $excludePattern)) {
                     return true;
                 }
-            } elseif ($relativePath === $excludePattern || str_ends_with((string) $relativePath, '/'.$excludePattern)) {
+            } elseif ($relativePath === $excludePattern || str_ends_with($relativePath, '/'.$excludePattern)) {
                 return true;
             }
         }
@@ -301,6 +303,8 @@ class MakePluginCommand extends Command implements PromptsForMissingInput, Promp
 
     /**
      * Get placeholder replacements for scaffolding.
+     *
+     * @return array<string, string>
      */
     protected function getReplacements(): array
     {
@@ -312,11 +316,11 @@ class MakePluginCommand extends Command implements PromptsForMissingInput, Promp
             '%plugin_function_name%' => $functionName,
             '%PLUGIN_FUNCTION_NAME%' => strtoupper($functionName),
             '%PLUGIN_NAME%' => strtoupper($functionName),
-            '%plugin_author%' => $this->option('plugin-author'),
-            '%plugin_author_uri%' => $this->option('plugin-author-uri'),
-            '%plugin_uri%' => $this->option('plugin-uri'),
-            '%plugin_description%' => $this->option('plugin-description'),
-            '%plugin_version%' => $this->option('plugin-version'),
+            '%plugin_author%' => ConsoleInput::string($this->option('plugin-author')),
+            '%plugin_author_uri%' => ConsoleInput::string($this->option('plugin-author-uri')),
+            '%plugin_uri%' => ConsoleInput::string($this->option('plugin-uri')),
+            '%plugin_description%' => ConsoleInput::string($this->option('plugin-description')),
+            '%plugin_version%' => ConsoleInput::string($this->option('plugin-version')),
             '%plugin_namespace%' => $this->plugin->getPluginNamespace(),
             '%plugin_slug%' => $this->plugin->getSlug(),
             '%plugin_basename%' => $this->plugin->getBasename(),
@@ -342,6 +346,8 @@ class MakePluginCommand extends Command implements PromptsForMissingInput, Promp
 
     /**
      * Prompt for missing options using the returned questions.
+     *
+     * @return array<string, mixed>
      */
     protected function promptForMissingOptionsUsing(): array
     {
@@ -405,8 +411,10 @@ class MakePluginCommand extends Command implements PromptsForMissingInput, Promp
      */
     protected function promptForRepository(): ?string
     {
-        if ($this->option('repository')) {
-            return $this->option('repository');
+        $repository = ConsoleInput::nullableString($this->option('repository'));
+
+        if ($repository) {
+            return $repository;
         }
 
         $useRepository = select(
@@ -427,7 +435,7 @@ class MakePluginCommand extends Command implements PromptsForMissingInput, Promp
                         return 'Repository is required';
                     }
 
-                    if (! str_contains($value, '/')) {
+                    if (! str_contains(Value::string($value), '/')) {
                         return 'Repository must be in owner/repo format';
                     }
 
@@ -515,6 +523,6 @@ class MakePluginCommand extends Command implements PromptsForMissingInput, Promp
             return WP_PLUGIN_DIR;
         }
 
-        return $this->config->get('plugin.path', public_path('content/plugins'));
+        return Value::string($this->config->get('plugin.path', public_path('content/plugins')), public_path('content/plugins'));
     }
 }

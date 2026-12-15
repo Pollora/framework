@@ -8,6 +8,7 @@ use Illuminate\Contracts\Config\Repository;
 use Pollora\Schedule\Event;
 use Pollora\Schedule\Schedule;
 use Pollora\Schedule\Support\CronIndex;
+use Pollora\Support\Domain\Value;
 
 /**
  * Where the site's scheduled events are, against where the configuration says they should be.
@@ -84,7 +85,7 @@ final readonly class ScheduleStatus
      */
     public function lateAfter(): int
     {
-        return max(60, (int) $this->config->get('schedule.laravel.late_after', 600));
+        return max(60, Value::int($this->config->get('schedule.laravel.late_after', 600), 600));
     }
 
     /**

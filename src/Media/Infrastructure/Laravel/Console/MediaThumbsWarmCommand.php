@@ -8,6 +8,7 @@ use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 use InvalidArgumentException;
+use Pollora\Console\Support\ConsoleInput;
 use Pollora\Media\Domain\Contracts\MediaStorage;
 use Pollora\Media\Infrastructure\WordPress\SizeWarmer;
 use Pollora\Media\Infrastructure\WordPress\WordPressMedia;
@@ -29,8 +30,8 @@ class MediaThumbsWarmCommand extends Command
 
         try {
             $report = (new SizeWarmer($media->declaredSizes(), $storage))->warm(
-                $this->option('size') ?: null,
-                $this->option('since') ?: null,
+                ConsoleInput::nullableString($this->option('size')) ?: null,
+                ConsoleInput::nullableString($this->option('since')) ?: null,
             );
         } catch (InvalidArgumentException $invalidArgumentException) {
             $this->components->error($invalidArgumentException->getMessage());

@@ -29,7 +29,7 @@ class ThemeCollection
     /**
      * Create a collection from the given items.
      *
-     * @param  array  $items  Items to collect
+     * @param  array<string, mixed>  $items  Items to collect
      * @return CollectionInterface Framework-agnostic collection
      *
      * @throws ThemeSetupException If the collection factory is not set

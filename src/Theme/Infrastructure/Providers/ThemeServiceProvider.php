@@ -4,24 +4,34 @@ declare(strict_types=1);
 
 namespace Pollora\Theme\Infrastructure\Providers;
 
+use Illuminate\Contracts\Container\Container;
 use Illuminate\Contracts\Debug\ExceptionHandler;
+use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Http\Request;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Translation\Translator;
+use Illuminate\View\Factory;
 use Pollora\Collection\Domain\Contracts\CollectionFactoryInterface;
 use Pollora\Collection\Infrastructure\Providers\CollectionServiceProvider;
 use Pollora\Config\Domain\Contracts\ConfigRepositoryInterface;
 use Pollora\Config\Infrastructure\Providers\ConfigServiceProvider;
 use Pollora\Hook\Domain\Contract\Action;
 use Pollora\Hook\Domain\Contract\Filter;
+use Pollora\Modules\Domain\Contracts\ModuleRepositoryInterface;
 use Pollora\Modules\Infrastructure\Providers\ModuleServiceProvider;
+use Pollora\Support\Domain\Value;
 use Pollora\Theme\Application\Services\ThemeManager;
 use Pollora\Theme\Application\Services\ThemeRegistrar;
 use Pollora\Theme\Domain\Contracts\ContainerInterface;
 use Pollora\Theme\Domain\Contracts\ContentUrlResolverInterface;
+use Pollora\Theme\Domain\Contracts\ThemeAssetSetupInterface;
 use Pollora\Theme\Domain\Contracts\ThemeAssetUrlResolverInterface;
+use Pollora\Theme\Domain\Contracts\ThemeComponentSetupInterface;
+use Pollora\Theme\Domain\Contracts\ThemeConfigurationLoaderInterface;
 use Pollora\Theme\Domain\Contracts\ThemeFeatureRegistrarInterface;
 use Pollora\Theme\Domain\Contracts\ThemeJsonResolverInterface;
 use Pollora\Theme\Domain\Contracts\ThemeRegistrarInterface;
+use Pollora\Theme\Domain\Contracts\ThemeRouteLoaderInterface;
 use Pollora\Theme\Domain\Contracts\ThemeService;
 use Pollora\Theme\Domain\Contracts\WordPressThemeInterface;
 use Pollora\Theme\Domain\Support\ThemeCollection;
@@ -30,6 +40,10 @@ use Pollora\Theme\Infrastructure\Adapters\DomainContainerAdapter;
 use Pollora\Theme\Infrastructure\Models\LaravelThemeModule;
 use Pollora\Theme\Infrastructure\Repositories\ThemeRepository;
 use Pollora\Theme\Infrastructure\Services\EditorStyleResolver;
+use Pollora\Theme\Infrastructure\Services\ModuleThemeAssetSetup;
+use Pollora\Theme\Infrastructure\Services\ModuleThemeComponentSetup;
+use Pollora\Theme\Infrastructure\Services\ModuleThemeConfigurationLoader;
+use Pollora\Theme\Infrastructure\Services\ModuleThemeRouteLoader;
 use Pollora\Theme\Infrastructure\Services\ThemeAssetFileResolver;
 use Pollora\Theme\Infrastructure\Services\ThemeAutoloader;
 use Pollora\Theme\Infrastructure\Services\ThemeJsonResolver;
@@ -236,25 +250,39 @@ class ThemeServiceProvider extends ServiceProvider
     private function registerCoreServices(): void
     {
         // Domain container adapter - bridges domain and Laravel container
-        $this->app->singleton(ContainerInterface::class, fn ($app): ContainerInterface => $this->createDomainContainer($app));
+        $this->app->singleton(ContainerInterface::class, fn (Container $app): ContainerInterface => $this->createDomainContainer($app));
 
         // Theme registrar for self-registration pattern
-        $this->app->singleton(ThemeRegistrarInterface::class, fn ($app): ThemeRegistrar => new ThemeRegistrar(
+        $this->app->singleton(ThemeRegistrarInterface::class, fn (Container $app): ThemeRegistrar => new ThemeRegistrar(
             $app->make(ContainerInterface::class),
             $app->make(WordPressThemeParser::class)
         ));
+
+        // Ports the registrar and the manager reach the module services through
+        $this->app->singleton(ThemeAssetSetupInterface::class, ModuleThemeAssetSetup::class);
+        $this->app->singleton(ThemeComponentSetupInterface::class, ModuleThemeComponentSetup::class);
+        $this->app->singleton(ThemeConfigurationLoaderInterface::class, ModuleThemeConfigurationLoader::class);
+        $this->app->singleton(ThemeRouteLoaderInterface::class, ModuleThemeRouteLoader::class);
 
         // Theme autoloader service
         $this->app->singleton(ThemeAutoloader::class);
 
         // Main theme service - implements domain interface
-        $this->app->singleton(ThemeService::class, fn ($app): ThemeManager => new ThemeManager(
-            $app,
-            $app->get('view')->getFinder(),
-            $app->make('translator')->getLoader(),
-            $app->bound('theme.repository') ? $app->make('theme.repository') : null,
-            $app->make(ThemeRegistrarInterface::class)
-        ));
+        $this->app->singleton(function (Container $app): ThemeService {
+            /** @var Factory $views The core view factory */
+            $views = $app->get('view');
+            /** @var Translator $translator The core translator */
+            $translator = $app->make('translator');
+            $repository = $app->bound('theme.repository') ? $app->make('theme.repository') : null;
+
+            return new ThemeManager(
+                $app,
+                $views->getFinder(),
+                $translator->getLoader(),
+                $repository instanceof ModuleRepositoryInterface ? $repository : null,
+                $app->make(ThemeRegistrarInterface::class)
+            );
+        });
     }
 
     /**
@@ -276,17 +304,17 @@ class ThemeServiceProvider extends ServiceProvider
         $this->app->singleton(WordPressThemeParser::class);
 
         // Theme JSON resolver - reads built theme.json from Vite output
-        $this->app->singleton(ThemeJsonResolverInterface::class, fn ($app): ThemeJsonResolver => new ThemeJsonResolver(
-            $app->make('path.public')
+        $this->app->singleton(ThemeJsonResolverInterface::class, fn (Container $app): ThemeJsonResolver => new ThemeJsonResolver(
+            Value::string($app->make('path.public'))
         ));
 
         // Editor styles - reads the theme's built stylesheets from Vite output
-        $this->app->singleton(EditorStyleResolver::class, fn ($app): EditorStyleResolver => new EditorStyleResolver(
-            $app->make('path.public')
+        $this->app->singleton(EditorStyleResolver::class, fn (Container $app): EditorStyleResolver => new EditorStyleResolver(
+            Value::string($app->make('path.public'))
         ));
 
         // Deprecated theme repository - kept for backward compatibility only
-        $this->app->singleton('theme.repository', fn ($app): ThemeRepository => new ThemeRepository(
+        $this->app->singleton('theme.repository', fn (\Illuminate\Container\Container $app): ThemeRepository => new ThemeRepository(
             $app,
             $app->make(WordPressThemeParser::class),
             $app->make(CollectionFactoryInterface::class)
@@ -301,7 +329,7 @@ class ThemeServiceProvider extends ServiceProvider
     private function registerBackwardCompatibility(): void
     {
         // Legacy service alias
-        $this->app->singleton('theme', fn ($app) => $app->make(ThemeService::class));
+        $this->app->singleton('theme', fn (Container $app) => $app->make(ThemeService::class));
 
         // Legacy class aliases for backward compatibility
         if (! class_exists('Pollora\\Modules\\Domain\\Models\\LaravelThemeModule')) {
@@ -338,12 +366,12 @@ class ThemeServiceProvider extends ServiceProvider
      * Normalizes theme roots by fixing invalid paths and updates
      * the transient only when necessary.
      *
-     * @param  array|bool  $roots  Theme roots array from WordPress
-     * @return array Normalized theme roots
+     * @param  array<mixed>|bool  $roots  Theme roots array from WordPress
+     * @return array<mixed> Normalized theme roots
      */
     private function handleThemeRootsTransient(array|bool $roots): array|bool
     {
-        if (! $roots) {
+        if (! is_array($roots) || $roots === []) {
             return $roots;
         }
 
@@ -359,15 +387,15 @@ class ThemeServiceProvider extends ServiceProvider
     /**
      * Normalize theme roots by fixing invalid paths.
      *
-     * @param  array  $roots  Theme roots array from WordPress
-     * @return array Normalized theme roots
+     * @param  array<mixed>  $roots  Theme roots array from WordPress
+     * @return array<mixed> Normalized theme roots
      */
     private function normalizeThemeRoots(array $roots): array
     {
         $normalizedRoots = [];
 
         foreach ($roots as $themeSlug => $themePath) {
-            $normalizedRoots[$themeSlug] = $this->resolveThemePath($themePath);
+            $normalizedRoots[$themeSlug] = $this->resolveThemePath(Value::string($themePath));
         }
 
         return $normalizedRoots;
@@ -570,10 +598,10 @@ class ThemeServiceProvider extends ServiceProvider
     private function registerCommands(): void
     {
         $commands = [
-            'theme.generator' => fn ($app): MakeThemeCommand => new MakeThemeCommand($app->make('config'), $app->make('files')),
-            'theme.remover' => fn ($app): RemoveThemeCommand => new RemoveThemeCommand($app->make('config'), $app->make('files')),
-            'theme.status' => fn ($app): ThemeStatusCommand => new ThemeStatusCommand,
-            'theme.activator' => fn ($app): ThemeActivateCommand => new ThemeActivateCommand,
+            'theme.generator' => fn (Container $app): MakeThemeCommand => new MakeThemeCommand($app->make('config'), $app->make('files')),
+            'theme.remover' => fn (Container $app): RemoveThemeCommand => new RemoveThemeCommand($app->make('config'), $app->make('files')),
+            'theme.status' => fn (Container $app): ThemeStatusCommand => new ThemeStatusCommand,
+            'theme.activator' => fn (Container $app): ThemeActivateCommand => new ThemeActivateCommand,
         ];
 
         foreach ($commands as $name => $factory) {
@@ -589,11 +617,12 @@ class ThemeServiceProvider extends ServiceProvider
      * Factory method to create the adapter that bridges the domain
      * container interface with Laravel's container implementation.
      *
-     * @param  mixed  $app  Laravel application container
+     * @param  Container  $app  Laravel application container
      * @return ContainerInterface Domain container adapter instance
      */
-    private function createDomainContainer($app): ContainerInterface
+    private function createDomainContainer(Container $app): ContainerInterface
     {
+        /** @var Application $app The container of a service provider is the application */
         return new DomainContainerAdapter($app);
     }
 }

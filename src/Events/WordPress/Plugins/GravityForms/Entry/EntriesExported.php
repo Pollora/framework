@@ -19,10 +19,10 @@ class EntriesExported extends GravityFormsEvent
     /**
      * Constructor.
      *
-     * @param  array  $form  The form the entries come from
+     * @param  array<string, mixed>  $form  The form the entries come from
      * @param  string  $startDate  The start date of the export
      * @param  string  $endDate  The end date of the export
-     * @param  array|string  $fields  The exported fields
+     * @param  array<string, mixed>|string  $fields  The exported fields
      * @param  string  $exportId  The unique ID of the export
      */
     public function __construct(

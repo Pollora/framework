@@ -6,6 +6,7 @@ namespace Pollora\Modules\Infrastructure\Activation;
 
 use Pollora\Modules\Domain\Contracts\ModuleStateConnector;
 use Pollora\Modules\Domain\Exceptions\ModuleStateException;
+use Pollora\Support\Domain\Value;
 
 /**
  * States in modules_statuses.json, in nwidart/laravel-modules' own format: the
@@ -33,7 +34,7 @@ class JsonStateConnector implements ModuleStateConnector
 
         $decoded = is_file($this->path) ? json_decode((string) file_get_contents($this->path), true) : [];
 
-        return $this->states = array_map(fn (mixed $state): bool => (bool) $state, is_array($decoded) ? $decoded : []);
+        return $this->states = array_map(fn (mixed $state): bool => (bool) $state, Value::map($decoded));
     }
 
     public function set(string $module, bool $enabled): void

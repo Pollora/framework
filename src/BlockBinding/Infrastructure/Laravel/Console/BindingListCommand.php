@@ -9,6 +9,7 @@ use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 use Pollora\BlockBinding\Application\Services\BindingSourceRegistry;
 use Pollora\BlockBinding\Infrastructure\Services\BindingEditorData;
+use Pollora\Support\Domain\Value;
 
 /**
  * Lists the Pollora binding sources, what each one offers (fields, meta,
@@ -79,15 +80,17 @@ class BindingListCommand extends Command
      */
     private function offers(array $offer): array
     {
-        $fields = $offer['fields'] ?? [];
+        $fields = Value::array($offer['fields'] ?? []);
         $groups = ($offer['kind'] ?? null) === 'meta' ? $fields : ['' => $fields];
         $lines = [];
 
         foreach ($groups as $subtype => $items) {
-            foreach ($items as $item) {
+            foreach (Value::array($items) as $item) {
+                $item = Value::array($item);
+                $args = Value::array($item['args'] ?? []);
                 $line = [
-                    'args' => implode(', ', array_map(static fn (string $name, string $value): string => sprintf('%s: %s', $name, $value), array_keys($item['args']), $item['args'])),
-                    'label' => $item['label'],
+                    'args' => implode(', ', array_map(static fn (int|string $name, mixed $value): string => sprintf('%s: %s', $name, is_scalar($value) ? $value : get_debug_type($value)), array_keys($args), $args)),
+                    'label' => Value::string($item['label'] ?? ''),
                     'for' => (string) $subtype,
                 ];
 
@@ -118,7 +121,7 @@ class BindingListCommand extends Command
             $attributes = \get_block_bindings_supported_attributes($name);
 
             if ($attributes !== []) {
-                $blocks[$name] = array_values($attributes);
+                $blocks[Value::string($name)] = Value::stringList($attributes);
             }
         }
 

@@ -9,6 +9,7 @@ use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 use Pollora\Role\Application\Services\RoleRegistry;
 use Pollora\Role\Domain\Contracts\RoleUsageInterface;
+use Pollora\Support\Domain\Value;
 
 /**
  * Lists the roles WordPress has, as the code makes them: where each comes
@@ -50,7 +51,7 @@ class RoleListCommand extends Command
                     isset($modified[$slug]) => 'stored, modified by '.implode(', ', $modified[$slug]),
                     default => 'stored',
                 },
-                'capabilities' => count(array_filter($role['capabilities'] ?? [])),
+                'capabilities' => count(array_filter(Value::array($role['capabilities'] ?? []))),
                 'users' => $users[$slug] ?? 0,
             ];
         }

@@ -193,6 +193,7 @@ describe('Bootstrap in a network', function (): void {
     })->with([
         'no path' => ['', '', 'https://multi.test/'],
         'network admin' => ['', 'wp-admin/network/', 'https://multi.test/cms/wp-admin/network/'],
+        'path with a leading slash' => ['', '/wp-admin/network/', 'https://multi.test/cms/wp-admin/network/'],
         'unsafe characters dropped' => ['', 'wp-login.php?x=<b>', 'https://multi.test/cms/wp-login.phpxb'],
     ]);
 

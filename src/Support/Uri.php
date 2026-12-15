@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Pollora\Support;
 
+use Pollora\Support\Domain\Value;
+
 /**
  * Utility class for URI manipulation.
  *
@@ -43,17 +45,17 @@ class Uri
     /**
      * Rebuilds a URL from its components.
      *
-     * @param  array  $parts  The URL components (scheme, host, port, path, query, fragment)
+     * @param  array<mixed>  $parts  The URL components (scheme, host, port, path, query, fragment)
      * @return string The rebuilt URL
      */
     protected function buildUrl(array $parts): string
     {
-        $scheme = $parts['scheme'] ?? '';
-        $host = $parts['host'] ?? '';
-        $port = isset($parts['port']) ? ':'.$parts['port'] : '';
-        $path = $parts['path'] ?? '';
-        $query = isset($parts['query']) ? '?'.$parts['query'] : '';
-        $fragment = isset($parts['fragment']) ? '#'.$parts['fragment'] : '';
+        $scheme = Value::string($parts['scheme'] ?? '');
+        $host = Value::string($parts['host'] ?? '');
+        $port = isset($parts['port']) ? ':'.Value::string($parts['port']) : '';
+        $path = Value::string($parts['path'] ?? '');
+        $query = isset($parts['query']) ? '?'.Value::string($parts['query']) : '';
+        $fragment = isset($parts['fragment']) ? '#'.Value::string($parts['fragment']) : '';
 
         return $scheme
             ? sprintf('%s://%s%s%s%s%s', $scheme, $host, $port, $path, $query, $fragment)

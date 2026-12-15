@@ -148,6 +148,24 @@ describe('UserEventDispatcher', function (): void {
             ->and($this->log[0]->roles)->toBe(['Editor role', 'Author role']);
     });
 
+    it('reports a deleted user whose role no longer exists with the slug of that role', function (): void {
+        $user = new FakeUser(7, ['editor', 'retired-role']);
+        Functions\when('get_user_by')->justReturn($user);
+        Functions\when('wp_roles')->justReturn(new class
+        {
+            public function get_role(string $role): ?stdClass
+            {
+                return $role === 'editor' ? (object) ['name' => 'Editor'] : null;
+            }
+        });
+
+        $this->dispatcher->handleDeleteUser(7);
+        $this->dispatcher->handleDeletedUser(7);
+
+        expect($this->log)->toHaveCount(1)
+            ->and($this->log[0]->roles)->toBe(['Editor', 'retired-role']);
+    });
+
     it('reports a deletion only once', function (): void {
         Functions\when('wp_roles')->justReturn(new class
         {

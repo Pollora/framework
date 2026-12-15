@@ -17,7 +17,7 @@ class EntryReadUpdated extends EntryEvent
     /**
      * Constructor.
      *
-     * @param  array  $entry  The entry data
+     * @param  array<string, mixed>  $entry  The entry data
      * @param  bool  $isRead  Whether the entry is now read
      * @param  bool  $wasRead  Whether the entry was read before
      */

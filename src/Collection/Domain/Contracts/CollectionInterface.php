@@ -8,11 +8,16 @@ namespace Pollora\Collection\Domain\Contracts;
  * Generic collection interface without framework dependencies.
  *
  * Defines basic collection operations that any collection implementation should support.
+ *
+ * @extends \ArrayAccess<array-key, mixed>
+ * @extends \IteratorAggregate<array-key, mixed>
  */
 interface CollectionInterface extends \ArrayAccess, \Countable, \IteratorAggregate
 {
     /**
      * Get all items in the collection.
+     *
+     * @return array<mixed>
      */
     public function all(): array;
 
@@ -38,6 +43,8 @@ interface CollectionInterface extends \ArrayAccess, \Countable, \IteratorAggrega
 
     /**
      * Merge the collection with the given items.
+     *
+     * @param  array<string, mixed>  $items
      */
     public function merge(array $items): self;
 }

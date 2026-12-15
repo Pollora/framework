@@ -12,6 +12,7 @@ use Illuminate\Support\Str;
 use Pollora\Hook\Domain\Contract\Action;
 use Pollora\Plugin\Domain\Models\PluginModule;
 use Pollora\Plugin\Infrastructure\Services\PluginAutoloader;
+use Pollora\Support\Domain\Value;
 
 /**
  * Laravel-specific plugin module implementation.
@@ -24,6 +25,8 @@ class LaravelPluginModule extends PluginModule
 {
     /**
      * Configurations that are delayed until WordPress is ready for translations.
+     *
+     * @var array<mixed>
      */
     protected array $delayedConfigs = [];
 
@@ -51,10 +54,28 @@ class LaravelPluginModule extends PluginModule
     {
         // Check if we are running on a Laravel Vapor managed instance
         if (! is_null(config('vapor.maintenance_mode', Env::get('VAPOR_MAINTENANCE_MODE')))) {
-            return Str::replaceLast('config.php', $this->getSnakeName().'_plugin.php', $this->app->getCachedConfigPath());
+            return Str::replaceLast('config.php', $this->getSnakeName().'_plugin.php', $this->cachePath(vapor: true));
         }
 
-        return Str::replaceLast('services.php', $this->getSnakeName().'_plugin.php', $this->app->getCachedServicesPath());
+        return Str::replaceLast('services.php', $this->getSnakeName().'_plugin.php', $this->cachePath(vapor: false));
+    }
+
+    /**
+     * Where the application caches its configuration ($vapor) or its services
+     * manifest. Only the application knows: any container that answers
+     * getCachedConfigPath() and getCachedServicesPath() as it does is accepted.
+     *
+     * @throws \LogicException When the plugin was built with a container that does not know
+     */
+    private function cachePath(bool $vapor): string
+    {
+        $app = $this->app;
+
+        if (! method_exists($app, 'getCachedConfigPath') || ! method_exists($app, 'getCachedServicesPath')) {
+            throw new \LogicException(sprintf('The cached services path of the %s "%s" needs the Laravel application, %s given.', 'plugin', $this->getName(), $app::class));
+        }
+
+        return Value::string($vapor ? $app->getCachedConfigPath() : $app->getCachedServicesPath());
     }
 
     /**
@@ -137,7 +158,7 @@ class LaravelPluginModule extends PluginModule
             return;
         }
 
-        $configFiles = glob($configPath.'/*.php');
+        $configFiles = glob($configPath.'/*.php') ?: [];
         $translationDependentConfigs = ['admin-menu.php', 'settings.php'];
 
         foreach ($configFiles as $configFile) {
@@ -176,31 +197,31 @@ class LaravelPluginModule extends PluginModule
     /**
      * Get plugin service providers.
      *
-     * @return array Service providers array
+     * @return array<int, string> Service providers array
      */
     public function getProviders(): array
     {
-        return $this->get('providers', []);
+        return Value::stringList($this->get('providers', []));
     }
 
     /**
      * Get plugin aliases.
      *
-     * @return array Aliases array
+     * @return array<string, string> Aliases array
      */
     public function getAliases(): array
     {
-        return $this->get('aliases', []);
+        return Value::stringMap($this->get('aliases', []));
     }
 
     /**
      * Get plugin files to load.
      *
-     * @return array Files array
+     * @return array<int, string> Files array
      */
     public function getFiles(): array
     {
-        return $this->get('files', []);
+        return Value::stringList($this->get('files', []));
     }
 
     /**
@@ -282,7 +303,7 @@ class LaravelPluginModule extends PluginModule
     {
         $migrationsPath = $this->getMigrationsPath();
 
-        return is_dir($migrationsPath) && count(glob($migrationsPath.'/*.php')) > 0;
+        return is_dir($migrationsPath) && (glob($migrationsPath.'/*.php') ?: []) !== [];
     }
 
     /**

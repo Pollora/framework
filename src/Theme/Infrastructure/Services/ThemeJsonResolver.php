@@ -19,7 +19,7 @@ class ThemeJsonResolver implements ThemeJsonResolverInterface
     /**
      * In-memory cache of resolved theme.json data, keyed by theme slug.
      *
-     * @var array<string, array|null>
+     * @var array<string, array<mixed>|null>
      */
     private array $cache = [];
 
@@ -29,6 +29,8 @@ class ThemeJsonResolver implements ThemeJsonResolverInterface
 
     /**
      * {@inheritDoc}
+     *
+     * @return array<mixed>
      */
     public function resolve(string $themeSlug): ?array
     {

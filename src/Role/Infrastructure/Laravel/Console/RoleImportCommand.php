@@ -7,9 +7,11 @@ namespace Pollora\Role\Infrastructure\Laravel\Console;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Support\Str;
 use Pollora\Console\AbstractGeneratorCommand;
+use Pollora\Console\Support\ConsoleInput;
 use Pollora\Role\Application\Services\RoleDefinitionBuilder;
 use Pollora\Role\Application\Services\RoleRegistry;
 use Pollora\Role\Domain\Contracts\RoleStoreInterface;
+use Pollora\Support\Domain\Value;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
@@ -37,7 +39,7 @@ class RoleImportCommand extends AbstractGeneratorCommand
 
     public function handle(): ?bool
     {
-        $slug = (string) $this->argument('role');
+        $slug = ConsoleInput::string($this->argument('role'));
         $stored = $this->laravel->make(RoleStoreInterface::class)->storedRoles();
         $inherits = $this->option('inherits');
         $inherits = is_string($inherits) && $inherits !== '' ? $inherits : null;
@@ -63,7 +65,7 @@ class RoleImportCommand extends AbstractGeneratorCommand
 
         $this->import = [
             'slug' => $slug,
-            'label' => (string) ($stored[$slug]['name'] ?? Str::headline($slug)),
+            'label' => Value::string($stored[$slug]['name'] ?? Str::headline($slug)),
             'inherits' => $inherits,
             'grants' => array_values(array_diff($granted, $parent)),
             'without' => array_values(array_diff($parent, $granted)),
@@ -95,7 +97,7 @@ class RoleImportCommand extends AbstractGeneratorCommand
     {
         $class = $this->option('class');
 
-        return is_string($class) && $class !== '' ? $class : Str::studly((string) $this->argument('role'));
+        return is_string($class) && $class !== '' ? $class : Str::studly(ConsoleInput::string($this->argument('role')));
     }
 
     protected function getArguments(): array

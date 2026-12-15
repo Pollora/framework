@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Brain\Monkey\Functions;
 use Pollora\Auth\WordPressGuard;
+use Pollora\Auth\WordPressUserProvider;
 use Pollora\Models\User;
 
 if (! class_exists('WP_User')) {
@@ -99,5 +100,33 @@ describe('WordPressGuard with a user table', function (): void {
             ->and($this->cookies)->toBe([[7, true]])
             ->and($this->actions)->toBe(['wp_login'])
             ->and($this->current)->toBe([7]);
+    });
+
+    it('logs nobody in when WordPress accepts a user the user table does not have', function (): void {
+        Functions\when('wp_authenticate')->justReturn((object) ['ID' => 99]);
+
+        expect($this->guard->attempt(['username' => 'ghost', 'password' => 'secret']))->toBeFalse()
+            ->and($this->cookies)->toBe([])
+            ->and($this->actions)->toBe([])
+            ->and($this->current)->toBe([]);
+    });
+
+    it('accepts nobody once when WordPress accepts a user the user table does not have', function (): void {
+        Functions\when('wp_authenticate')->justReturn((object) ['ID' => 99]);
+
+        expect($this->guard->once(['username' => 'ghost', 'password' => 'secret']))->toBeFalse()
+            ->and($this->current)->toBe([]);
+    });
+});
+
+describe('WordPressUserProvider with a user table', function (): void {
+    it('returns the user WordPress accepts the credentials of', function (): void {
+        Functions\expect('wp_authenticate')->once()->with('ada', 'secret')->andReturn((object) ['ID' => 7]);
+
+        $user = (new WordPressUserProvider)->retrieveByCredentials(['username' => 'ada', 'password' => 'secret']);
+
+        expect($user)->toBeInstanceOf(User::class)
+            ->and($user->ID)->toBe(7)
+            ->and($user->user_login)->toBe('ada');
     });
 });

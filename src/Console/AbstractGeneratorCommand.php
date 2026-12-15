@@ -14,6 +14,7 @@ use Pollora\Foundation\Console\Commands\Concerns\HasPathSupport;
 use Pollora\Foundation\Console\Commands\Concerns\HasPluginSupport;
 use Pollora\Foundation\Console\Commands\Concerns\HasThemeSupport;
 use Pollora\Foundation\Console\Commands\Concerns\ResolvesLocation;
+use Pollora\Support\Domain\Value;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
 
@@ -106,7 +107,7 @@ abstract class AbstractGeneratorCommand extends GeneratorCommand
         try {
             $result = $this->laravel->call($this->handle(...));
 
-            return $result === false ? self::FAILURE : (int) $result;
+            return $result === false ? self::FAILURE : Value::int($result);
         } catch (ManuallyFailedException $manuallyFailedException) {
             $this->components->error($manuallyFailedException->getMessage());
 

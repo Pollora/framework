@@ -10,6 +10,7 @@ use Illuminate\Foundation\Application;
 use Illuminate\Support\Env;
 use Illuminate\Support\Str;
 use Pollora\Hook\Domain\Contract\Action;
+use Pollora\Support\Domain\Value;
 use Pollora\Theme\Domain\Models\ThemeModule;
 use Pollora\Theme\Infrastructure\Services\ThemeAutoloader;
 
@@ -17,6 +18,8 @@ class LaravelThemeModule extends ThemeModule
 {
     /**
      * Configurations that are delayed until WordPress is ready for translations.
+     *
+     * @var array<mixed>
      */
     protected array $delayedConfigs = [];
 
@@ -38,10 +41,28 @@ class LaravelThemeModule extends ThemeModule
     {
         // Check if we are running on a Laravel Vapor managed instance
         if (! is_null(config('vapor.maintenance_mode', Env::get('VAPOR_MAINTENANCE_MODE')))) {
-            return Str::replaceLast('config.php', $this->getSnakeName().'_theme.php', $this->app->getCachedConfigPath());
+            return Str::replaceLast('config.php', $this->getSnakeName().'_theme.php', $this->cachePath(vapor: true));
         }
 
-        return Str::replaceLast('services.php', $this->getSnakeName().'_theme.php', $this->app->getCachedServicesPath());
+        return Str::replaceLast('services.php', $this->getSnakeName().'_theme.php', $this->cachePath(vapor: false));
+    }
+
+    /**
+     * Where the application caches its configuration ($vapor) or its services
+     * manifest. Only the application knows: any container that answers
+     * getCachedConfigPath() and getCachedServicesPath() as it does is accepted.
+     *
+     * @throws \LogicException When the theme was built with a container that does not know
+     */
+    private function cachePath(bool $vapor): string
+    {
+        $app = $this->app;
+
+        if (! method_exists($app, 'getCachedConfigPath') || ! method_exists($app, 'getCachedServicesPath')) {
+            throw new \LogicException(sprintf('The cached services path of the %s "%s" needs the Laravel application, %s given.', 'theme', $this->getName(), $app::class));
+        }
+
+        return Value::string($vapor ? $app->getCachedConfigPath() : $app->getCachedServicesPath());
     }
 
     /**
@@ -124,7 +145,7 @@ class LaravelThemeModule extends ThemeModule
             return;
         }
 
-        $configFiles = glob($configPath.'/*.php');
+        $configFiles = glob($configPath.'/*.php') ?: [];
 
         $translationDependentConfigs = ['login.php', 'menus.php', 'sidebars.php', 'templates.php'];
 
@@ -167,26 +188,32 @@ class LaravelThemeModule extends ThemeModule
 
     /**
      * Get theme service providers.
+     *
+     * @return array<int, string>
      */
     public function getProviders(): array
     {
-        return $this->get('providers', []);
+        return Value::stringList($this->get('providers', []));
     }
 
     /**
      * Get theme aliases.
+     *
+     * @return array<string, string> Class by alias
      */
     public function getAliases(): array
     {
-        return $this->get('aliases', []);
+        return Value::stringMap($this->get('aliases', []));
     }
 
     /**
      * Get theme files to load.
+     *
+     * @return array<int, string>
      */
     public function getFiles(): array
     {
-        return $this->get('files', []);
+        return Value::stringList($this->get('files', []));
     }
 
     /**
@@ -252,7 +279,7 @@ class LaravelThemeModule extends ThemeModule
     {
         $migrationsPath = $this->getMigrationsPath();
 
-        return is_dir($migrationsPath) && count(glob($migrationsPath.'/*.php')) > 0;
+        return is_dir($migrationsPath) && (glob($migrationsPath.'/*.php') ?: []) !== [];
     }
 
     /**

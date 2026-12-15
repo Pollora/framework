@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Pollora\Theme\Infrastructure\Services;
 
+use Pollora\Support\Domain\Value;
+
 /**
  * Resolves a theme's compiled stylesheets so the block editor can show what
  * the front end shows.
@@ -92,7 +94,7 @@ class EditorStyleResolver
                 continue;
             }
 
-            foreach ($chunk['css'] ?? [] as $file) {
+            foreach (Value::array($chunk['css'] ?? []) as $file) {
                 if (is_string($file) && $file !== '') {
                     $styles[$buildPath.'/'.$file] = true;
                 }

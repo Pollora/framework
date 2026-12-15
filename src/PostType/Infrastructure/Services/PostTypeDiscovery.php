@@ -19,6 +19,7 @@ use Pollora\Discovery\Domain\Services\IsDiscovery;
 use Pollora\Entity\Adapter\Out\WordPress\PostTypeRegistryAdapter;
 use Pollora\Entity\Domain\Model\PostType as EntityPostType;
 use Pollora\PostType\Domain\Contracts\PostTypeServiceInterface;
+use Pollora\Support\Domain\Value;
 use Pollora\Translation\Infrastructure\Adapters\TranslatingEntityRegistry;
 use Psr\Log\LoggerInterface;
 use ReflectionClass;
@@ -55,6 +56,8 @@ final class PostTypeDiscovery implements ConfigurableDiscoveryInterface, Discove
 
     /**
      * {@inheritDoc}
+     *
+     * @param  array<string, mixed>  $args
      */
     public function createEntityForConfiguring(string $slug, ?string $singular = null, ?string $plural = null, array $args = [], int $priority = 5): EntityPostType
     {
@@ -128,16 +131,16 @@ final class PostTypeDiscovery implements ConfigurableDiscoveryInterface, Discove
     public function apply(): void
     {
         foreach ($this->getItems() as $discoveredItem) {
-            [
-                'class' => $className,
-                'attribute' => $postTypeAttribute,
-                'structure' => $structure
-            ] = $discoveredItem;
+            if (! is_array($discoveredItem) || ! is_string($discoveredItem['class'] ?? null)) {
+                continue;
+            }
+
+            $className = $discoveredItem['class'];
 
             try {
                 // Process the complete post type configuration
                 $reflectionCache = $discoveredItem['reflection_cache'] ?? null;
-                $this->processPostType($className, $reflectionCache);
+                $this->processPostType($className, $reflectionCache instanceof ReflectionCacheInterface ? $reflectionCache : null);
             } catch (\Throwable $e) {
                 // Log the error but continue with other post types
                 $this->logger?->error(sprintf('Failed to register PostType from class %s', $className), ['exception' => $e]);
@@ -160,6 +163,10 @@ final class PostTypeDiscovery implements ConfigurableDiscoveryInterface, Discove
     private function processPostType(string $className, ?ReflectionCacheInterface $reflectionCache = null): void
     {
         try {
+            if (! $reflectionCache instanceof ReflectionCacheInterface) {
+                throw new \LogicException('The post type discovery reads the classes through a reflection cache, and none was given.');
+            }
+
             $reflectionClass = $reflectionCache->getClassReflection($className);
             $postTypeAttributes = $reflectionCache->getClassAttributes($className, PostType::class);
 
@@ -245,7 +252,7 @@ final class PostTypeDiscovery implements ConfigurableDiscoveryInterface, Discove
      * Scans the class for all known PostType sub-attributes and processes them
      * to build the complete arguments array for WordPress post type registration.
      *
-     * @param  ReflectionClass  $reflectionClass  The reflection class
+     * @param  ReflectionClass<object>  $reflectionClass  The reflection class
      * @param  string  $className  The class name to process
      * @param  PostTypeConfiguration  $config  The current configuration
      * @return PostTypeConfiguration The updated configuration
@@ -273,10 +280,10 @@ final class PostTypeDiscovery implements ConfigurableDiscoveryInterface, Discove
      *
      * @param  string  $className  The class name to process
      * @param  PostTypeConfiguration  $config  The current configuration
-     * @param  ReflectionCacheInterface|null  $reflectionCache  Optional reflection cache
+     * @param  ReflectionCacheInterface  $reflectionCache  Reflection cache
      * @return PostTypeConfiguration The updated configuration
      */
-    private function processMethodLevelAttributes(string $className, PostTypeConfiguration $config, ?ReflectionCacheInterface $reflectionCache = null): PostTypeConfiguration
+    private function processMethodLevelAttributes(string $className, PostTypeConfiguration $config, ReflectionCacheInterface $reflectionCache): PostTypeConfiguration
     {
         try {
             foreach ($reflectionCache->getPublicMethods($className) as $method) {
@@ -298,8 +305,8 @@ final class PostTypeDiscovery implements ConfigurableDiscoveryInterface, Discove
      * Takes an attribute instance and applies its configuration to the post type args.
      * Uses the attribute class name to determine the appropriate processing logic.
      *
-     * @param  ReflectionClass  $reflectionClass  The reflection class
-     * @param  \ReflectionAttribute  $attribute  The attribute to process
+     * @param  ReflectionClass<object>  $reflectionClass  The reflection class
+     * @param  \ReflectionAttribute<object>  $attribute  The attribute to process
      * @param  PostTypeConfiguration  $config  The current configuration
      */
     private function processClassAttribute(ReflectionClass $reflectionClass, \ReflectionAttribute $attribute, PostTypeConfiguration $config): void
@@ -324,7 +331,7 @@ final class PostTypeDiscovery implements ConfigurableDiscoveryInterface, Discove
      * creating appropriate callback configurations.
      *
      * @param  ReflectionMethod  $method  The method with the attribute
-     * @param  \ReflectionAttribute  $attribute  The attribute to process
+     * @param  \ReflectionAttribute<object>  $attribute  The attribute to process
      * @param  PostTypeConfiguration  $config  The current configuration
      */
     private function processMethodAttribute(
@@ -335,7 +342,13 @@ final class PostTypeDiscovery implements ConfigurableDiscoveryInterface, Discove
         $attributeInstance = $attribute->newInstance();
 
         if ($attributeInstance instanceof ConfiguresArgumentsWithMethod) {
-            $config->replaceArgs($attributeInstance->configureArguments($config->withArgs(), [new $method->class, $method->getName()]));
+            $callback = [new $method->class, $method->getName()];
+
+            if (! is_callable($callback)) {
+                throw new \LogicException(sprintf('The method %s::%s() of the attribute must be public.', $method->class, $method->getName()));
+            }
+
+            $config->replaceArgs($attributeInstance->configureArguments($config->withArgs(), $callback));
 
             return;
         }
@@ -353,9 +366,9 @@ final class PostTypeDiscovery implements ConfigurableDiscoveryInterface, Discove
      *
      * @param  string  $className  The class name to process
      * @param  PostTypeConfiguration  $config  The current configuration
-     * @param  ReflectionCacheInterface|null  $reflectionCache  Optional reflection cache
+     * @param  ReflectionCacheInterface  $reflectionCache  Reflection cache
      */
-    private function processAdditionalArgs(string $className, PostTypeConfiguration $config, ?ReflectionCacheInterface $reflectionCache = null): void
+    private function processAdditionalArgs(string $className, PostTypeConfiguration $config, ReflectionCacheInterface $reflectionCache): void
     {
         try {
             $reflectionClass = $reflectionCache->getClassReflection($className);
@@ -369,7 +382,7 @@ final class PostTypeDiscovery implements ConfigurableDiscoveryInterface, Discove
                     $additionalArgs = $instance->withArgs();
 
                     if (is_array($additionalArgs) && $additionalArgs !== []) {
-                        $config->mergeArgs($additionalArgs);
+                        $config->mergeArgs(Value::map($additionalArgs));
                     }
                 }
             }

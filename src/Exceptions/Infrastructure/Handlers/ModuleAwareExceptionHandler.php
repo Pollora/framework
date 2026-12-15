@@ -10,6 +10,7 @@ use Illuminate\Foundation\Exceptions\Handler;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Pollora\Exceptions\Infrastructure\Services\ModuleAwareErrorViewResolver;
+use Pollora\Support\Domain\Value;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
@@ -255,20 +256,24 @@ class ModuleAwareExceptionHandler extends Handler
             // Check if any modules have registered custom reporting rules
             $reportingRules = [];
             try {
-                $reportingRules = $this->container->make('config')->get('pollora.exceptions.reporting', []);
+                $reportingRules = Value::array($this->container->make('config')->get('pollora.exceptions.reporting', []));
             } catch (Throwable) {
                 return null;
             }
 
-            if (empty($reportingRules)) {
+            if ($reportingRules === []) {
                 return null;
             }
 
             $exceptionClass = $e::class;
 
             foreach ($reportingRules as $rule) {
+                $rule = Value::array($rule);
+
                 if (isset($rule['exception']) && $rule['exception'] === $exceptionClass) {
-                    return $rule['report'] ?? null;
+                    $report = $rule['report'] ?? null;
+
+                    return is_bool($report) ? $report : null;
                 }
             }
 

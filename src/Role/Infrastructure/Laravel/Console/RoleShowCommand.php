@@ -7,10 +7,12 @@ namespace Pollora\Role\Infrastructure\Laravel\Console;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
+use Pollora\Console\Support\ConsoleInput;
 use Pollora\Role\Application\Services\RoleReference;
 use Pollora\Role\Application\Services\RoleRegistry;
 use Pollora\Role\Domain\Models\RoleDefinition;
 use Pollora\Role\Domain\Services\RoleCompiler;
+use Pollora\Support\Domain\Value;
 
 /**
  * Shows the effective capabilities of a role, each with where it comes from,
@@ -28,7 +30,8 @@ class RoleShowCommand extends Command
             return self::FAILURE;
         }
 
-        $slug = RoleReference::slug((string) $this->argument('role'));
+        $slug = RoleReference::slug(ConsoleInput::string($this->argument('role')));
+        /** @var array<string, array<string, mixed>> $roles WordPress keys its roles by slug */
         $roles = \wp_roles()->roles;
         $role = $roles[$slug] ?? null;
 
@@ -48,15 +51,15 @@ class RoleShowCommand extends Command
 
         $superRoles = (array) config('roles.super_roles', ['administrator']);
         $declaredCapabilities = in_array($slug, $superRoles, true) ? $registry->declaredCapabilities() : [];
-        $marker = is_array($role[RoleCompiler::MARKER] ?? null) ? $role[RoleCompiler::MARKER] : [];
+        $marker = Value::map($role[RoleCompiler::MARKER] ?? null);
         $capabilities = [];
 
-        foreach (array_keys(array_filter($role['capabilities'] ?? [])) as $capability) {
+        foreach (array_keys(array_filter(Value::array($role['capabilities'] ?? []))) as $capability) {
             $capabilities[] = ['capability' => $capability, 'from' => $this->origin($capability, $definition, $roles, $marker, $declaredCapabilities)];
         }
 
         usort($capabilities, static fn (array $a, array $b): int => strcmp($a['capability'], $b['capability']));
-        $removed = $definition instanceof RoleDefinition ? $definition->changes->removals : array_keys($marker['removed'] ?? []);
+        $removed = $definition instanceof RoleDefinition ? $definition->changes->removals : array_keys(Value::array($marker['removed'] ?? []));
 
         $result = [
             'slug' => $slug,
@@ -73,7 +76,7 @@ class RoleShowCommand extends Command
             return self::SUCCESS;
         }
 
-        $this->components->twoColumnDetail(sprintf('<fg=green;options=bold>%s</> %s', $slug, $role['name']), $result['declared_by'] ?? 'stored in the database');
+        $this->components->twoColumnDetail(sprintf('<fg=green;options=bold>%s</> %s', $slug, Value::string($role['name'])), $result['declared_by'] ?? 'stored in the database');
 
         if ($definition?->inherits !== null) {
             $this->components->twoColumnDetail('inherits', $definition->inherits);
@@ -101,13 +104,13 @@ class RoleShowCommand extends Command
         if ($definition instanceof RoleDefinition) {
             return match (true) {
                 in_array($capability, $definition->changes->grants, true) => 'granted by '.class_basename($definition->declaringClass),
-                $definition->inherits !== null && ! empty($roles[$definition->inherits]['capabilities'][$capability]) => 'inherited from '.$definition->inherits,
+                $definition->inherits !== null && ! empty(Value::array(Value::array($roles[$definition->inherits] ?? [])['capabilities'] ?? [])[$capability]) => 'inherited from '.$definition->inherits,
                 default => 'added by the code (#[ModifyRole], super role)',
             };
         }
 
         return match (true) {
-            in_array($capability, $marker['granted'] ?? [], true) => in_array($capability, $declaredCapabilities, true) ? 'super role: declared by the project' : 'granted by #[ModifyRole]',
+            in_array($capability, Value::array($marker['granted'] ?? []), true) => in_array($capability, $declaredCapabilities, true) ? 'super role: declared by the project' : 'granted by #[ModifyRole]',
             default => 'stored',
         };
     }

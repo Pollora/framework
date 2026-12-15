@@ -10,6 +10,8 @@ interface ThemeModuleInterface extends ModuleInterface
 {
     /**
      * Get WordPress theme data.
+     *
+     * @return array<string, mixed>
      */
     public function getThemeData(): array;
 
@@ -60,6 +62,8 @@ interface ThemeModuleInterface extends ModuleInterface
 
     /**
      * Get theme headers.
+     *
+     * @return array<string, mixed>
      */
     public function getHeaders(): array;
 }

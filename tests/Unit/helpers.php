@@ -6,6 +6,10 @@ use Illuminate\Container\Container;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Contracts\Translation\Translator;
 use Illuminate\Http\Response;
+use Pollora\Services\WordPress\Installation\DatabaseService;
+use Pollora\Services\WordPress\Installation\InstallationService;
+use Pollora\Services\WordPress\Installation\SaltsService;
+use Pollora\WordPress\Commands\LaunchPadInstallCommand;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 
 /*
@@ -397,4 +401,41 @@ if (! function_exists('route_condition_test')) {
     {
         return false;
     }
+}
+
+/*
+ * Shared by the pollora:install tests (LaunchPadInstallCommandTest, SqliteOptInCommandsTest). They live here, not in
+ * one of those files: a parallel run loads each test file in one worker only, so a helper declared in a test file is
+ * undefined in the worker that runs the other.
+ */
+
+/** The salts of a project that needs none: the command's own tests cover them. */
+function noSaltsToWrite(): SaltsService
+{
+    $salts = Mockery::mock(SaltsService::class);
+    $salts->shouldReceive('canWrite')->andReturnFalse();
+
+    return $salts;
+}
+
+/** The test process has no TTY of its own: say whether the command has one. */
+function installCommandOnTerminal(InstallationService $installation, DatabaseService $database, bool $terminal): LaunchPadInstallCommand
+{
+    return new class($installation, $database, noSaltsToWrite(), $terminal) extends LaunchPadInstallCommand
+    {
+        public function __construct(InstallationService $installation, DatabaseService $database, SaltsService $salts, private readonly bool $terminal)
+        {
+            parent::__construct($installation, $database, $salts);
+
+            // Laravel reads the signature from the class's own attributes
+            $original = new LaunchPadInstallCommand($installation, $database, $salts);
+            $this->setName('pollora:install');
+            $this->setDefinition($original->getDefinition());
+        }
+
+        protected function hasTerminal(): bool
+        {
+            return $this->terminal;
+        }
+    };
 }

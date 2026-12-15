@@ -17,7 +17,7 @@ class EntryStarredUpdated extends EntryEvent
     /**
      * Constructor.
      *
-     * @param  array  $entry  The entry data
+     * @param  array<string, mixed>  $entry  The entry data
      * @param  bool  $isStarred  Whether the entry is now starred
      * @param  bool  $wasStarred  Whether the entry was starred before
      */

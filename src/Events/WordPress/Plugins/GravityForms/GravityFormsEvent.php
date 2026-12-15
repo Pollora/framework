@@ -17,7 +17,7 @@ abstract class GravityFormsEvent
     /**
      * Constructor.
      *
-     * @param  array  $form  The Gravity Forms form data
+     * @param  array<string, mixed>  $form  The Gravity Forms form data
      */
     public function __construct(
         public readonly array $form

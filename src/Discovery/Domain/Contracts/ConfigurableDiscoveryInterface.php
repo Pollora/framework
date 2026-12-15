@@ -20,7 +20,7 @@ interface ConfigurableDiscoveryInterface
      * @param  string  $slug  The entity slug
      * @param  string|null  $singular  The singular name
      * @param  string|null  $plural  The plural name
-     * @param  array  $args  Additional arguments
+     * @param  array<string, mixed>  $args  Additional arguments
      * @param  int  $priority  Declaration priority
      * @return object The created entity (PostType, Taxonomy, etc.)
      */

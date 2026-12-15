@@ -6,6 +6,7 @@ namespace Pollora\Theme\Domain\Models;
 
 use Pollora\Config\Domain\Contracts\ConfigRepositoryInterface;
 use Pollora\Hook\Domain\Contract\Action;
+use Pollora\Support\Domain\Value;
 use Pollora\Theme\Domain\Contracts\ThemeComponent;
 use Pollora\Theme\Domain\Support\ThemeConfig;
 use Psr\Container\ContainerInterface;
@@ -32,7 +33,10 @@ class Templates implements ThemeComponent
     /**
      * Register all of the site's theme templates.
      *
-     * @return array An associative array of page templates, where the keys are the template slugs
+     * @param  array<string, string>  $pageTemplates  Template names by template file, from the theme_page_templates filter
+     * @param  \WP_Theme  $wp_themes  The theme the templates belong to
+     * @param  \WP_Post|null  $post  The post being edited, if any
+     * @return array<string, string> An associative array of page templates, where the keys are the template slugs
      */
     public function registerTemplates($pageTemplates, $wp_themes, $post): array
     {
@@ -49,16 +53,18 @@ class Templates implements ThemeComponent
      * Retrieves the page templates available for a specific post type.
      *
      * @param  string  $postType  The post type for which to retrieve the page templates.
-     * @return array An associative array of page templates, where the keys are the template slugs
-     *               and the values are the template labels.
+     * @return array<string, string> An associative array of page templates, where the keys are the template slugs
+     *                               and the values are the template labels.
      */
     public function getThemePageTemplates($postType): array
     {
-        $configPageTemplates = (array) ThemeConfig::get('templates', []);
+        $configPageTemplates = Value::array(ThemeConfig::get('templates', []));
 
         $pageTemplates = [];
 
         foreach ($configPageTemplates as $slug => $template) {
+            $template = Value::array($template);
+
             if (! isset($template['post_types'])) {
                 continue;
             }
@@ -67,7 +73,7 @@ class Templates implements ThemeComponent
                 continue;
             }
 
-            $pageTemplates[$slug] = $template['label'];
+            $pageTemplates[(string) $slug] = Value::string($template['label'] ?? '');
         }
 
         return $pageTemplates;

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Pollora\Plugin\Application\Services;
 
+use Illuminate\Contracts\Config\Repository as ConfigRepository;
 use Illuminate\Contracts\Translation\Translator;
 use Illuminate\Support\Str;
 use Pollora\Application\Application\Services\ConsoleDetectionService;
@@ -14,6 +15,8 @@ use Pollora\Plugin\Domain\Contracts\PluginModuleInterface;
 use Pollora\Plugin\Domain\Exceptions\PluginException;
 use Pollora\Plugin\Domain\Models\PluginMetadata;
 use Pollora\Plugin\Domain\Support\PluginCollection;
+use Pollora\Plugin\Domain\Support\PluginList;
+use Pollora\Support\Domain\Value;
 use Psr\Container\ContainerInterface;
 
 /**
@@ -36,6 +39,8 @@ class PluginManager
 
     /**
      * Plugin configuration.
+     *
+     * @var array<string, mixed>
      */
     protected array $config;
 
@@ -120,7 +125,7 @@ class PluginManager
     /**
      * Get all available plugins from the plugins directory.
      *
-     * @return array Available plugin names
+     * @return array<int, string> Available plugin names
      */
     public function getAvailablePlugins(): array
     {
@@ -156,7 +161,10 @@ class PluginManager
         }
 
         // Fall back to configuration or WordPress default location
-        return rtrim((string) $this->app['config']->get('plugin.path', public_path('content/plugins')), '/');
+        $config = $this->app->get('config');
+        $path = $config instanceof ConfigRepository ? $config->get('plugin.path', public_path('content/plugins')) : public_path('content/plugins');
+
+        return rtrim(Value::string($path), '/');
     }
 
     /**
@@ -172,7 +180,7 @@ class PluginManager
 
         $activePlugins = get_option('active_plugins', []);
 
-        return empty($activePlugins) ? false : $activePlugins[0];
+        return is_array($activePlugins) && isset($activePlugins[0]) && is_string($activePlugins[0]) ? $activePlugins[0] : false;
     }
 
     /**
@@ -230,39 +238,53 @@ class PluginManager
     }
 
     /**
+     * The modules of the plugin repository, which holds plugin modules only.
+     *
+     * @param  array<mixed>  $modules
+     * @return array<array-key, PluginModuleInterface>
+     */
+    private function onlyPlugins(array $modules): array
+    {
+        /** @var array<array-key, PluginModuleInterface> $plugins */
+        $plugins = $modules;
+
+        return $plugins;
+    }
+
+    /**
      * Get all available plugins as array.
      *
-     * @return array Plugin modules array
+     * @return array<array-key, PluginModuleInterface> Plugin modules array
      */
     public function getAllPluginsAsArray(): array
     {
-        return $this->repository?->all() ?? [];
+        return $this->onlyPlugins($this->repository?->all() ?? []);
     }
 
     /**
      * Get enabled plugins.
      *
-     * @return array Enabled plugin modules
+     * @return array<array-key, PluginModuleInterface> Enabled plugin modules
      */
     public function getEnabledPlugins(): array
     {
-        return $this->repository?->allEnabled() ?? [];
+        return $this->onlyPlugins($this->repository?->allEnabled() ?? []);
     }
 
     /**
      * Get disabled plugins.
      *
-     * @return array Disabled plugin modules
+     * @return array<array-key, PluginModuleInterface> Disabled plugin modules
      */
     public function getDisabledPlugins(): array
     {
-        return $this->repository?->allDisabled() ?? [];
+        return $this->onlyPlugins($this->repository?->allDisabled() ?? []);
     }
 
     /**
      * Get active plugins.
      *
-     * @return array Active plugin modules
+     * @return array<array-key, PluginModuleInterface> Active plugin modules
      */
     public function getActivePlugins(): array
     {
@@ -274,7 +296,7 @@ class PluginManager
     /**
      * Get inactive plugins.
      *
-     * @return array Inactive plugin modules
+     * @return array<array-key, PluginModuleInterface> Inactive plugin modules
      */
     public function getInactivePlugins(): array
     {
@@ -382,7 +404,7 @@ class PluginManager
      * Get plugin information.
      *
      * @param  string  $name  Plugin name
-     * @return array Plugin information
+     * @return array<string, mixed> Plugin information
      *
      * @throws PluginException When plugin is not found
      */
@@ -419,7 +441,7 @@ class PluginManager
     /**
      * Scan for new plugins.
      *
-     * @return array Discovered plugins
+     * @return array<mixed> Discovered plugins
      */
     public function scanPlugins(): array
     {
@@ -448,7 +470,7 @@ class PluginManager
      * Validate plugin structure.
      *
      * @param  string  $name  Plugin name
-     * @return array Validation result
+     * @return array<mixed> Validation result
      */
     public function validatePlugin(string $name): array
     {
@@ -500,10 +522,20 @@ class PluginManager
      * Get plugins as a specialized collection.
      *
      * @return PluginCollection Plugin collection
+     *
+     * @deprecated 13.x Removed in 14.0: use pluginList()
      */
     public function collect(): PluginCollection
     {
         return new PluginCollection($this->getAllPluginsAsArray());
+    }
+
+    /**
+     * Every plugin, as a list that does not depend on Laravel.
+     */
+    public function pluginList(): PluginList
+    {
+        return new PluginList($this->getAllPluginsAsArray());
     }
 
     /**
@@ -545,7 +577,7 @@ class PluginManager
     /**
      * Get network-wide plugins.
      *
-     * @return array Network-wide plugin modules
+     * @return array<array-key, PluginModuleInterface> Network-wide plugin modules
      */
     public function getNetworkWidePlugins(): array
     {
@@ -557,7 +589,7 @@ class PluginManager
     /**
      * Get single-site plugins.
      *
-     * @return array Single-site plugin modules
+     * @return array<array-key, PluginModuleInterface> Single-site plugin modules
      */
     public function getSingleSitePlugins(): array
     {

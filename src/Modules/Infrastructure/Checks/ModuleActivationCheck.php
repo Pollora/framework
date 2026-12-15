@@ -13,6 +13,7 @@ use Pollora\Doctor\Domain\Models\CheckResult;
 use Pollora\Modules\Infrastructure\Activation\ConnectorActivator;
 use Pollora\Modules\Infrastructure\Activation\DatabaseStateConnector;
 use Pollora\Modules\Infrastructure\Activation\JsonStateConnector;
+use Pollora\Support\Domain\Value;
 use Throwable;
 
 /**
@@ -58,11 +59,12 @@ final readonly class ModuleActivationCheck implements CheckInterface
             return CheckResult::skipped('nwidart/laravel-modules is not installed.');
         }
 
+        /** @var ActivatorInterface $activator Whatever the application binds: the analysis would take the one bound while it runs */
         $activator = $this->app->make(ActivatorInterface::class);
         $usesConnectorActivator = $activator instanceof ConnectorActivator;
         $connector = $activator instanceof ConnectorActivator
             ? $activator->connector()
-            : new JsonStateConnector((string) $this->app->make('config')->get('modules.activators.file.statuses-file', $this->app->basePath('modules_statuses.json')));
+            : new JsonStateConnector(Value::string($this->app->make('config')->get('modules.activators.file.statuses-file', $this->app->basePath('modules_statuses.json'))));
 
         $warnings = [];
         $fixes = [];
@@ -114,7 +116,15 @@ final readonly class ModuleActivationCheck implements CheckInterface
     private function moduleNames(): array
     {
         try {
-            return array_values(array_map(fn (object $module): string => (string) $module->getName(), $this->app->make('modules')->all()));
+            $modules = $this->app->make('modules')->all();
+            $names = [];
+
+            // A loop, not array_map(): CI has twice analysed the closure parameter as a bare object
+            foreach ($modules as $module) {
+                $names[] = Value::string($module->getName());
+            }
+
+            return $names;
         } catch (Throwable) {
             return [];
         }
@@ -125,7 +135,7 @@ final readonly class ModuleActivationCheck implements CheckInterface
         return match (true) {
             $connector instanceof JsonStateConnector => basename($connector->path()),
             $connector instanceof DatabaseStateConnector => 'the '.$connector->option().' option',
-            default => $connector->label(),
+            default => method_exists($connector, 'label') ? Value::string($connector->label()) : $connector::class,
         };
     }
 

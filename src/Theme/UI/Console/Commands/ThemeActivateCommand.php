@@ -7,6 +7,7 @@ namespace Pollora\Theme\UI\Console\Commands;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
+use Pollora\Console\Support\ConsoleInput;
 
 /**
  * Make a theme the active WordPress theme, with WordPress fully loaded.
@@ -27,7 +28,7 @@ class ThemeActivateCommand extends Command
             return self::FAILURE;
         }
 
-        $theme = (string) $this->argument('theme');
+        $theme = ConsoleInput::string($this->argument('theme'));
 
         $this->switchTheme($theme);
         $this->info(sprintf('Theme "%s" is now the active WordPress theme.', $theme));

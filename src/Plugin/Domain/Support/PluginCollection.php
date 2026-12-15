@@ -12,6 +12,10 @@ use Pollora\Plugin\Domain\Contracts\PluginModuleInterface;
  *
  * Provides essential methods for working with collections of plugin modules.
  * Can be extended with additional methods as needed.
+ *
+ * @extends Collection<array-key, PluginModuleInterface>
+ *
+ * @deprecated 13.x Removed in 14.0: use {@see PluginList}, which does not depend on Laravel.
  */
 class PluginCollection extends Collection
 {

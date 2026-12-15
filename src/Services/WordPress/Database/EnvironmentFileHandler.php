@@ -96,7 +96,7 @@ class EnvironmentFileHandler
         }
 
         // Extract variable name, handling both commented and uncommented lines
-        if (in_array(preg_match('/^#?\s*([^=]+)=(.*)$/', $line, $matches), [0, false], true)) {
+        if (preg_match('/^#?\s*([^=]+)=(.*)$/', $line, $matches) !== 1) {
             return $line;
         }
 

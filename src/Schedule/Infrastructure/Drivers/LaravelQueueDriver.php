@@ -12,6 +12,7 @@ use Pollora\Schedule\Contracts\ScheduleDriver;
 use Pollora\Schedule\Event;
 use Pollora\Schedule\Infrastructure\Jobs\RunScheduledEvent;
 use Pollora\Schedule\Support\CronIndex;
+use Pollora\Support\Domain\Value;
 
 /**
  * Schedules through the application's queue: each event is a job delayed until
@@ -135,7 +136,7 @@ final readonly class LaravelQueueDriver implements Identifies, ScheduleDriver
      */
     public function lateAfter(): int
     {
-        return max(60, (int) $this->config->get('schedule.laravel.late_after', 600));
+        return max(60, Value::int($this->config->get('schedule.laravel.late_after', 600), 600));
     }
 
     /**
@@ -155,7 +156,7 @@ final readonly class LaravelQueueDriver implements Identifies, ScheduleDriver
     {
         $connection = $this->config->get('schedule.laravel.connection');
 
-        return is_string($connection) && $connection !== '' ? $connection : (string) $this->config->get('queue.default', 'sync');
+        return is_string($connection) && $connection !== '' ? $connection : Value::string($this->config->get('queue.default', 'sync'), 'sync');
     }
 
     private function queue(): ?string

@@ -23,7 +23,7 @@ trait IncludesFiles
      * matching the specified pattern. Files are included in alphabetical order
      * to ensure consistent loading sequence.
      *
-     * @param  string|array  $path  Single directory path or array of paths to search
+     * @param  string|array<mixed>  $path  Single directory path or array of paths to search
      * @param  string  $pattern  File pattern to match (defaults to '*.php')
      *
      * @example
@@ -40,6 +40,9 @@ trait IncludesFiles
      * // Include only specific files
      * $this->includes(__DIR__ . '/config', '*.config.php');
      * ```
+     */
+    /**
+     * @param  string|array<string>  $path
      */
     public function includes(string|array $path, string $pattern = '*.php'): void
     {

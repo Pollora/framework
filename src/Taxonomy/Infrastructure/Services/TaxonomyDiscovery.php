@@ -18,6 +18,7 @@ use Pollora\Discovery\Domain\Services\HasInstancePool;
 use Pollora\Discovery\Domain\Services\IsDiscovery;
 use Pollora\Entity\Adapter\Out\WordPress\TaxonomyRegistryAdapter;
 use Pollora\Entity\Domain\Model\Taxonomy as EntityTaxonomy;
+use Pollora\Support\Domain\Value;
 use Pollora\Taxonomy\Domain\Contracts\TaxonomyServiceInterface;
 use Pollora\Translation\Infrastructure\Adapters\TranslatingEntityRegistry;
 use Psr\Log\LoggerInterface;
@@ -55,6 +56,8 @@ final class TaxonomyDiscovery implements ConfigurableDiscoveryInterface, Discove
 
     /**
      * {@inheritDoc}
+     *
+     * @param  array<string, mixed>  $args
      */
     public function createEntityForConfiguring(string $slug, ?string $singular = null, ?string $plural = null, array $args = [], int $priority = 5): EntityTaxonomy
     {
@@ -66,6 +69,7 @@ final class TaxonomyDiscovery implements ConfigurableDiscoveryInterface, Discove
 
         // Extract object type from args, default to ['post']
         $objectType = $args['object_type'] ?? ['post'];
+        $objectType = is_string($objectType) ? $objectType : Value::stringList($objectType);
         unset($args['object_type']);
 
         // Create the Entity Taxonomy instance directly without auto-registration
@@ -131,16 +135,16 @@ final class TaxonomyDiscovery implements ConfigurableDiscoveryInterface, Discove
     public function apply(): void
     {
         foreach ($this->getItems() as $discoveredItem) {
-            [
-                'class' => $className,
-                'attribute' => $taxonomyAttribute,
-                'structure' => $structure
-            ] = $discoveredItem;
+            if (! is_array($discoveredItem) || ! is_string($discoveredItem['class'] ?? null)) {
+                continue;
+            }
+
+            $className = $discoveredItem['class'];
 
             try {
                 // Process the complete taxonomy configuration
                 $reflectionCache = $discoveredItem['reflection_cache'] ?? null;
-                $this->processTaxonomy($className, $reflectionCache);
+                $this->processTaxonomy($className, $reflectionCache instanceof ReflectionCacheInterface ? $reflectionCache : null);
             } catch (\Throwable $e) {
                 // Log the error but continue with other taxonomies
                 $this->logger?->error(sprintf('Failed to register Taxonomy from class %s', $className), ['exception' => $e]);
@@ -163,6 +167,10 @@ final class TaxonomyDiscovery implements ConfigurableDiscoveryInterface, Discove
     private function processTaxonomy(string $className, ?ReflectionCacheInterface $reflectionCache = null): void
     {
         try {
+            if (! $reflectionCache instanceof ReflectionCacheInterface) {
+                throw new \LogicException('The taxonomy discovery reads the classes through a reflection cache, and none was given.');
+            }
+
             $reflectionClass = $reflectionCache->getClassReflection($className);
             $taxonomyAttributes = $reflectionCache->getClassAttributes($className, Taxonomy::class);
 
@@ -234,6 +242,8 @@ final class TaxonomyDiscovery implements ConfigurableDiscoveryInterface, Discove
         $singular = $this->generateSingular($className, $taxonomy->singular);
         $plural = $this->generatePlural($taxonomy->plural, $singular);
         $objectType = $taxonomy->objectType ?? ['post'];
+        $objectType = is_array($objectType) ? array_values($objectType) : $objectType;
+
         $textDomain = $taxonomy->textDomain ?? 'pollora';
 
         $initialArgs = [
@@ -250,7 +260,7 @@ final class TaxonomyDiscovery implements ConfigurableDiscoveryInterface, Discove
      * Scans the class for all known Taxonomy sub-attributes and processes them
      * to build the complete arguments array for WordPress taxonomy registration.
      *
-     * @param  ReflectionClass  $reflectionClass  The reflection class
+     * @param  ReflectionClass<object>  $reflectionClass  The reflection class
      * @param  string  $className  The class name to process
      * @param  TaxonomyConfiguration  $config  The current configuration
      * @return TaxonomyConfiguration The updated configuration
@@ -278,10 +288,10 @@ final class TaxonomyDiscovery implements ConfigurableDiscoveryInterface, Discove
      *
      * @param  string  $className  The class name to process
      * @param  TaxonomyConfiguration  $config  The current configuration
-     * @param  ReflectionCacheInterface|null  $reflectionCache  Optional reflection cache
+     * @param  ReflectionCacheInterface  $reflectionCache  Reflection cache
      * @return TaxonomyConfiguration The updated configuration
      */
-    private function processMethodLevelAttributes(string $className, TaxonomyConfiguration $config, ?ReflectionCacheInterface $reflectionCache = null): TaxonomyConfiguration
+    private function processMethodLevelAttributes(string $className, TaxonomyConfiguration $config, ReflectionCacheInterface $reflectionCache): TaxonomyConfiguration
     {
         try {
             foreach ($reflectionCache->getPublicMethods($className) as $method) {
@@ -303,8 +313,8 @@ final class TaxonomyDiscovery implements ConfigurableDiscoveryInterface, Discove
      * Takes an attribute instance and applies its configuration to the taxonomy args.
      * Uses the attribute class name to determine the appropriate processing logic.
      *
-     * @param  ReflectionClass  $reflectionClass  The reflection class
-     * @param  \ReflectionAttribute  $attribute  The attribute to process
+     * @param  ReflectionClass<object>  $reflectionClass  The reflection class
+     * @param  \ReflectionAttribute<object>  $attribute  The attribute to process
      * @param  TaxonomyConfiguration  $config  The current configuration
      */
     private function processClassAttribute(ReflectionClass $reflectionClass, \ReflectionAttribute $attribute, TaxonomyConfiguration $config): void
@@ -329,7 +339,7 @@ final class TaxonomyDiscovery implements ConfigurableDiscoveryInterface, Discove
      * creating appropriate callback configurations.
      *
      * @param  ReflectionMethod  $method  The method with the attribute
-     * @param  \ReflectionAttribute  $attribute  The attribute to process
+     * @param  \ReflectionAttribute<object>  $attribute  The attribute to process
      * @param  TaxonomyConfiguration  $config  The current configuration
      */
     private function processMethodAttribute(
@@ -340,7 +350,13 @@ final class TaxonomyDiscovery implements ConfigurableDiscoveryInterface, Discove
         $attributeInstance = $attribute->newInstance();
 
         if ($attributeInstance instanceof ConfiguresArgumentsWithMethod) {
-            $config->replaceArgs($attributeInstance->configureArguments($config->withArgs(), [new $method->class, $method->getName()]));
+            $callback = [new $method->class, $method->getName()];
+
+            if (! is_callable($callback)) {
+                throw new \LogicException(sprintf('The method %s::%s() of the attribute must be public.', $method->class, $method->getName()));
+            }
+
+            $config->replaceArgs($attributeInstance->configureArguments($config->withArgs(), $callback));
 
             return;
         }
@@ -358,9 +374,9 @@ final class TaxonomyDiscovery implements ConfigurableDiscoveryInterface, Discove
      *
      * @param  string  $className  The class name to process
      * @param  TaxonomyConfiguration  $config  The current configuration
-     * @param  ReflectionCacheInterface|null  $reflectionCache  Optional reflection cache
+     * @param  ReflectionCacheInterface  $reflectionCache  Reflection cache
      */
-    private function processAdditionalArgs(string $className, TaxonomyConfiguration $config, ?ReflectionCacheInterface $reflectionCache = null): void
+    private function processAdditionalArgs(string $className, TaxonomyConfiguration $config, ReflectionCacheInterface $reflectionCache): void
     {
         try {
             $reflectionClass = $reflectionCache->getClassReflection($className);
@@ -374,7 +390,7 @@ final class TaxonomyDiscovery implements ConfigurableDiscoveryInterface, Discove
                     $additionalArgs = $instance->withArgs();
 
                     if (is_array($additionalArgs) && $additionalArgs !== []) {
-                        $config->mergeArgs($additionalArgs);
+                        $config->mergeArgs(Value::map($additionalArgs));
                     }
                 }
             }

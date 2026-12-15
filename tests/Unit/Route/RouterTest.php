@@ -7,6 +7,7 @@ use Illuminate\Contracts\Events\Dispatcher;
 use Mockery as m;
 use Pollora\Route\Infrastructure\Models\Route;
 use Pollora\Route\Infrastructure\Services\ExtendedRouter;
+use Pollora\Route\Infrastructure\Services\WordPressConditionManager;
 
 /**
  * Setup function to create mocks and the router instance for all tests
@@ -120,4 +121,13 @@ test('router newRoute method creates proper Route instances', function (): void 
 
     // Verify that the route is properly configured
     expect($route->getAction())->toHaveKey('uses');
+});
+
+test('router gives its routes the condition manager, so a route reads condition aliases', function (): void {
+    $setup = setupRouterTest();
+    $router = new ExtendedRouter($setup['events'], $setup['container'], new WordPressConditionManager($setup['container']));
+
+    $route = $router->newRoute(['GET'], 'page', fn (): string => 'page')->setCondition('page');
+
+    expect($route->getCondition())->toBe('is_page');
 });

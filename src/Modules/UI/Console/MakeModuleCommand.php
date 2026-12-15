@@ -10,8 +10,10 @@ use Illuminate\Console\Command;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
+use Pollora\Console\Support\ConsoleInput;
 use Pollora\Modules\Infrastructure\Services\ModuleScaffolderService;
 use Pollora\Modules\Infrastructure\Services\ModuleTemplate;
+use Pollora\Support\Domain\Value;
 use Pollora\Support\NpmRunner;
 
 /**
@@ -51,7 +53,7 @@ class MakeModuleCommand extends Command
 
     public function handle(): int
     {
-        $name = (string) $this->argument('name');
+        $name = ConsoleInput::string($this->argument('name'));
 
         if (preg_match('/^[A-Za-z][A-Za-z0-9]*$/D', $name) !== 1) {
             $this->components->error(sprintf('Invalid module name "%s": letters and digits only, starting with a letter (e.g. Crm).', $name));
@@ -60,7 +62,7 @@ class MakeModuleCommand extends Command
         }
 
         $name = Str::studly($name);
-        $modulesPath = rtrim((string) config('modules.paths.modules', base_path('Modules')), '/');
+        $modulesPath = rtrim(Value::string(config('modules.paths.modules', base_path('Modules'))), '/');
         $modulePath = $modulesPath.'/'.$name;
 
         if ($this->files->isDirectory($modulePath)) {
@@ -75,9 +77,9 @@ class MakeModuleCommand extends Command
 
         $replacements = $this->template->replacements(
             $name,
-            (string) config('modules.namespace', 'Modules'),
-            (string) $this->option('description'),
-            (string) $this->option('author'),
+            Value::string(config('modules.namespace', 'Modules'), 'Modules'),
+            ConsoleInput::string($this->option('description')),
+            ConsoleInput::string($this->option('author')),
         );
         $withAssets = ! $this->option('no-assets');
 
@@ -116,14 +118,15 @@ class MakeModuleCommand extends Command
             $this->scaffolder->ensureDirectoryExists($modulesPath);
 
             $downloaded = $this->scaffolder->downloadAndScaffold(
-                repository: (string) $this->option('repository'),
+                repository: ConsoleInput::string($this->option('repository')),
                 basePath: $modulesPath,
                 targetPath: $modulePath,
                 replacements: $replacements,
-                version: $this->option('repo-version'),
+                version: ConsoleInput::nullableString($this->option('repo-version')),
                 output: $this->getOutput(),
-                fileFilter: fn (object $item): bool => $item->getRelativePathname() !== 'LICENSE'
-                    && ($withAssets || ! $this->template->isAssetFile($item->getRelativePathname())),
+                fileFilter: fn (object $item): bool => method_exists($item, 'getRelativePathname')
+                    && $item->getRelativePathname() !== 'LICENSE'
+                    && ($withAssets || ! $this->template->isAssetFile(Value::string($item->getRelativePathname()))),
                 removeDirs: ['bin', '.github'],
             );
 

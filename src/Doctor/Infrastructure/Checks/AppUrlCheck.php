@@ -7,6 +7,7 @@ namespace Pollora\Doctor\Infrastructure\Checks;
 use Pollora\Doctor\Domain\Contracts\CheckInterface;
 use Pollora\Doctor\Domain\Enums\RunContext;
 use Pollora\Doctor\Domain\Models\CheckResult;
+use Pollora\Support\Domain\Value;
 use Pollora\WordPress\AppUrl;
 
 /**
@@ -35,7 +36,7 @@ final readonly class AppUrlCheck implements CheckInterface
 
     public function run(RunContext $context): CheckResult
     {
-        $url = trim((string) config('app.url'));
+        $url = trim(Value::string(config('app.url')));
 
         if ($url === '') {
             return CheckResult::skipped('APP_URL is not set.');

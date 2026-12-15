@@ -8,6 +8,7 @@ use Composer\InstalledVersions;
 use Pollora\Doctor\Domain\Contracts\CheckInterface;
 use Pollora\Doctor\Domain\Enums\RunContext;
 use Pollora\Doctor\Domain\Models\CheckResult;
+use Pollora\Support\Domain\Value;
 
 /**
  * patches.lock.json lists the patches the installed framework declares.
@@ -51,11 +52,11 @@ final readonly class PatchesLockCheck implements CheckInterface
             );
         }
 
-        $locked = json_decode((string) file_get_contents($lockFile), true)['patches'] ?? [];
+        $locked = Value::array(Value::array(json_decode((string) file_get_contents($lockFile), true))['patches'] ?? []);
         $missing = [];
 
         foreach ($declared as $package => $patches) {
-            $lockedUrls = array_column(is_array($locked[$package] ?? null) ? $locked[$package] : [], 'url');
+            $lockedUrls = array_column(Value::array($locked[$package] ?? []), 'url');
 
             foreach ($patches as $description => $url) {
                 if (! in_array($url, $lockedUrls, true)) {
@@ -86,8 +87,17 @@ final readonly class PatchesLockCheck implements CheckInterface
             return [];
         }
 
-        $patches = json_decode((string) file_get_contents($path.'/composer.json'), true)['extra']['patches'] ?? [];
+        $manifest = Value::array(json_decode((string) file_get_contents($path.'/composer.json'), true));
+        $declared = [];
 
-        return is_array($patches) ? $patches : [];
+        foreach (Value::array(Value::array($manifest['extra'] ?? [])['patches'] ?? []) as $package => $patches) {
+            foreach (Value::array($patches) as $description => $url) {
+                if (is_string($url)) {
+                    $declared[(string) $package][(string) $description] = $url;
+                }
+            }
+        }
+
+        return $declared;
     }
 }

@@ -7,6 +7,7 @@ namespace Pollora\Modules\Infrastructure\Services;
 use Illuminate\Contracts\Container\Container;
 use Pollora\Config\Domain\Contracts\ConfigRepositoryInterface;
 use Pollora\Hook\Domain\Contract\Action;
+use Pollora\Modules\Domain\Contracts\ModuleConfigurationLoaderInterface;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -15,8 +16,9 @@ use Psr\Log\LoggerInterface;
  * This service can load configuration for any module type (themes, plugins, etc.)
  * from their config directory and make it available via the Laravel config system.
  */
-class ModuleConfigurationLoader
+class ModuleConfigurationLoader implements ModuleConfigurationLoaderInterface
 {
+    /** @var Action */
     public $action;
 
     protected Action $actionService;

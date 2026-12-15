@@ -8,6 +8,7 @@ use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 use InvalidArgumentException;
+use Pollora\Console\Support\ConsoleInput;
 use Pollora\Media\Infrastructure\WordPress\WordPressMedia;
 use RuntimeException;
 
@@ -26,7 +27,7 @@ class MediaThumbsExportCommand extends Command
     public function handle(WordPressMedia $media): int
     {
         $exporter = $media->thumbnailExporter();
-        $driver = (string) ($this->option('driver') ?: $exporter->configuredDriver());
+        $driver = ConsoleInput::nullableString($this->option('driver')) ?: $exporter->configuredDriver();
         $execute = (bool) $this->option('execute');
 
         try {

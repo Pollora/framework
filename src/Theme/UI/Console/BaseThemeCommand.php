@@ -7,6 +7,8 @@ namespace Pollora\Theme\UI\Console;
 use Illuminate\Config\Repository;
 use Illuminate\Console\Command;
 use Illuminate\Filesystem\Filesystem;
+use Pollora\Console\Support\ConsoleInput;
+use Pollora\Support\Domain\Value;
 use Pollora\Theme\Domain\Exceptions\ThemeSetupException;
 use Pollora\Theme\Domain\Models\ThemeMetadata;
 
@@ -51,7 +53,7 @@ abstract class BaseThemeCommand extends Command
      */
     protected function getTheme(): ThemeMetadata
     {
-        return $this->themeInfo ??= $this->makeTheme($this->argument('name'));
+        return $this->themeInfo ??= $this->makeTheme(ConsoleInput::string($this->argument('name')));
     }
 
     /**
@@ -72,7 +74,7 @@ abstract class BaseThemeCommand extends Command
      */
     protected function getThemesPath(): string
     {
-        return $this->config->get('theme.path', base_path('themes'));
+        return Value::string($this->config->get('theme.path', base_path('themes')), base_path('themes'));
     }
 
     /**

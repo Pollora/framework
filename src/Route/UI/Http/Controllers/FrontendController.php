@@ -89,7 +89,7 @@ class FrontendController
         if ($viewName && View::exists($viewName)) {
             $this->remember($templatePath, $viewName, TemplateOutcome::View);
 
-            return response(View::make($viewName), is_404() ? Response::HTTP_NOT_FOUND : Response::HTTP_OK);
+            return $this->viewResponse($viewName, is_404() ? Response::HTTP_NOT_FOUND : Response::HTTP_OK);
         }
 
         if (file_exists($templatePath) && $this->isAllowedTemplatePath($templatePath)) {
@@ -97,7 +97,7 @@ class FrontendController
 
             ob_start();
             include $templatePath;
-            $content = ob_get_clean();
+            $content = (string) ob_get_clean();
 
             // This is how a block theme's own 404.html reaches the page: WordPress
             // core resolves it to wp-includes/template-canvas.php, which is never a
@@ -145,18 +145,41 @@ class FrontendController
      */
     protected function renderNotFound(): Response
     {
-        if (View::exists('errors.404')) {
-            return response(View::make('errors.404'), Response::HTTP_NOT_FOUND);
+        $response = $this->notFoundView('errors.404');
+
+        if ($response instanceof Response) {
+            return $response;
         }
 
         // Register Laravel's built-in error view paths (same mechanism as the exception handler)
         (new RegisterErrorViewPaths)();
 
-        if (View::exists('errors::404')) {
-            return response(View::make('errors::404'), Response::HTTP_NOT_FOUND);
+        return $this->notFoundView('errors::404') ?? response('Not Found', Response::HTTP_NOT_FOUND);
+    }
+
+    /**
+     * Render $view with a 404 status when the view finder knows it.
+     *
+     * `errors.404` belongs to the application and `errors::404` to Laravel, so
+     * neither is known to the package's own view finder: the name is checked at
+     * runtime with View::exists() instead.
+     */
+    private function notFoundView(string $view): ?Response
+    {
+        if (! View::exists($view)) {
+            return null;
         }
 
-        return response('Not Found', Response::HTTP_NOT_FOUND);
+        return $this->viewResponse($view, Response::HTTP_NOT_FOUND);
+    }
+
+    /**
+     * Render a view the caller found with View::exists().
+     */
+    private function viewResponse(string $view, int $status): Response
+    {
+        /** @var view-string $view View::exists() found it */
+        return response(View::make($view), $status);
     }
 
     /**

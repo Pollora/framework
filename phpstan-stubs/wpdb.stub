@@ -1,0 +1,11 @@
+<?php
+
+class wpdb
+{
+    /**
+     * Pollora\Proxy\WordPressDatabase keeps the PDO of Laravel's connection here.
+     *
+     * @var \mysqli|\PDO|false|null
+     */
+    public $dbh;
+}

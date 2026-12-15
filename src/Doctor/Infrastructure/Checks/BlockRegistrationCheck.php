@@ -8,6 +8,7 @@ use Pollora\Doctor\Domain\Contracts\CheckInterface;
 use Pollora\Doctor\Domain\Enums\RunContext;
 use Pollora\Doctor\Domain\Models\CheckResult;
 use Pollora\Doctor\Infrastructure\Support\ProjectModules;
+use Pollora\Support\Domain\Value;
 
 /**
  * Every block of the theme, the Pollora plugins and the modules is registered in a web request.
@@ -56,7 +57,7 @@ final readonly class BlockRegistrationCheck implements CheckInterface
                         continue;
                     }
 
-                    $name = json_decode((string) file_get_contents($module->root.'/'.$file), true)['name'] ?? null;
+                    $name = Value::array(json_decode((string) file_get_contents($module->root.'/'.$file), true))['name'] ?? null;
 
                     if (! is_string($name)) {
                         $missing[] = sprintf('%s: %s has no "name"', $module->label(), $file);

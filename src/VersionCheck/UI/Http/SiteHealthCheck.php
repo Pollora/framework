@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Pollora\VersionCheck\UI\Http;
 
+use Pollora\Support\Domain\Value;
 use Pollora\VersionCheck\Domain\Services\VersionComparator;
 
 /**
@@ -30,8 +31,8 @@ class SiteHealthCheck
      * Displays the installed version, latest available version, and whether
      * the framework is up to date.
      *
-     * @param  array  $info  Existing debug information sections
-     * @return array Modified debug information with the Pollora section appended
+     * @param  array<string, mixed>  $info  Existing debug information sections
+     * @return array<string, mixed> Modified debug information with the Pollora section appended
      */
     public function addDebugInfo(array $info): array
     {
@@ -65,15 +66,17 @@ class SiteHealthCheck
      * The test appears under the "Status" tab and calls {@see testVersionStatus()}
      * to determine whether the framework needs updating.
      *
-     * @param  array  $tests  Existing status tests
-     * @return array Modified status tests with the Pollora check appended
+     * @param  array<mixed>  $tests  Existing status tests
+     * @return array<mixed> Modified status tests with the Pollora check appended
      */
     public function addTests(array $tests): array
     {
-        $tests['direct']['pollora_update'] = [
+        $direct = Value::map($tests['direct'] ?? []);
+        $direct['pollora_update'] = [
             'label' => __('Pollora is up to date', 'pollora'),
             'test' => $this->testVersionStatus(...),
         ];
+        $tests['direct'] = $direct;
 
         return $tests;
     }

@@ -7,6 +7,7 @@ namespace Pollora\Plugin\UI\Console\Commands;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
+use Pollora\Console\Support\ConsoleInput;
 use Pollora\Plugin\Application\Services\PluginManager;
 use Pollora\Plugin\Domain\Contracts\PluginModuleInterface;
 use Pollora\Plugin\Domain\Support\PluginCollection;
@@ -77,25 +78,25 @@ class PluginListCommand extends Command
     /**
      * Get filtered and sorted plugins.
      *
-     * @return array Filtered and sorted plugin modules
+     * @return array<array-key, PluginModuleInterface> Filtered and sorted plugin modules
      */
     protected function getFilteredAndSortedPlugins(): array
     {
         // Get base collection
-        $collection = $this->pluginManager->collect();
+        $collection = $this->pluginManager->collect(); // @phpstan-ignore method.deprecated (13.x sorts and filters a PluginCollection, 14.0 a PluginList)
 
         // Apply filters
-        $collection = $this->applyFilters($collection);
+        $collection = $this->applyFilters($collection); // @phpstan-ignore method.deprecated (the protected signature changes in 14.0)
 
         // Apply search
-        if ($search = $this->option('search')) {
-            $collection = $this->applySearch($collection, $search);
+        if ($search = ConsoleInput::nullableString($this->option('search'))) {
+            $collection = $this->applySearch($collection, $search); // @phpstan-ignore method.deprecated (the protected signature changes in 14.0)
         }
 
         // Apply sorting
-        $collection = $this->applySorting($collection);
+        $collection = $this->applySorting($collection); // @phpstan-ignore method.deprecated (the protected signature changes in 14.0)
 
-        return $collection->toArray();
+        return $collection->all();
     }
 
     /**
@@ -103,6 +104,8 @@ class PluginListCommand extends Command
      *
      * @param  PluginCollection  $collection  Plugin collection
      * @return PluginCollection Filtered collection
+     *
+     * @deprecated 13.x 14.0 takes and returns PluginList
      */
     protected function applyFilters(PluginCollection $collection): PluginCollection
     {
@@ -126,7 +129,7 @@ class PluginListCommand extends Command
             $collection = $collection->filter(fn (PluginModuleInterface $plugin): bool => $plugin->isNetworkWide());
         }
 
-        if ($author = $this->option('author')) {
+        if ($author = ConsoleInput::nullableString($this->option('author'))) {
             return $collection->filter(fn (PluginModuleInterface $plugin): bool => $plugin->getAuthor() === $author);
         }
 
@@ -139,6 +142,8 @@ class PluginListCommand extends Command
      * @param  PluginCollection  $collection  Plugin collection
      * @param  string  $search  Search term
      * @return PluginCollection Filtered collection
+     *
+     * @deprecated 13.x 14.0 takes and returns PluginList
      */
     protected function applySearch(PluginCollection $collection, string $search): PluginCollection
     {
@@ -156,11 +161,13 @@ class PluginListCommand extends Command
      *
      * @param  PluginCollection  $collection  Plugin collection
      * @return PluginCollection Sorted collection
+     *
+     * @deprecated 13.x 14.0 takes and returns PluginList
      */
     protected function applySorting(PluginCollection $collection): PluginCollection
     {
         $sortBy = $this->option('sort');
-        $direction = $this->option('direction');
+        $direction = ConsoleInput::string($this->option('direction'));
 
         return match ($sortBy) {
             'version' => $collection->sortBy(fn (PluginModuleInterface $plugin): string => $plugin->getVersion(), SORT_REGULAR, $direction === 'desc'),
@@ -187,7 +194,7 @@ class PluginListCommand extends Command
     /**
      * Output plugins as table.
      *
-     * @param  array  $plugins  Plugin modules
+     * @param  array<array-key, PluginModuleInterface>  $plugins  Plugin modules
      */
     protected function outputAsTable(array $plugins): void
     {
@@ -212,7 +219,7 @@ class PluginListCommand extends Command
     /**
      * Output plugins as list.
      *
-     * @param  array  $plugins  Plugin modules
+     * @param  array<array-key, PluginModuleInterface>  $plugins  Plugin modules
      */
     protected function outputAsList(array $plugins): void
     {
@@ -237,7 +244,7 @@ class PluginListCommand extends Command
     /**
      * Output plugins as JSON.
      *
-     * @param  array  $plugins  Plugin modules
+     * @param  array<array-key, PluginModuleInterface>  $plugins  Plugin modules
      */
     protected function outputAsJson(array $plugins): void
     {
@@ -265,13 +272,13 @@ class PluginListCommand extends Command
             ];
         }
 
-        $this->line(json_encode($data, JSON_PRETTY_PRINT));
+        $this->line(json_encode($data, JSON_PRETTY_PRINT | JSON_THROW_ON_ERROR));
     }
 
     /**
      * Display summary information.
      *
-     * @param  array  $plugins  Plugin modules
+     * @param  array<array-key, PluginModuleInterface>  $plugins  Plugin modules
      */
     protected function displaySummary(array $plugins): void
     {
@@ -317,7 +324,7 @@ class PluginListCommand extends Command
     /**
      * Get active filters as array.
      *
-     * @return array Active filters
+     * @return list<string> Active filters
      */
     protected function getActiveFilters(): array
     {
@@ -343,11 +350,11 @@ class PluginListCommand extends Command
             $filters[] = 'network-wide';
         }
 
-        if ($author = $this->option('author')) {
+        if ($author = ConsoleInput::nullableString($this->option('author'))) {
             $filters[] = 'author:'.$author;
         }
 
-        if ($search = $this->option('search')) {
+        if ($search = ConsoleInput::nullableString($this->option('search'))) {
             $filters[] = 'search:'.$search;
         }
 

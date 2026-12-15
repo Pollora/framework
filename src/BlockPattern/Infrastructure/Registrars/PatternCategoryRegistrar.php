@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Pollora\BlockPattern\Infrastructure\Registrars;
 
 use Pollora\Config\Domain\Contracts\ConfigRepositoryInterface;
+use Pollora\Support\Domain\Value;
 
 /**
  * Registrar for block pattern categories.
@@ -37,7 +38,16 @@ class PatternCategoryRegistrar
 
         foreach ($patterns as $key => $args) {
             if (function_exists('register_block_pattern_category')) {
-                \register_block_pattern_category($key, $args);
+                $arguments = Value::map($args);
+                $properties = [];
+
+                foreach (['label', 'description'] as $property) {
+                    if (is_string($arguments[$property] ?? null)) {
+                        $properties[$property] = $arguments[$property];
+                    }
+                }
+
+                \register_block_pattern_category((string) $key, $properties);
             }
         }
     }

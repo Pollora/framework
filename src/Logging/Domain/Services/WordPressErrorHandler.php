@@ -13,6 +13,9 @@ class WordPressErrorHandler
         private readonly WordPressErrorLoggerInterface $logger
     ) {}
 
+    /**
+     * @param  array<string, mixed>  $context
+     */
     public function handleDoingItWrong(
         string $function,
         string $message,
@@ -23,6 +26,9 @@ class WordPressErrorHandler
         $this->logger->logError($error);
     }
 
+    /**
+     * @param  array<string, mixed>  $context
+     */
     public function handleDeprecatedFunction(
         string $function,
         string $replacement,
@@ -33,6 +39,9 @@ class WordPressErrorHandler
         $this->logger->logError($error);
     }
 
+    /**
+     * @param  array<string, mixed>  $context
+     */
     public function handleDeprecatedArgument(
         string $function,
         string $message,

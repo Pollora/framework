@@ -29,7 +29,7 @@ beforeEach(function (): void {
     $this->finder->allows('getViewNameFromPath')->andReturn('404');
 
     $view = Mockery::mock(View::class);
-    $view->allows('makeLoader')->andReturn('/compiled/abc-loader.php');
+    $view->allows('macroCall')->with('makeLoader', [])->andReturn('/compiled/abc-loader.php');
 
     $this->views = Mockery::mock(ViewFactory::class);
     $this->views->allows('exists')->with('404')->andReturnTrue();

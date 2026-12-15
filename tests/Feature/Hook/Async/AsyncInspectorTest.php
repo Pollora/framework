@@ -46,8 +46,10 @@ function asyncInspectorWpdb(array $options): object
             return $text;
         }
 
-        public function prepare(string $query, string $like, int $limit): string
+        public function prepare(string $query, string $table, string $like, int $limit): string
         {
+            expect($query)->toContain('FROM %i')->and($table)->toBe($this->options);
+
             $this->prefix = rtrim($like, '%');
 
             return $query;

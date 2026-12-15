@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\Log;
 use InvalidArgumentException;
 use Pollora\Modules\Domain\Contracts\ModuleInterface;
 use Pollora\Modules\Domain\Exceptions\ModuleException;
+use Pollora\Support\Domain\Value;
 use Throwable;
 use ZipArchive;
 
@@ -211,6 +212,8 @@ class ModuleDownloader
 
     /**
      * Get available releases/tags for the repository.
+     *
+     * @return list<string>
      */
     public function getAvailableVersions(): array
     {
@@ -220,13 +223,21 @@ class ModuleDownloader
             return [];
         }
 
-        $tags = $response->json();
+        $names = [];
 
-        return array_map(fn (array $tag): mixed => $tag['name'], $tags);
+        foreach (Value::array($response->json()) as $tag) {
+            if (is_array($tag) && is_string($tag['name'] ?? null)) {
+                $names[] = $tag['name'];
+            }
+        }
+
+        return $names;
     }
 
     /**
      * Get repository information.
+     *
+     * @return array<string, mixed>
      */
     public function getRepositoryInfo(): array
     {
@@ -236,7 +247,7 @@ class ModuleDownloader
             throw ModuleException::repositoryUnreachable($this->repository);
         }
 
-        return $response->json();
+        return Value::map($response->json());
     }
 
     /**
@@ -331,12 +342,12 @@ class ModuleDownloader
             throw ModuleException::tagListUnavailable($this->repository, 'the answer is not a list of tags');
         }
 
-        return array_map(
+        return array_values(array_map(
             fn (mixed $tag): string => is_object($tag) && is_string($tag->name ?? null)
                 ? $tag->name
                 : throw ModuleException::tagListUnavailable($this->repository, 'the answer is not a list of tags'),
             $tags
-        );
+        ));
     }
 
     /**
@@ -471,7 +482,7 @@ class ModuleDownloader
             return 'main';
         }
 
-        $branch = $response->json()['default_branch'] ?? 'main';
+        $branch = Value::map($response->json())['default_branch'] ?? 'main';
 
         // A branch name may hold slashes, but it must stay inside the URL path
         $safe = is_string($branch)

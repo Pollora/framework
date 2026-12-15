@@ -17,7 +17,7 @@ class EntryStatusUpdated extends EntryEvent
     /**
      * Constructor.
      *
-     * @param  array  $entry  The entry data
+     * @param  array<string, mixed>  $entry  The entry data
      * @param  string  $status  The new status
      * @param  string  $previousStatus  The previous status
      */

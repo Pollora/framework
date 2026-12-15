@@ -6,6 +6,8 @@ namespace Pollora\Foundation\Console\Commands\Concerns;
 
 use Illuminate\Container\Container;
 use Illuminate\Support\Str;
+use Pollora\Console\Support\ConsoleInput;
+use Pollora\Support\Domain\Value;
 use Symfony\Component\Console\Input\InputOption;
 use Throwable;
 
@@ -17,12 +19,13 @@ trait HasModuleSupport
 {
     use ResolvesSourceDirectory;
 
+    /** @var non-empty-string */
     const MODULE_OPTION = 'module';
 
     /**
      * Get the module options for the command.
      *
-     * @return array<int, array<int, mixed>>
+     * @return list<array{0: non-empty-string, 1: null, 2: int<0, 31>, 3: string}>
      */
     protected function getModuleOptions(): array
     {
@@ -36,7 +39,7 @@ trait HasModuleSupport
      */
     protected function getModuleName(): ?string
     {
-        return $this->option(static::MODULE_OPTION);
+        return ConsoleInput::nullableString($this->option(static::MODULE_OPTION));
     }
 
     /**
@@ -58,7 +61,8 @@ trait HasModuleSupport
             return '';
         }
 
-        $modulePath = $this->findModule($moduleName)?->getPath();
+        $module = $this->findModule($moduleName);
+        $modulePath = $module !== null && method_exists($module, 'getPath') ? $module->getPath() : null;
 
         if (is_string($modulePath) && $modulePath !== '') {
             return rtrim($modulePath, '/');
@@ -117,7 +121,8 @@ trait HasModuleSupport
         }
 
         $composer = json_decode((string) file_get_contents($composerFile), true);
-        $psr4 = is_array($composer) ? ($composer['autoload']['psr-4'] ?? []) : [];
+        $autoload = Value::array(is_array($composer) ? ($composer['autoload'] ?? null) : null);
+        $psr4 = $autoload['psr-4'] ?? [];
 
         if (! is_array($psr4)) {
             return null;
@@ -154,6 +159,8 @@ trait HasModuleSupport
 
     /**
      * Get the module configuration.
+     *
+     * @return array{}|array{type: string, path: string, namespace: string, source_path: string, source_namespace: string} Empty without the module option
      */
     protected function resolveModuleLocation(): array
     {

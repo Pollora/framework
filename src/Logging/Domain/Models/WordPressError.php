@@ -6,6 +6,9 @@ namespace Pollora\Logging\Domain\Models;
 
 readonly class WordPressError
 {
+    /**
+     * @param  array<string, mixed>  $context
+     */
     public function __construct(
         public WordPressErrorType $type,
         public string $function,
@@ -25,6 +28,9 @@ readonly class WordPressError
         return $this->type->getLogMessage($this->function);
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function getLogContext(): array
     {
         $context = [
@@ -41,6 +47,9 @@ readonly class WordPressError
         return array_merge($context, $this->context);
     }
 
+    /**
+     * @param  array<string, mixed>  $context
+     */
     public static function doingItWrong(
         string $function,
         string $message,
@@ -57,6 +66,9 @@ readonly class WordPressError
         );
     }
 
+    /**
+     * @param  array<string, mixed>  $context
+     */
     public static function deprecatedFunction(
         string $function,
         string $replacement,
@@ -73,6 +85,9 @@ readonly class WordPressError
         );
     }
 
+    /**
+     * @param  array<string, mixed>  $context
+     */
     public static function deprecatedArgument(
         string $function,
         string $message,

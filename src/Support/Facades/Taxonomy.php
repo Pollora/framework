@@ -14,7 +14,7 @@ use Pollora\Taxonomy\Domain\Contracts\TaxonomyFactoryInterface;
  * (`showTagcloud()`, `setExclusive()`...) belong to the taxonomy object that `make()` returns,
  * not to the facade: `Taxonomy::make('genre', 'book')->showAdminColumn()`.
  *
- * @method static \Pollora\Entity\Domain\Model\Taxonomy make(string $slug, string|array $objectType, ?string $singular = null, ?string $plural = null, array $args = [], int $priority = 5)
+ * @method static \Pollora\Entity\Domain\Model\Taxonomy make(string $slug, string|array<int, string> $objectType, ?string $singular = null, ?string $plural = null, array<string, mixed> $args = [], int $priority = 5)
  *
  * @see TaxonomyFactoryInterface
  * @see \Pollora\Entity\Domain\Model\Taxonomy

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Pollora\Dashboard\Infrastructure\Adapters;
 
 use Pollora\Dashboard\Domain\Contracts\WordPressEnvironmentInterface;
+use Pollora\Support\Domain\Value;
 
 /**
  * Reads the dashboard's WordPress facts from WordPress itself.
@@ -33,21 +34,27 @@ final readonly class WordPressEnvironment implements WordPressEnvironmentInterfa
 
     public function permalinkStructure(): string
     {
-        return function_exists('get_option') ? (string) get_option('permalink_structure', '') : '';
+        if (! function_exists('get_option')) {
+            return '';
+        }
+
+        $structure = get_option('permalink_structure', '');
+
+        return is_string($structure) ? $structure : '';
     }
 
     public function postTypeLabel(string $slug): ?string
     {
         $object = function_exists('get_post_type_object') ? get_post_type_object($slug) : null;
 
-        return $object !== null && isset($object->labels->name) ? $object->labels->name : null;
+        return $object !== null && isset($object->labels->name) ? Value::nullableString($object->labels->name) : null;
     }
 
     public function taxonomyLabel(string $slug): ?string
     {
         $object = function_exists('get_taxonomy') ? get_taxonomy($slug) : false;
 
-        return $object !== false && isset($object->labels->name) ? $object->labels->name : null;
+        return $object !== false && isset($object->labels->name) ? Value::nullableString($object->labels->name) : null;
     }
 
     public function activeTheme(): ?array

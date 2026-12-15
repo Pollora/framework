@@ -79,6 +79,14 @@ describe('WordPressDatabase', function (): void {
         expect($proxy->dbhost)->toBe('localhost');
     });
 
+    it('gives WordPress empty credentials and database name when Laravel has none', function (): void {
+        $this->connection->shouldReceive('getConfig')->andReturn(['driver' => 'sqlite']);
+
+        $proxy = new WordPressDatabase;
+
+        expect([$proxy->dbname, $proxy->dbuser, $proxy->dbpassword])->toBe(['', '', '']);
+    });
+
     it('has valid configuration with complete MySQL config', function (): void {
         $proxy = new WordPressDatabase;
 

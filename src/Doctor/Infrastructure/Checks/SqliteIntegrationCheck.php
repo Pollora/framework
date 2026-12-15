@@ -7,6 +7,7 @@ namespace Pollora\Doctor\Infrastructure\Checks;
 use Pollora\Doctor\Domain\Contracts\CheckInterface;
 use Pollora\Doctor\Domain\Enums\RunContext;
 use Pollora\Doctor\Domain\Models\CheckResult;
+use Pollora\Support\Domain\Value;
 use Pollora\WordPress\DatabaseSettings;
 use Pollora\WordPress\SqliteIntegration;
 
@@ -38,7 +39,7 @@ final readonly class SqliteIntegrationCheck implements CheckInterface
 
     public function run(RunContext $context): CheckResult
     {
-        $connection = (array) config('database.connections.'.config('database.default'), []);
+        $connection = Value::map(config('database.connections.'.Value::string(config('database.default')), []));
 
         if (! DatabaseSettings::isSqlite($connection)) {
             return CheckResult::skipped('The default connection is not SQLite.');

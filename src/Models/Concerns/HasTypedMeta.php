@@ -6,6 +6,7 @@ namespace Pollora\Models\Concerns;
 
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Model;
 use InvalidArgumentException;
 use LogicException;
 use Pollora\Colt\Model\Comment;
@@ -21,6 +22,7 @@ use Pollora\Meta\Domain\Models\MetaDefinition;
 use Pollora\Meta\Domain\Models\MetaRecord;
 use Pollora\Meta\Domain\Models\MetaSchema;
 use Pollora\Meta\Domain\Services\MetaValueCaster;
+use Pollora\Support\Domain\Value;
 
 /**
  * Typed meta as attributes of a `Pollora\Models` model: the meta its object
@@ -84,7 +86,7 @@ trait HasTypedMeta
         // Models loaded together are primed together, on the first typed read.
         static::retrieved(static function (self $model): void {
             if ($model->carriesTypedMeta) {
-                self::$typedMetaBatch[(int) $model->getKey()] = true;
+                self::$typedMetaBatch[Value::int($model->getKey())] = true;
             }
         });
     }
@@ -100,7 +102,7 @@ trait HasTypedMeta
         $this->carriesTypedMeta = resolve(MetaSchemaRepository::class)->forObject($this->typedMetaObjectType(), $staticSubtype) !== [];
 
         if ($this->carriesTypedMeta) {
-            $this->with = array_values(array_diff($this->with, ['meta']));
+            $this->with = array_values(array_diff(Value::stringList($this->with), ['meta']));
         }
     }
 
@@ -110,12 +112,14 @@ trait HasTypedMeta
     public function getAttribute($key): mixed
     {
         $schema = $this->typedMetaSchemaFor($key);
+        $definition = $schema?->find($key);
 
-        if (! $schema instanceof MetaSchema) {
+        // typedMetaSchemaFor() only gives a schema that declares the key
+        if (! $schema instanceof MetaSchema || ! $definition instanceof MetaDefinition) {
             return parent::getAttribute($key);
         }
 
-        $property = $schema->find($key)->property;
+        $property = $definition->property;
 
         if (array_key_exists($property, $this->pendingTypedMeta[$schema->declaringClass] ?? [])) {
             return $this->pendingTypedMeta[$schema->declaringClass][$property];
@@ -127,7 +131,7 @@ trait HasTypedMeta
 
         $this->primeTypedMetaCache();
 
-        return ($this->typedMetaRecords[$schema->declaringClass] ??= resolve(MetaAccessor::class)->record($schema, (int) $this->getKey()))->get($property);
+        return ($this->typedMetaRecords[$schema->declaringClass] ??= resolve(MetaAccessor::class)->record($schema, Value::int($this->getKey())))->get($property);
     }
 
     /**
@@ -136,12 +140,12 @@ trait HasTypedMeta
     public function setAttribute($key, $value): mixed
     {
         $schema = $this->typedMetaSchemaFor($key);
+        $definition = $schema?->find($key);
 
-        if (! $schema instanceof MetaSchema) {
+        // typedMetaSchemaFor() only gives a schema that declares the key
+        if (! $schema instanceof MetaSchema || ! $definition instanceof MetaDefinition) {
             return parent::setAttribute($key, $value);
         }
-
-        $definition = $schema->find($key);
 
         if (resolve(MetaValueCaster::class)->toStorage($definition, $value) !== null) {
             resolve(MetaValidatorInterface::class)->validate($definition, $value);
@@ -169,7 +173,7 @@ trait HasTypedMeta
             $schema = resolve(MetaSchemaRepository::class)->forClass($class);
 
             if ($schema instanceof MetaSchema) {
-                $record = $this->typedMetaRecords[$class] ??= resolve(MetaAccessor::class)->record($schema, (int) $this->getKey());
+                $record = $this->typedMetaRecords[$class] ??= resolve(MetaAccessor::class)->record($schema, Value::int($this->getKey()));
                 $record->fill($values)->save();
             }
         }
@@ -184,6 +188,7 @@ trait HasTypedMeta
      * matches when one of its items does.
      *
      * @param  Builder<static>  $query
+     * @return Builder<static>
      *
      * @throws InvalidArgumentException When the meta is not declared or the operator is not supported
      */
@@ -194,7 +199,7 @@ trait HasTypedMeta
         }
 
         if (! in_array($operator, ['=', '!=', '<>', '<', '<=', '>', '>='], true)) {
-            throw new InvalidArgumentException(sprintf('whereMeta() does not support the operator "%s".', $operator));
+            throw new InvalidArgumentException(sprintf('whereMeta() does not support the operator "%s".', Value::string($operator)));
         }
 
         $definition = $this->typedMetaDefinitionForQuery($name);
@@ -297,14 +302,24 @@ trait HasTypedMeta
     }
 
     /**
+     * The taxonomy of the term this model stands for.
+     */
+    private function termTaxonomy(): ?string
+    {
+        $taxonomy = $this->getRelationValue('taxonomy');
+
+        return $taxonomy instanceof Model ? Value::nullableString($taxonomy->getAttribute('taxonomy')) : null;
+    }
+
+    /**
      * The post type or taxonomy of the object, read without going through
      * getAttribute(), which calls this.
      */
     private function typedMetaSubtype(): ?string
     {
         return match ($this->typedMetaObjectType()) {
-            MetaObjectType::Post => $this->attributes['post_type'] ?? $this->declaredPostType(),
-            MetaObjectType::Term => $this->exists ? $this->getRelationValue('taxonomy')?->getAttribute('taxonomy') : null,
+            MetaObjectType::Post => Value::nullableString($this->attributes['post_type'] ?? null) ?? $this->declaredPostType(),
+            MetaObjectType::Term => $this->exists ? $this->termTaxonomy() : null,
             default => null,
         };
     }

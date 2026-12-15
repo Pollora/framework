@@ -6,6 +6,7 @@ namespace Pollora\Plugin\Domain\Models;
 
 use Pollora\Modules\Domain\Models\AbstractModule;
 use Pollora\Plugin\Domain\Contracts\PluginModuleInterface;
+use Pollora\Support\Domain\Value;
 
 /**
  * Base plugin module implementation.
@@ -17,6 +18,8 @@ class PluginModule extends AbstractModule implements PluginModuleInterface
 {
     /**
      * Plugin headers from the main plugin file.
+     *
+     * @var array<string, mixed>
      */
     protected array $pluginHeaders = [];
 
@@ -80,7 +83,7 @@ class PluginModule extends AbstractModule implements PluginModuleInterface
     /**
      * Get WordPress plugin data.
      *
-     * @return array Plugin data array containing standard WordPress plugin headers
+     * @return array<string, mixed> Plugin data array containing standard WordPress plugin headers
      */
     public function getPluginData(): array
     {
@@ -107,7 +110,7 @@ class PluginModule extends AbstractModule implements PluginModuleInterface
      */
     public function getDescription(): string
     {
-        return $this->get('Description', '');
+        return Value::string($this->get('Description', ''));
     }
 
     /**
@@ -127,7 +130,7 @@ class PluginModule extends AbstractModule implements PluginModuleInterface
      */
     public function getVersion(): string
     {
-        return $this->get('Version', '1.0.0');
+        return Value::string($this->get('Version', '1.0.0'), '1.0.0');
     }
 
     /**
@@ -137,7 +140,7 @@ class PluginModule extends AbstractModule implements PluginModuleInterface
      */
     public function getAuthor(): string
     {
-        return $this->get('Author', '');
+        return Value::string($this->get('Author', ''));
     }
 
     /**
@@ -147,7 +150,7 @@ class PluginModule extends AbstractModule implements PluginModuleInterface
      */
     public function getPluginUri(): ?string
     {
-        return $this->get('PluginURI');
+        return Value::nullableString($this->get('PluginURI'));
     }
 
     /**
@@ -157,7 +160,7 @@ class PluginModule extends AbstractModule implements PluginModuleInterface
      */
     public function getAuthorUri(): ?string
     {
-        return $this->get('AuthorURI');
+        return Value::nullableString($this->get('AuthorURI'));
     }
 
     /**
@@ -177,7 +180,7 @@ class PluginModule extends AbstractModule implements PluginModuleInterface
      */
     public function getTextDomain(): string
     {
-        return $this->get('TextDomain', $this->getLowerName());
+        return Value::string($this->get('TextDomain', $this->getLowerName()), $this->getLowerName());
     }
 
     /**
@@ -187,13 +190,13 @@ class PluginModule extends AbstractModule implements PluginModuleInterface
      */
     public function getDomainPath(): ?string
     {
-        return $this->get('DomainPath', '/languages');
+        return Value::nullableString($this->get('DomainPath', '/languages'));
     }
 
     /**
      * Get plugin headers.
      *
-     * @return array Plugin headers array
+     * @return array<string, mixed> Plugin headers array
      */
     public function getHeaders(): array
     {
@@ -207,7 +210,7 @@ class PluginModule extends AbstractModule implements PluginModuleInterface
      */
     public function getRequiredWordPressVersion(): ?string
     {
-        return $this->get('RequiresWP');
+        return Value::nullableString($this->get('RequiresWP'));
     }
 
     /**
@@ -217,7 +220,7 @@ class PluginModule extends AbstractModule implements PluginModuleInterface
      */
     public function getTestedWordPressVersion(): ?string
     {
-        return $this->get('TestedUpTo');
+        return Value::nullableString($this->get('TestedUpTo'));
     }
 
     /**
@@ -227,7 +230,7 @@ class PluginModule extends AbstractModule implements PluginModuleInterface
      */
     public function getRequiredPhpVersion(): ?string
     {
-        return $this->get('RequiresPHP');
+        return Value::nullableString($this->get('RequiresPHP'));
     }
 
     /**
@@ -279,7 +282,7 @@ class PluginModule extends AbstractModule implements PluginModuleInterface
     /**
      * Set plugin headers.
      *
-     * @param  array  $headers  Plugin headers array
+     * @param  array<string, mixed>  $headers  Plugin headers array
      */
     public function setHeaders(array $headers): static
     {

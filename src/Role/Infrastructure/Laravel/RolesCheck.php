@@ -10,6 +10,7 @@ use Pollora\Doctor\Domain\Models\CheckResult;
 use Pollora\Role\Domain\Contracts\RoleUsageInterface;
 use Pollora\Role\Domain\Services\StoredEntryClassifier;
 use Pollora\Role\Infrastructure\Adapters\WordPressRoleInjector;
+use Pollora\Support\Domain\Value;
 
 /**
  * The roles users carry exist, new users get a role that exists, and every
@@ -52,11 +53,12 @@ final readonly class RolesCheck implements CheckInterface
             return CheckResult::skipped('WordPress is not loaded.');
         }
 
+        /** @var array<string, array{name?: string, capabilities?: array<string, bool>}> $roles The shape WordPress stores */
         $roles = \wp_roles()->roles;
 
         $errors = [];
         $warnings = [];
-        $defaultRole = (string) \get_option('default_role');
+        $defaultRole = Value::string(\get_option('default_role'));
 
         if ($defaultRole !== '' && ! isset($roles[$defaultRole])) {
             $errors[] = sprintf('default_role is "%s", a role WordPress does not know: new users get no capability', $defaultRole);

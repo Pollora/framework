@@ -17,7 +17,7 @@ class FormsImported
     /**
      * Constructor.
      *
-     * @param  array  $forms  The imported forms
+     * @param  array<int, array<string, mixed>>  $forms  The imported forms
      */
     public function __construct(
         public readonly array $forms

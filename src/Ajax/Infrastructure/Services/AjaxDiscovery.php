@@ -71,6 +71,11 @@ final class AjaxDiscovery implements DiscoveryInterface
             return;
         }
 
+        // Without a reflection cache there is nothing to read the methods with: the class is skipped, as one that cannot be reflected
+        if (! $reflectionCache instanceof ReflectionCacheInterface) {
+            return;
+        }
+
         try {
             $className = $structure->namespace.'\\'.$structure->name;
 
@@ -97,11 +102,16 @@ final class AjaxDiscovery implements DiscoveryInterface
     public function apply(): void
     {
         foreach ($this->getItems() as $discoveredItem) {
-            [
-                'class' => $className,
-                'method' => $methodName,
-                'attribute' => $ajaxAttribute,
-            ] = $discoveredItem;
+            if (! is_array($discoveredItem)
+                || ! is_string($discoveredItem['class'] ?? null)
+                || ! is_string($discoveredItem['method'] ?? null)
+                || ! ($discoveredItem['attribute'] ?? null) instanceof \ReflectionAttribute) {
+                continue;
+            }
+
+            $className = $discoveredItem['class'];
+            $methodName = $discoveredItem['method'];
+            $ajaxAttribute = $discoveredItem['attribute'];
 
             $ajax = null;
 
@@ -139,11 +149,14 @@ final class AjaxDiscovery implements DiscoveryInterface
         }
 
         $instance = $this->getInstanceFromPool($className);
+        $handler = [$instance, $methodName];
 
-        $action = $this->ajaxFactory->listen(
-            $ajax->action,
-            [$instance, $methodName],
-        );
+        if (! is_callable($handler)) {
+            // Fail early: WordPress would only find out when the action is requested.
+            throw new \InvalidArgumentException(sprintf('the #[Ajax] method %s::%s() must be public', $className, $methodName));
+        }
+
+        $action = $this->ajaxFactory->listen($ajax->action, $handler);
 
         try {
             $ajax->access->applyTo($action);

@@ -87,3 +87,33 @@ it('lets abilities defined on the Gate take priority', function (): void {
 
     expect($gate->allows('export_attendees'))->toBeTrue();
 });
+
+it('passes the arguments in order, whatever their keys', function (): void {
+    $received = null;
+    Functions\when('user_can')->alias(function (mixed ...$arguments) use (&$received): bool {
+        $received = $arguments;
+
+        return true;
+    });
+
+    // Gate::allows() keeps the keys of an associative array: user_can() takes no named parameter
+    $allowed = (new WordPressCapabilityGate)(3, 'edit_post', null, ['post' => 42, 'context' => 'edit']);
+
+    expect($allowed)->toBeTrue()
+        ->and($received)->toBe([3, 'edit_post', 42, 'edit']);
+});
+
+it('gives WordPress an integer user ID when the user identifier is a string', function (): void {
+    $received = null;
+    Functions\when('user_can')->alias(function (mixed $user) use (&$received): bool {
+        $received = $user;
+
+        return true;
+    });
+    $user = Mockery::mock(Authenticatable::class);
+    $user->shouldReceive('getAuthIdentifier')->andReturn('7');
+
+    (new WordPressCapabilityGate)($user, 'read', null, []);
+
+    expect($received)->toBe(7);
+});

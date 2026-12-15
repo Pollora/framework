@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Pollora\Events\WordPress\Plugins\TwoFactor;
 
 use Pollora\Events\WordPress\AbstractEventDispatcher;
+use Pollora\Support\Domain\Value;
 use WP_Error;
 use WP_User;
 
@@ -46,7 +47,7 @@ class TwoFactorEventDispatcher extends AbstractEventDispatcher
      */
     public function handleTwoFactorUserAuthenticated(WP_User $user, ?object $provider = null): void
     {
-        $providerKey = $provider ? $provider->get_key() : 'unknown';
+        $providerKey = $provider !== null && method_exists($provider, 'get_key') ? Value::string($provider->get_key(), 'unknown') : 'unknown';
 
         $this->dispatch(TwoFactorAuthenticated::class, [$user, $providerKey]);
     }
@@ -59,7 +60,7 @@ class TwoFactorEventDispatcher extends AbstractEventDispatcher
      */
     public function handleWpLoginFailed(string $userLogin, WP_Error $error): void
     {
-        if (! str_starts_with($error->get_error_code(), 'two_factor_')) {
+        if (! str_starts_with((string) $error->get_error_code(), 'two_factor_')) {
             return;
         }
 
@@ -79,7 +80,7 @@ class TwoFactorEventDispatcher extends AbstractEventDispatcher
     /**
      * Store user meta before update.
      *
-     * @param  array|int  $metaIds  Array of metadata entry IDs or single ID
+     * @param  array<int, int>|int  $metaIds  Array of metadata entry IDs or single ID
      * @param  int  $userId  User ID
      * @param  string  $metaKey  Meta key
      * @param  mixed  $metaValue  Meta value
@@ -96,7 +97,7 @@ class TwoFactorEventDispatcher extends AbstractEventDispatcher
     /**
      * Handle user meta updates.
      *
-     * @param  array|int  $metaIds  Array of metadata entry IDs or single ID
+     * @param  array<int, int>|int  $metaIds  Array of metadata entry IDs or single ID
      * @param  int  $userId  User ID
      * @param  string  $metaKey  Meta key
      * @param  mixed  $metaValue  Meta value
@@ -121,7 +122,7 @@ class TwoFactorEventDispatcher extends AbstractEventDispatcher
     /**
      * Handle new user meta.
      *
-     * @param  array|int  $metaIds  Array of metadata entry IDs or single ID
+     * @param  array<int, int>|int  $metaIds  Array of metadata entry IDs or single ID
      * @param  int  $userId  User ID
      * @param  string  $metaKey  Meta key
      * @param  mixed  $metaValue  Meta value
@@ -162,8 +163,8 @@ class TwoFactorEventDispatcher extends AbstractEventDispatcher
         }
 
         if ($action === 'providers') {
-            $oldProviders = (array) $oldValue;
-            $newProviders = (array) $newValue;
+            $oldProviders = Value::stringList((array) $oldValue);
+            $newProviders = Value::stringList((array) $newValue);
 
             $enabledProviders = array_diff($newProviders, $oldProviders);
             $disabledProviders = array_diff($oldProviders, $newProviders);

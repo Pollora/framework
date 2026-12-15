@@ -9,6 +9,7 @@ use Illuminate\Contracts\Config\Repository;
 use Pollora\Hook\Async\AsyncPayload;
 use Pollora\Hook\Async\Contracts\AsyncDriver;
 use Pollora\Hook\Infrastructure\Jobs\RunAsyncAction;
+use Pollora\Support\Domain\Value;
 
 /**
  * Queues asynchronous actions as Laravel jobs.
@@ -34,7 +35,7 @@ final readonly class QueueDriver implements AsyncDriver
     {
         $job = (new RunAsyncAction($payload->toJson()))
             ->onConnection($this->connection())
-            ->onQueue($payload->queue ?? $this->config->get('hooks.async.queue.queue', 'default'));
+            ->onQueue($payload->queue ?? Value::string($this->config->get('hooks.async.queue.queue', 'default'), 'default'));
 
         if ($delay > 0) {
             $job->delay($delay);
@@ -45,6 +46,6 @@ final readonly class QueueDriver implements AsyncDriver
 
     private function connection(): string
     {
-        return (string) ($this->config->get('hooks.async.queue.connection') ?? $this->config->get('queue.default', 'sync'));
+        return Value::string($this->config->get('hooks.async.queue.connection') ?? $this->config->get('queue.default', 'sync'), 'sync');
     }
 }

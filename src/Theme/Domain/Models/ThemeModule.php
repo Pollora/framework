@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace Pollora\Theme\Domain\Models;
 
 use Pollora\Modules\Domain\Models\AbstractModule;
+use Pollora\Support\Domain\Value;
 use Pollora\Theme\Domain\Contracts\ThemeModuleInterface;
 
 class ThemeModule extends AbstractModule implements ThemeModuleInterface
 {
+    /** @var array<string, mixed> */
     protected array $themeHeaders = [];
 
     protected bool $enabled = false;
@@ -43,6 +45,9 @@ class ThemeModule extends AbstractModule implements ThemeModuleInterface
         $this->enabled = false;
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function getThemeData(): array
     {
         return [
@@ -76,22 +81,22 @@ class ThemeModule extends AbstractModule implements ThemeModuleInterface
 
     public function getVersion(): string
     {
-        return $this->get('Version', '1.0.0');
+        return Value::string($this->get('Version', '1.0.0'), '1.0.0');
     }
 
     public function getAuthor(): string
     {
-        return $this->get('Author', '');
+        return Value::string($this->get('Author', ''));
     }
 
     public function getThemeUri(): ?string
     {
-        return $this->get('ThemeURI');
+        return Value::nullableString($this->get('ThemeURI'));
     }
 
     public function getAuthorUri(): ?string
     {
-        return $this->get('AuthorURI');
+        return Value::nullableString($this->get('AuthorURI'));
     }
 
     public function isChildTheme(): bool
@@ -101,14 +106,20 @@ class ThemeModule extends AbstractModule implements ThemeModuleInterface
 
     public function getParentTheme(): ?string
     {
-        return $this->get('Template');
+        return Value::nullableString($this->get('Template'));
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function getHeaders(): array
     {
         return $this->themeHeaders;
     }
 
+    /**
+     * @param  array<string, mixed>  $headers
+     */
     public function setHeaders(array $headers): static
     {
         $this->themeHeaders = $headers;

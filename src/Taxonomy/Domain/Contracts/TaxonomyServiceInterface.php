@@ -17,7 +17,7 @@ interface TaxonomyServiceInterface
      * Create a new post type instance.
      *
      * @param  string  $slug  The post type slug
-     * @param  string|array  $objectType  The post type(s) to be associated
+     * @param  string|array<int, string>  $objectType  The post type(s) to be associated
      * @param  string|null  $singular  The singular label for the post type
      * @param  string|null  $plural  The plural label for the post type
      * @param  array<string, mixed>  $args  Additional arguments
@@ -32,6 +32,7 @@ interface TaxonomyServiceInterface
      * @param  string|null  $singular  The singular label for the post type
      * @param  string|null  $plural  The plural label for the post type
      * @param  array<string, mixed>  $args  Additional arguments
+     * @param  array<int, string>  $objectType
      * @return object The registered post type instance
      */
     public function register(string $slug, string|array $objectType, ?string $singular = null, ?string $plural = null, array $args = [], int $priority = 5): object;

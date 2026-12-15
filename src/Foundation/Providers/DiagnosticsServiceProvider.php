@@ -9,6 +9,7 @@ use Illuminate\Support\ServiceProvider;
 use Pollora\Foundation\Support\RequestDiagnostics;
 use Pollora\Hook\Domain\Contract\Action;
 use Pollora\Hook\Domain\Contract\Filter;
+use Pollora\Support\Domain\Value;
 use Pollora\WordPress\WordPressServiceProvider;
 
 /**
@@ -36,7 +37,7 @@ class DiagnosticsServiceProvider extends ServiceProvider
     {
         $this->app->singleton(RequestDiagnostics::class);
 
-        if (RequestDiagnostics::asksForReport($_SERVER)) {
+        if (RequestDiagnostics::asksForReport(Value::map($_SERVER))) {
             $this->hookMeasures();
         }
     }
@@ -47,7 +48,7 @@ class DiagnosticsServiceProvider extends ServiceProvider
     private function hookMeasures(): void
     {
         $diagnostics = $this->app->make(RequestDiagnostics::class);
-        $start = RequestDiagnostics::startedAt($_SERVER, microtime(true));
+        $start = RequestDiagnostics::startedAt(Value::map($_SERVER), microtime(true));
 
         $this->app->make('events')->listen(QueryExecuted::class, static function () use ($diagnostics): void {
             $diagnostics->recordLaravelQuery();
@@ -74,7 +75,10 @@ class DiagnosticsServiceProvider extends ServiceProvider
                 return;
             }
 
-            if (RequestDiagnostics::acceptsHtmlComment(headers_list(), http_response_code())) {
+            // Without an argument http_response_code() gives the status, or false outside a web server.
+            $status = http_response_code();
+
+            if (RequestDiagnostics::acceptsHtmlComment(headers_list(), is_int($status) ? $status : false)) {
                 echo RequestDiagnostics::htmlComment($this->report($diagnostics, $start));
             }
         }, PHP_INT_MAX);
@@ -94,7 +98,7 @@ class DiagnosticsServiceProvider extends ServiceProvider
      */
     private function reporting(): bool
     {
-        return RequestDiagnostics::isRequested($this->debugging(), $_SERVER);
+        return RequestDiagnostics::isRequested($this->debugging(), Value::map($_SERVER));
     }
 
     /**
@@ -130,6 +134,6 @@ class DiagnosticsServiceProvider extends ServiceProvider
     {
         global $wpdb;
 
-        return $diagnostics->report((int) ($wpdb->num_queries ?? 0), microtime(true), $start);
+        return $diagnostics->report(Value::int(is_object($wpdb) ? ($wpdb->num_queries ?? 0) : 0), microtime(true), $start);
     }
 }

@@ -12,6 +12,8 @@ use Pollora\Modules\UI\Http\ModulesAdminPage;
  *
  * Displays system information including framework version, environment details,
  * discovered entities, performance stats, and cache state, with Pollora branding.
+ *
+ * @phpstan-import-type DiscoveryInfo from SystemInfoCollector
  */
 final readonly class DashboardController
 {
@@ -421,28 +423,29 @@ final readonly class DashboardController
         } else {
             echo '<table>';
 
-            $context = $performance['context'] ?? [];
-            if (isset($context['cache_hits'])) {
+            $context = is_array($performance['context'] ?? null) ? $performance['context'] : [];
+            $pool = is_array($performance['instance_pool'] ?? null) ? $performance['instance_pool'] : [];
+            if (is_numeric($context['cache_hits'] ?? null)) {
                 printf('<tr><td>%s</td><td>%d</td></tr>', __('Cache hits', 'pollora'), $context['cache_hits']);
             }
 
-            if (isset($context['cache_misses'])) {
+            if (is_numeric($context['cache_misses'] ?? null)) {
                 printf('<tr><td>%s</td><td>%d</td></tr>', __('Cache misses', 'pollora'), $context['cache_misses']);
             }
 
-            if (isset($context['classes_processed'])) {
+            if (is_numeric($context['classes_processed'] ?? null)) {
                 printf('<tr><td>%s</td><td>%d</td></tr>', __('Classes processed', 'pollora'), $context['classes_processed']);
             }
 
-            if (isset($context['discoveries_executed'])) {
+            if (is_numeric($context['discoveries_executed'] ?? null)) {
                 printf('<tr><td>%s</td><td>%d</td></tr>', __('Discoveries executed', 'pollora'), $context['discoveries_executed']);
             }
 
-            if (isset($performance['instance_pool']['total_instances'])) {
-                printf('<tr><td>%s</td><td>%d</td></tr>', __('Instance pool size', 'pollora'), $performance['instance_pool']['total_instances']);
+            if (is_numeric($pool['total_instances'] ?? null)) {
+                printf('<tr><td>%s</td><td>%d</td></tr>', __('Instance pool size', 'pollora'), $pool['total_instances']);
             }
 
-            if (isset($performance['static_cache_size'])) {
+            if (is_numeric($performance['static_cache_size'] ?? null)) {
                 printf('<tr><td>%s</td><td>%d</td></tr>', __('Static cache entries', 'pollora'), $performance['static_cache_size']);
             }
 

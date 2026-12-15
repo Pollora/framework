@@ -6,6 +6,7 @@ namespace Pollora\Theme\Infrastructure\Services;
 
 use Pollora\Config\Domain\Contracts\ConfigRepositoryInterface;
 use Pollora\Hook\Domain\Contract\Action;
+use Pollora\Support\Domain\Value;
 use Pollora\Theme\Domain\Contracts\ThemeComponent;
 use Pollora\Theme\Domain\Support\ThemeConfig;
 use Psr\Container\ContainerInterface;
@@ -46,13 +47,13 @@ class Support implements ThemeComponent
      */
     public function addThemeSupport(): void
     {
-        $supports = ThemeConfig::get('supports', []);
+        $supports = Value::array(ThemeConfig::get('supports', []));
 
         foreach ($supports as $key => $value) {
             if (is_string($key)) {
                 \add_theme_support($key, $value);
             } else {
-                \add_theme_support($value);
+                \add_theme_support(Value::string($value));
             }
         }
     }

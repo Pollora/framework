@@ -15,6 +15,7 @@ use Pollora\Events\WordPress\Installer\Theme\ThemeActivated;
 use Pollora\Events\WordPress\Installer\Theme\ThemeDeleted;
 use Pollora\Events\WordPress\Installer\Theme\ThemeInstalled;
 use Pollora\Events\WordPress\Installer\Theme\ThemeUpdated;
+use Pollora\Support\Domain\Value;
 use WP_Upgrader;
 
 /**
@@ -47,7 +48,7 @@ class InstallerEventDispatcher extends AbstractEventDispatcher
      * Handle plugin/theme installation or update completion.
      *
      * @param  WP_Upgrader  $upgrader  Upgrader instance
-     * @param  array  $extra  Extra data about the upgrade
+     * @param  array<string, mixed>  $extra  Extra data about the upgrade
      */
     public function handleUpgraderProcessComplete(WP_Upgrader $upgrader, array $extra): void
     {
@@ -60,14 +61,14 @@ class InstallerEventDispatcher extends AbstractEventDispatcher
 
         if ($action === 'install') {
             if ($type === 'plugin') {
-                $path = $upgrader->skin->result['destination_name'] ?? null;
+                $path = $this->destinationName($upgrader);
                 if (! $path) {
                     return;
                 }
 
                 // destination_name is the plugin folder: the header is in the main file WordPress found in it.
                 $mainFile = method_exists($upgrader, 'plugin_info') ? $upgrader->plugin_info() : false;
-                if (! $mainFile) {
+                if (! is_string($mainFile) || $mainFile === '') {
                     return;
                 }
 
@@ -75,10 +76,10 @@ class InstallerEventDispatcher extends AbstractEventDispatcher
                 $this->dispatch(PluginInstalled::class, [
                     'name' => $data['Name'],
                     'version' => $data['Version'],
-                    'slug' => $upgrader->result['destination_name'],
+                    'slug' => $path,
                 ]);
             } else {
-                $slug = $upgrader->skin->result['destination_name'] ?? null;
+                $slug = $this->destinationName($upgrader);
                 if (! $slug) {
                     return;
                 }
@@ -93,7 +94,7 @@ class InstallerEventDispatcher extends AbstractEventDispatcher
             }
         } elseif ($action === 'update') {
             if ($type === 'plugin') {
-                $slugs = isset($extra['bulk']) && $extra['bulk'] ? $extra['plugins'] : [$upgrader->skin->plugin];
+                $slugs = array_values(array_filter(Value::stringList(isset($extra['bulk']) && $extra['bulk'] ? ($extra['plugins'] ?? []) : [$extra['plugin'] ?? null])));
                 $_plugins = $this->getPlugins();
 
                 foreach ($slugs as $slug) {
@@ -106,11 +107,11 @@ class InstallerEventDispatcher extends AbstractEventDispatcher
                     ]);
                 }
             } else {
-                $slugs = isset($extra['bulk']) && $extra['bulk'] ? $extra['themes'] : [$upgrader->skin->theme];
+                $slugs = array_values(array_filter(Value::stringList(isset($extra['bulk']) && $extra['bulk'] ? ($extra['themes'] ?? []) : [$extra['theme'] ?? null])));
 
                 foreach ($slugs as $slug) {
                     $theme = wp_get_theme($slug);
-                    $stylesheet = $theme['Stylesheet Dir'].'/style.css';
+                    $stylesheet = Value::string($theme['Stylesheet Dir']).'/style.css';
                     $theme_data = get_file_data($stylesheet, ['Version' => 'Version']);
 
                     $this->dispatch(ThemeUpdated::class, [
@@ -184,7 +185,7 @@ class InstallerEventDispatcher extends AbstractEventDispatcher
             }
         }
 
-        if ($deleteThemeCall === null) {
+        if (! isset($deleteThemeCall['args'][0])) {
             return;
         }
 
@@ -233,7 +234,9 @@ class InstallerEventDispatcher extends AbstractEventDispatcher
         $pluginsToDelete = [];
 
         foreach ((array) $plugins as $plugin) {
-            $pluginsToDelete[$plugin] = $_plugins[$plugin];
+            if (is_string($plugin) && isset($_plugins[$plugin])) {
+                $pluginsToDelete[$plugin] = $_plugins[$plugin];
+            }
         }
 
         // Store the plugins to delete for later use
@@ -250,13 +253,14 @@ class InstallerEventDispatcher extends AbstractEventDispatcher
      */
     public function handlePreSetSiteTransientUpdatePlugins(mixed $value)
     {
-        $pluginsToDelete = get_option('pollora_plugins_to_delete');
+        $pluginsToDelete = Value::array(get_option('pollora_plugins_to_delete'));
         if (! filter_input(INPUT_POST, 'verify-delete') || ! $pluginsToDelete) {
             return $value;
         }
 
         foreach ($pluginsToDelete as $plugin => $data) {
-            $name = $data['Name'];
+            $data = Value::array($data);
+            $name = Value::string($data['Name'] ?? '');
             $networkWide = isset($data['Network']) && $data['Network'];
 
             $this->dispatch(PluginDeleted::class, [
@@ -272,9 +276,22 @@ class InstallerEventDispatcher extends AbstractEventDispatcher
     }
 
     /**
+     * The folder an install put the plugin or theme in, as the upgrader skin
+     * reports it; null when the install did not succeed.
+     */
+    private function destinationName(WP_Upgrader $upgrader): ?string
+    {
+        /** @var mixed $result Typed string|bool|WP_Error in the stubs, it is the array install_package() returns after an install */
+        $result = $upgrader->skin->result;
+        $name = is_array($result) ? ($result['destination_name'] ?? null) : null;
+
+        return is_string($name) && $name !== '' ? $name : null;
+    }
+
+    /**
      * Get all WordPress plugins.
      *
-     * @return array<string, array>
+     * @return array<string, array<string, string>>
      */
     protected function getPlugins(): array
     {
@@ -282,6 +299,9 @@ class InstallerEventDispatcher extends AbstractEventDispatcher
             require_once ABSPATH.'wp-admin/includes/plugin.php';
         }
 
-        return get_plugins();
+        /** @var array<string, array<string, string>> $plugins The headers WordPress reads from each plugin */
+        $plugins = get_plugins();
+
+        return $plugins;
     }
 }

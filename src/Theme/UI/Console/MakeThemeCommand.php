@@ -11,7 +11,9 @@ use Illuminate\Contracts\Console\PromptsForMissingInput;
 use Pollora\Console\Concerns\PromptsForMissingOption;
 use Pollora\Console\Concerns\ReplacesExistingDirectory;
 use Pollora\Console\Contracts\PromptsForMissingOption as PromptsForMissingOptionContract;
+use Pollora\Console\Support\ConsoleInput;
 use Pollora\Modules\Infrastructure\Services\ModuleScaffolderService;
+use Pollora\Support\Domain\Value;
 use Pollora\Support\NpmRunner;
 use Pollora\Theme\Application\Services\ThemeAvailability;
 use Pollora\Theme\Domain\Models\ThemeMetadata;
@@ -61,7 +63,7 @@ class MakeThemeCommand extends BaseThemeCommand implements PromptsForMissingInpu
     public function handle(ModuleScaffolderService $scaffolder): int
     {
         $this->scaffolder = $scaffolder;
-        $this->theme = $this->makeTheme($this->argument('name'));
+        $this->theme = $this->makeTheme(ConsoleInput::string($this->argument('name')));
 
         if (! $this->validateThemeName() || ! $this->canGenerateTheme()) {
             return self::FAILURE;
@@ -77,7 +79,7 @@ class MakeThemeCommand extends BaseThemeCommand implements PromptsForMissingInpu
             basePath: $this->getThemesPath(),
             targetPath: $this->theme->getBasePath(),
             replacements: $this->getReplacements(),
-            version: $this->option('repo-version'),
+            version: ConsoleInput::nullableString($this->option('repo-version')),
             output: $this->getOutput(),
             removeDirs: ['bin'],
         );
@@ -125,7 +127,7 @@ class MakeThemeCommand extends BaseThemeCommand implements PromptsForMissingInpu
      */
     protected function validateThemeName(): bool
     {
-        $message = $this->validateNameFormat($this->argument('name'));
+        $message = $this->validateNameFormat(ConsoleInput::string($this->argument('name')));
         if ($message !== null) {
             $this->error($message);
 
@@ -177,13 +179,13 @@ class MakeThemeCommand extends BaseThemeCommand implements PromptsForMissingInpu
      */
     protected function setupContainerFolders(): self
     {
-        $dirMapping = $this->config->get('theme.structure', []);
+        $dirMapping = Value::array($this->config->get('theme.structure', []));
         $this->containerFolder = [
-            'assets' => $dirMapping['assets'] ?? 'resources/assets',
-            'lang' => $dirMapping['lang'] ?? 'lang',
-            'layout' => $dirMapping['layouts'] ?? 'resources/views/layouts',
-            'partial' => $dirMapping['partials'] ?? 'resources/views/partials',
-            'view' => $dirMapping['views'] ?? 'resources/views',
+            'assets' => Value::string($dirMapping['assets'] ?? 'resources/assets'),
+            'lang' => Value::string($dirMapping['lang'] ?? 'lang'),
+            'layout' => Value::string($dirMapping['layouts'] ?? 'resources/views/layouts'),
+            'partial' => Value::string($dirMapping['partials'] ?? 'resources/views/partials'),
+            'view' => Value::string($dirMapping['views'] ?? 'resources/views'),
         ];
 
         return $this;
@@ -226,10 +228,10 @@ class MakeThemeCommand extends BaseThemeCommand implements PromptsForMissingInpu
             return;
         }
 
-        $requirements = json_decode(file_get_contents($requirementsFile), true);
-        $composerPackages = $requirements['composer'] ?? [];
+        $requirements = Value::array(json_decode((string) file_get_contents($requirementsFile), true));
+        $composerPackages = Value::array($requirements['composer'] ?? []);
 
-        if (empty($composerPackages)) {
+        if ($composerPackages === []) {
             return;
         }
 
@@ -238,7 +240,7 @@ class MakeThemeCommand extends BaseThemeCommand implements PromptsForMissingInpu
 
         $options = [];
         foreach ($composerPackages as $package => $description) {
-            $options[$package] = sprintf('%s — %s', $package, $description);
+            $options[(string) $package] = sprintf('%s — %s', $package, Value::string($description));
         }
 
         $selected = multiselect(
@@ -256,6 +258,8 @@ class MakeThemeCommand extends BaseThemeCommand implements PromptsForMissingInpu
 
         $this->info('Installing Composer packages...');
 
+        // multiselect() gives back the option keys, which PHP turns into ints when they look like one
+        $selected = array_values(array_map(strval(...), $selected));
         $command = ['composer', 'require', '-W', ...$selected];
         $process = new Process($command, base_path());
         $process->setTimeout(300);
@@ -433,7 +437,7 @@ class MakeThemeCommand extends BaseThemeCommand implements PromptsForMissingInpu
         }
 
         // Fallback: scan top-level PHP files for the Plugin Name header
-        foreach (glob($pluginDir.'/*.php') as $file) {
+        foreach (glob($pluginDir.'/*.php') ?: [] as $file) {
             if ($this->isPluginFile($file)) {
                 return $slug.'/'.basename($file);
             }
@@ -574,23 +578,27 @@ class MakeThemeCommand extends BaseThemeCommand implements PromptsForMissingInpu
 
     /**
      * Get placeholder replacements for scaffolding.
+     *
+     * @return array<string, string>
      */
     protected function getReplacements(): array
     {
         return [
             '%theme_name%' => $this->theme->getName(),
             '%theme_camel%' => $this->theme->getThemeCamelCase(),
-            '%theme_author%' => $this->option('theme-author'),
-            '%theme_author_uri%' => $this->option('theme-author-uri'),
-            '%theme_uri%' => $this->option('theme-uri'),
-            '%theme_description%' => $this->option('theme-description'),
-            '%theme_version%' => $this->option('theme-version'),
+            '%theme_author%' => ConsoleInput::string($this->option('theme-author')),
+            '%theme_author_uri%' => ConsoleInput::string($this->option('theme-author-uri')),
+            '%theme_uri%' => ConsoleInput::string($this->option('theme-uri')),
+            '%theme_description%' => ConsoleInput::string($this->option('theme-description')),
+            '%theme_version%' => ConsoleInput::string($this->option('theme-version')),
             '%theme_namespace%' => $this->theme->getThemeNamespace(),
         ];
     }
 
     /**
      * Prompt for missing options using the returned questions.
+     *
+     * @return array<string, mixed>
      */
     protected function promptForMissingOptionsUsing(): array
     {
@@ -660,8 +668,10 @@ class MakeThemeCommand extends BaseThemeCommand implements PromptsForMissingInpu
      */
     protected function promptForRepository(): ?string
     {
-        if ($this->option('repository')) {
-            return $this->option('repository');
+        $repository = ConsoleInput::nullableString($this->option('repository'));
+
+        if ($repository) {
+            return $repository;
         }
 
         $choice = select(
@@ -682,7 +692,7 @@ class MakeThemeCommand extends BaseThemeCommand implements PromptsForMissingInpu
                         return 'Repository is required';
                     }
 
-                    if (! str_contains($value, '/')) {
+                    if (! str_contains(Value::string($value), '/')) {
                         return 'Repository must be in owner/repo format';
                     }
 

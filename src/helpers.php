@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Illuminate\Support\Str;
 use Pollora\Modules\Domain\Enums\ModuleType;
 use Pollora\Plugin\Application\Services\PluginRegistrar;
+use Pollora\Support\Domain\Value;
 use Pollora\Support\RecursiveMenuIterator;
 use Pollora\Testing\ModuleRegistrations;
 use Pollora\Theme\Domain\Contracts\ThemeRegistrarInterface;
@@ -51,7 +52,9 @@ if (! function_exists('pollora_register')) {
         try {
             match ($type) {
                 ModuleType::Theme => resolve(ThemeRegistrarInterface::class)->register(),
-                ModuleType::Plugin => resolve(PluginRegistrar::class)->register($name, $path),
+                ModuleType::Plugin => $name !== null && $path !== null
+                    ? resolve(PluginRegistrar::class)->register($name, $path)
+                    : throw new InvalidArgumentException('A plugin is registered with its name and the path of its main file.'),
             };
         } catch (Throwable $throwable) {
             if (app()->bound('log')) {
@@ -81,7 +84,7 @@ if (! function_exists('is_secured')) {
      */
     function is_secured(): bool
     {
-        return str_contains((string) config('app.url'), 'https://');
+        return str_contains(Value::string(config('app.url')), 'https://');
     }
 }
 
@@ -92,6 +95,7 @@ if (! function_exists('menu')) {
      * @param  string  $name  name of the menu to get
      * @param  int  $depth  how far to recurse down the nodes
      * @param  int  $mode  flags to pass to the {@link RecursiveIteratorIterator}
+     * @return RecursiveIteratorIterator<RecursiveMenuIterator>
      */
     function menu(string $name, $depth = -1, int $mode = RecursiveIteratorIterator::SELF_FIRST): RecursiveIteratorIterator
     {

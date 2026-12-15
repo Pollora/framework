@@ -59,7 +59,7 @@ class WordPressShutdown
         $shutdownOutput = $this->executeShutdownHooks();
         $this->preventDoubleShutdown();
 
-        if ($shutdownOutput !== '' && $this->canInjectContent($response)) {
+        if ($shutdownOutput !== '' && $response instanceof SymfonyResponse && $this->canInjectContent($response)) {
             $this->injectIntoResponse($response, $shutdownOutput);
         }
 

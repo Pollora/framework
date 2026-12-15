@@ -36,6 +36,30 @@ function contentModuleOrchestrator(array $laravel = [], array $framework = []): 
     return $orchestrator;
 }
 
+/** A Spatie cache driver that only records what it is asked to forget. */
+final class ForgettingDiscoverCacheDriver implements DiscoverCacheDriver
+{
+    /** @var list<string> */
+    public array $forgotten = [];
+
+    public function has(string $id): bool
+    {
+        return false;
+    }
+
+    public function get(string $id): array
+    {
+        return [];
+    }
+
+    public function put(string $id, array $discovered): void {}
+
+    public function forget(string $id): void
+    {
+        $this->forgotten[] = $id;
+    }
+}
+
 beforeEach(function (): void {
     Artisan::registerCommand($this->app->make(DiscoveryCommand::class));
     Artisan::registerCommand($this->app->make(DiscoveryClearCommand::class));
@@ -275,6 +299,47 @@ describe('discovery:clear', function (): void {
 
         expect($forgotten)->toBe(['discovery_'.md5('/some/path'), 'discovery_'.md5('/other/path')])
             ->and(lifecycleCalls($engine))->toBe(['clearCache']);
+    });
+
+    it('prints each step of clearing an enabled cache, and no warning', function (): void {
+        $engine = new InstrumentedFakeDiscoveryEngine(new ForgettingDiscoverCacheDriver);
+        $engine->locations = [new DiscoveryLocation('Tests\\', '/some/path')];
+
+        $this->app->instance(DiscoveryManager::class, realDiscoveryManager($engine));
+
+        $exit = Artisan::call('discovery:clear');
+
+        expect($exit)->toBe(0)
+            ->and(Artisan::output())->toBe(implode(PHP_EOL, [
+                'Clearing all discovery caches...',
+                '  • Clearing persistent discovery cache...',
+                '  • Clearing structure discoverer cache...',
+                '    Cleared cache for 1 discovery locations',
+                '✓ Discovery caches cleared successfully',
+                '',
+            ]));
+    });
+
+    it('warns that there is no persistent cache when no cache driver is configured', function (): void {
+        $engine = new InstrumentedFakeDiscoveryEngine;
+        $this->app->instance(DiscoveryManager::class, realDiscoveryManager($engine));
+
+        Artisan::call('discovery:clear');
+
+        expect(Artisan::output())->toStartWith(implode(PHP_EOL, [
+            '⚠️  Cache is disabled (debug mode or NullDiscoverCacheDriver)',
+            '   No persistent cache to clear.',
+            '',
+            'Clearing all discovery caches...',
+        ]));
+    });
+
+    it('warns that the cache is disabled when the engine exposes no cache driver', function (): void {
+        $this->app->instance(DiscoveryManager::class, realDiscoveryManager(new FakeDiscoveryEngine));
+
+        $this->artisan('discovery:clear')
+            ->expectsOutputToContain('Cache is disabled')
+            ->assertExitCode(0);
     });
 
     it('still clears the manager cache and says so when the cache is disabled', function (): void {

@@ -80,7 +80,7 @@ final class RunScheduledEvent implements ShouldQueue
             }
 
             try {
-                do_action_ref_array($this->hook, $this->args);
+                do_action_ref_array($this->hook, $this->args); // @phpstan-ignore argument.type, argument.type (hook and arguments as WordPress stored the cron event, passed unchanged as wp-cron.php does)
                 $this->conclude($driver);
             } finally {
                 $lock->release();

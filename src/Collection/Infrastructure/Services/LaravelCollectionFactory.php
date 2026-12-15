@@ -15,6 +15,8 @@ class LaravelCollectionFactory implements CollectionFactoryInterface
 {
     /**
      * {@inheritdoc}
+     *
+     * @param  array<string, mixed>  $items
      */
     public function make(array $items): CollectionInterface
     {

@@ -19,8 +19,8 @@ use Pollora\Theme\Domain\Contracts\ThemeService;
  * @method static string|null active() Get the active theme name
  * @method static \Pollora\Theme\Domain\Models\ThemeMetadata|null theme() Get the theme metadata object
  * @method static string|null parent() Get the parent theme name
- * @method static array getParentThemes() Get the parent themes of the active theme
- * @method static array getAvailableThemes() Get the metadata of the available themes
+ * @method static array<int, \Pollora\Theme\Domain\Models\ThemeMetadata> getParentThemes() Get the parent themes of the active theme
+ * @method static array<int, \Pollora\Theme\Domain\Models\ThemeMetadata> getAvailableThemes() Get the metadata of the available themes
  * @method static bool hasTheme(string $name) Check whether a theme exists
  * @method static \Pollora\Modules\Domain\Contracts\ModuleInterface|null getActiveTheme() Get the active theme module
  */

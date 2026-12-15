@@ -26,6 +26,8 @@ class ThemeAutoloader extends ModuleAutoloader
 
     /**
      * Register autoloading for multiple themes.
+     *
+     * @param  array<mixed>  $themes
      */
     public function registerThemes(array $themes): void
     {

@@ -40,6 +40,9 @@ class WordPressErrorLoggingService implements WordPressErrorReporterInterface
         return $this->errorHandler->disableTriggerError();
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private function buildContext(): array
     {
         $context = [
@@ -55,6 +58,9 @@ class WordPressErrorLoggingService implements WordPressErrorReporterInterface
         return $context;
     }
 
+    /**
+     * @return array<mixed>
+     */
     private function getCleanBacktrace(): array
     {
         $trace = debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS, 10);
@@ -69,7 +75,7 @@ class WordPressErrorLoggingService implements WordPressErrorReporterInterface
                 '#%d %s%s%s() in %s:%d',
                 $index,
                 $item['class'] ?? '',
-                isset($item['class']) ? $item['type'] : '',
+                isset($item['class']) ? $item['type'] ?? '' : '',
                 $item['function'],
                 $item['file'] ?? 'unknown',
                 $item['line'] ?? 0

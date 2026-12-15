@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Pollora\Theme\Infrastructure\Services;
 
 use Illuminate\Container\Container;
+use Pollora\Support\Domain\Value;
 use Pollora\Theme\Domain\Contracts\ThemeModuleInterface;
 use Pollora\Theme\Domain\Exceptions\ThemeException;
 use Pollora\Theme\Domain\Models\ThemeModule;
@@ -18,6 +19,8 @@ class WordPressThemeParser
 
     /**
      * Parse WordPress theme headers from style.css file.
+     *
+     * @return array<string, mixed>
      */
     public function parseThemeHeaders(string $styleCssPath): array
     {
@@ -35,7 +38,7 @@ class WordPressThemeParser
         if (preg_match('/\/\*[\s\S]*?\*\//m', $contents, $matches)) {
             $headerBlock = $matches[0];
 
-            return $this->parseHeaderBlock($headerBlock);
+            return Value::map($this->parseHeaderBlock($headerBlock));
         }
 
         return [];
@@ -67,6 +70,8 @@ class WordPressThemeParser
 
     /**
      * Get theme information similar to WordPress wp_get_theme().
+     *
+     * @return array<string, mixed>
      */
     public function getThemeInfo(string $themePath): array
     {
@@ -90,6 +95,8 @@ class WordPressThemeParser
 
     /**
      * Parse header block from CSS comment.
+     *
+     * @return array<mixed>
      */
     protected function parseHeaderBlock(string $headerBlock): array
     {
@@ -123,6 +130,8 @@ class WordPressThemeParser
 
     /**
      * Check if theme is a child theme.
+     *
+     * @param  array<string, mixed>  $headers
      */
     public function isChildTheme(array $headers): bool
     {
@@ -131,14 +140,19 @@ class WordPressThemeParser
 
     /**
      * Get parent theme name for child themes.
+     *
+     * @param  array<string, mixed>  $headers
      */
     public function getParentTheme(array $headers): ?string
     {
-        return $headers['Template'] ?? null;
+        return Value::nullableString($headers['Template'] ?? null);
     }
 
     /**
      * Normalize theme headers to standardized format.
+     *
+     * @param  array<string, mixed>  $headers
+     * @return array<string, mixed>
      */
     public function normalizeHeaders(array $headers): array
     {

@@ -29,6 +29,14 @@ describe('TaxonomyConfiguration', function (): void {
         expect($this->config->getObjectType())->toBe(['page']);
     });
 
+    it('keeps the strings of the object types, and reads a priority given as a numeric string', function (): void {
+        $this->config->setArg('object_type', ['page', 7, 'post']);
+        $this->config->setArg('priority', '9');
+
+        expect($this->config->getObjectType())->toBe(['page', 'post'])
+            ->and($this->config->getPriority())->toBe(9);
+    });
+
     it('sets, reads and defaults single arguments', function (): void {
         $this->config->setArg('rewrite', false);
 

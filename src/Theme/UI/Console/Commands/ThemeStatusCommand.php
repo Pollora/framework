@@ -8,6 +8,7 @@ use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 use Pollora\Modules\Domain\Contracts\ModuleInterface;
+use Pollora\Support\Domain\Value;
 use Pollora\Theme\Domain\Contracts\ThemeModuleInterface;
 use Pollora\Theme\Domain\Contracts\ThemeRegistrarInterface;
 use Pollora\Theme\Domain\Contracts\ThemeService;
@@ -58,20 +59,23 @@ class ThemeStatusCommand extends Command
         $this->newLine();
     }
 
+    /**
+     * @param  ThemeModuleInterface  $theme  The self-registered theme
+     */
     protected function displayThemeHeaders($theme): void
     {
-        if (! method_exists($theme, 'getHeaders')) {
+        if (! is_object($theme) || ! method_exists($theme, 'getHeaders')) {
             return;
         }
 
-        $headers = $theme->getHeaders();
+        $headers = Value::array($theme->getHeaders());
 
         if (! empty($headers['Name'])) {
-            $this->line('  Display Name: '.$headers['Name']);
+            $this->line('  Display Name: '.Value::string($headers['Name']));
         }
 
         if (! empty($headers['Version'])) {
-            $this->line('  Version: '.$headers['Version']);
+            $this->line('  Version: '.Value::string($headers['Version']));
         }
     }
 
@@ -94,6 +98,9 @@ class ThemeStatusCommand extends Command
         $this->newLine();
     }
 
+    /**
+     * @param  ModuleInterface  $activeTheme  The active theme according to the theme service
+     */
     protected function checkSynchronization(ThemeRegistrarInterface $registrar, $activeTheme): void
     {
         $registeredTheme = $registrar->getActiveTheme();

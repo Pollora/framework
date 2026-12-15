@@ -6,18 +6,20 @@ namespace Pollora\Foundation\Console\Commands\Concerns;
 
 use Illuminate\Support\Str;
 use InvalidArgumentException;
+use Pollora\Console\Support\ConsoleInput;
 use Symfony\Component\Console\Input\InputOption;
 
 trait HasPluginSupport
 {
     use ResolvesSourceDirectory;
 
+    /** @var non-empty-string */
     const PLUGIN_OPTION = 'plugin';
 
     /**
      * Get the console command options for plugin support.
      *
-     * @return array The plugin-related command options
+     * @return list<array{0: non-empty-string, 1: null, 2: int<0, 31>, 3: string}> The plugin-related command options
      */
     protected function getPluginOptions(): array
     {
@@ -33,7 +35,7 @@ trait HasPluginSupport
      */
     protected function getPluginOption(): ?string
     {
-        return $this->option(static::PLUGIN_OPTION);
+        return ConsoleInput::nullableString($this->option(static::PLUGIN_OPTION));
     }
 
     /**

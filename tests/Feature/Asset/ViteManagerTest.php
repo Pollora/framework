@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Brain\Monkey\Functions;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Vite;
 use Pollora\Asset\Application\Services\MissingBuilds;
 use Pollora\Asset\Domain\Models\AssetContainer;
 use Pollora\Asset\Infrastructure\Providers\AssetServiceProvider;
@@ -56,6 +57,42 @@ describe('ViteManager with several containers', function (): void {
                 'js' => [asset($this->buildRoot.'/plugin/assets/admin-123.js')],
                 'css' => [asset($this->buildRoot.'/plugin/assets/admin-456.css')],
             ]);
+    });
+
+    it('keeps the getAssetUrls macro of Vite on the build directory of the instance it is called on', function (): void {
+        new ViteManager(new AssetContainer('theme', [
+            'hot_file' => $this->hotFile,
+            'build_directory' => $this->buildRoot.'/theme',
+            'manifest_path' => 'manifest.json',
+            'base_path' => 'resources/assets/',
+        ]));
+
+        $vite = (clone Vite::getFacadeRoot())->useBuildDirectory($this->buildRoot.'/plugin');
+
+        expect($vite->getAssetUrls(['resources/assets/admin.js', 'resources/assets/missing.js']))->toBe([
+            'js' => [asset($this->buildRoot.'/plugin/assets/admin-123.js')],
+            'css' => [asset($this->buildRoot.'/plugin/assets/admin-456.css')],
+        ]);
+    });
+
+    it('leaves out an entry point the manifest describes without a file', function (): void {
+        file_put_contents(public_path($this->buildRoot.'/plugin/manifest.json'), json_encode([
+            'resources/assets/broken.js' => ['css' => ['assets/broken.css']],
+            'resources/assets/admin.js' => ['file' => 'assets/admin-123.js'],
+        ]));
+
+        $vite = (clone Vite::getFacadeRoot())->useBuildDirectory($this->buildRoot.'/plugin');
+        new ViteManager(new AssetContainer('theme', [
+            'hot_file' => $this->hotFile,
+            'build_directory' => $this->buildRoot.'/theme',
+            'manifest_path' => 'manifest.json',
+            'base_path' => 'resources/assets/',
+        ]));
+
+        expect($vite->getAssetUrls(['resources/assets/broken.js', 'resources/assets/admin.js']))->toBe([
+            'js' => [asset($this->buildRoot.'/plugin/assets/admin-123.js')],
+            'css' => [],
+        ]);
     });
 
     it('renders the Vite client of its own dev server', function (): void {

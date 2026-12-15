@@ -10,6 +10,7 @@ use Illuminate\Contracts\Auth\StatefulGuard;
 use Illuminate\Contracts\Auth\UserProvider;
 use Illuminate\Support\Facades\Request;
 use Pollora\Models\User;
+use Pollora\Support\Domain\Value;
 use WP_Error;
 use WP_Session_Tokens;
 
@@ -44,7 +45,10 @@ class WordPressGuard implements StatefulGuard
      */
     public function __construct(?UserProvider $provider = null)
     {
-        $this->provider = $provider;
+        // Without a provider the property keeps its null default, as GuardHelpers declares it untyped
+        if ($provider instanceof UserProvider) {
+            $this->provider = $provider;
+        }
     }
 
     /**
@@ -111,12 +115,13 @@ class WordPressGuard implements StatefulGuard
     /**
      * Attempt to authenticate a user once without logging them in.
      *
-     * @param  array  $credentials  User credentials
-     * @return bool True if authentication successful
+     * @param  array<mixed>  $credentials  User credentials
+     * @return bool True if authentication successful; false too when the user model cannot find the user WordPress accepted
      */
     public function once(array $credentials = []): bool
     {
-        if ($this->validate($credentials)) {
+        // WordPress may accept a user the user model cannot find (another connection or table prefix)
+        if ($this->validate(Value::stringMap($credentials)) && $this->lastAttempted instanceof User) {
             $this->setUser($this->lastAttempted);
 
             return true;
@@ -150,7 +155,8 @@ class WordPressGuard implements StatefulGuard
      */
     public function loginUsingId(mixed $id, mixed $remember = false): ?Authenticatable
     {
-        if ($user = User::find($id)) {
+        // An array of IDs finds a collection, which is no user to log in
+        if (($user = User::find($id)) instanceof User) {
             $this->login($user, $remember);
 
             return $user;
@@ -167,7 +173,7 @@ class WordPressGuard implements StatefulGuard
      */
     public function onceUsingId(mixed $id): bool
     {
-        if ($user = User::find($id)) {
+        if (($user = User::find($id)) instanceof User) {
             wp_set_current_user($user->ID);
             $this->setUser($user);
 
@@ -209,8 +215,8 @@ class WordPressGuard implements StatefulGuard
             return false;
         }
 
-        $lifetime = (int) $session['expiration'] - (int) $session['login'];
-        $withoutRemember = (int) apply_filters('auth_cookie_expiration', self::SESSION_LIFETIME, $userId, false);
+        $lifetime = Value::int($session['expiration']) - Value::int($session['login']);
+        $withoutRemember = Value::int(apply_filters('auth_cookie_expiration', self::SESSION_LIFETIME, $userId, false));
 
         return $lifetime > $withoutRemember;
     }

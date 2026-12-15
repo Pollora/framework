@@ -8,12 +8,14 @@ use Illuminate\Container\Container;
 use Illuminate\Support\Collection;
 use Pollora\Collection\Domain\Contracts\CollectionInterface;
 use Pollora\Collection\Infrastructure\Adapters\LaravelCollectionAdapter;
-use Pollora\Modules\Domain\Contracts\ModuleRepositoryInterface;
 use Pollora\Plugin\Domain\Contracts\PluginModuleInterface;
+use Pollora\Plugin\Domain\Contracts\PluginRepositoryInterface;
 use Pollora\Plugin\Domain\Exceptions\PluginException;
 use Pollora\Plugin\Domain\Support\PluginCollection;
+use Pollora\Plugin\Domain\Support\PluginList;
 use Pollora\Plugin\Infrastructure\Models\LaravelPluginModule;
 use Pollora\Plugin\Infrastructure\Services\WordPressPluginParser;
+use Pollora\Support\Domain\Value;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -22,7 +24,7 @@ use Psr\Log\LoggerInterface;
  * Handles plugin discovery, storage, and retrieval operations.
  * Provides methods for managing plugin modules within the framework.
  */
-class PluginRepository implements ModuleRepositoryInterface
+class PluginRepository implements PluginRepositoryInterface
 {
     /**
      * Cached plugin modules.
@@ -105,19 +107,29 @@ class PluginRepository implements ModuleRepositoryInterface
      */
     public function toCollection(): CollectionInterface
     {
-        $collection = new PluginCollection($this->all());
+        $collection = new PluginCollection($this->all()); // @phpstan-ignore new.deprecatedClass (getLaravelCollection() still hands out a PluginCollection in 13.x)
 
-        return new LaravelCollectionAdapter($collection);
+        return new LaravelCollectionAdapter($collection); // @phpstan-ignore argument.type (the adapter only reads the collection, which Laravel declares invariant in its values)
     }
 
     /**
      * Get plugins as Laravel collection.
      *
-     * @return Collection Plugin collection
+     * @return Collection<array-key, PluginModuleInterface> Plugin collection
+     *
+     * @deprecated 13.x Removed in 14.0: use pluginList()
      */
     public function collect(): Collection
     {
         return new PluginCollection($this->all());
+    }
+
+    /**
+     * Every plugin, as a list that does not depend on Laravel.
+     */
+    public function pluginList(): PluginList
+    {
+        return new PluginList($this->all());
     }
 
     /**
@@ -346,7 +358,7 @@ class PluginRepository implements ModuleRepositoryInterface
         }
 
         // Fall back to configuration
-        return rtrim((string) $this->app['config']->get('plugin.path', base_path('plugins')), '/');
+        return rtrim(Value::string($this->app['config']->get('plugin.path', base_path('plugins'))), '/');
     }
 
     /**

@@ -10,6 +10,7 @@ use Illuminate\Mail\SentMessage;
 use Illuminate\Support\Facades\Mail;
 use Pollora\Container\Domain\ServiceLocator;
 use Pollora\Hook\Domain\Contract\Filter;
+use Pollora\Support\Domain\Value;
 
 /**
  * Class Mailer
@@ -62,14 +63,14 @@ class Mailer
      * The method handles various email formats, headers, and attachments while providing
      * graceful error handling.
      *
-     * @param  string|array  $to  The recipient email address(es). Can be a single email string
-     *                            or an array of email addresses.
+     * @param  string|array<mixed>  $to  The recipient email address(es). Can be a single email string
+     *                                   or an array of email addresses.
      * @param  string  $subject  The email subject line
      * @param  string  $message  The email message content. HTML is supported and recommended.
-     * @param  string|array  $headers  Optional. Additional email headers as string or array.
-     *                                 Supports standard headers like CC, BCC, From, Reply-To.
-     * @param  array  $attachments  Optional. Array of file paths to attach to the email.
-     *                              Files must be accessible by the application.
+     * @param  string|array<string, mixed>  $headers  Optional. Additional email headers as string or array.
+     *                                                Supports standard headers like CC, BCC, From, Reply-To.
+     * @param  array<mixed>  $attachments  Optional. Array of file paths to attach to the email.
+     *                                     Files must be accessible by the application.
      * @return SentMessage|null Returns SentMessage instance on successful send, null on failure.
      *
      * @throws \InvalidArgumentException When required parameters are invalid
@@ -107,11 +108,13 @@ class Mailer
         $mailData = $this->filter->apply('wp_mail', ['to' => $to, 'subject' => $subject, 'message' => $message, 'headers' => $headers, 'attachments' => $attachments]);
 
         // Extract filtered values with fallbacks to original values
-        $to = $mailData['to'] ?? $to;
-        $subject = $mailData['subject'] ?? $subject;
-        $message = $mailData['message'] ?? $message;
-        $headers = $mailData['headers'] ?? $headers;
-        $attachments = $mailData['attachments'] ?? $attachments;
+        $mailData = Value::map($mailData);
+
+        $to = $this->stringOrList($mailData['to'] ?? null, $to);
+        $subject = Value::string($mailData['subject'] ?? null, $subject);
+        $message = Value::string($mailData['message'] ?? null, $message);
+        $headers = $this->stringOrList($mailData['headers'] ?? null, $headers);
+        $attachments = $this->stringOrList($mailData['attachments'] ?? null, $attachments);
 
         try {
             return Mail::html($message, function (Message $mail) use ($to, $subject, $headers, $attachments): void {
@@ -151,7 +154,7 @@ class Mailer
      * - Content-Type: Skipped (managed by Laravel)
      *
      * @param  Message  $mail  The Laravel mail message instance to modify
-     * @param  string|array  $headers  Headers to process and apply
+     * @param  string|array<mixed>  $headers  Headers to process and apply
      *
      * @internal This method is used internally by the send() method
      */
@@ -164,11 +167,11 @@ class Mailer
         // Normalize headers to array format for consistent processing
         $headerArray = is_array($headers)
             ? $headers
-            : array_filter(preg_split('/\r?\n/', $headers));
+            : array_filter(preg_split('/\r?\n/', $headers) ?: []);
 
         // Process each header individually
         foreach ($headerArray as $header) {
-            $header = trim((string) $header);
+            $header = trim(Value::string($header));
             // Skip empty headers or headers without colon separator
             if ($header === '') {
                 continue;
@@ -227,6 +230,17 @@ class Mailer
      *
      * @internal This method is used internally by applyHeader()
      */
+    /**
+     * A filtered mail field when it is a string or a list, the original value otherwise.
+     *
+     * @param  string|array<mixed>  $original
+     * @return string|array<mixed>
+     */
+    private function stringOrList(mixed $filtered, string|array $original): string|array
+    {
+        return is_string($filtered) || is_array($filtered) ? $filtered : $original;
+    }
+
     private function setFromHeader(Message $mail, string $value): void
     {
         $parsed = $this->parseEmailAddress($value);
@@ -246,9 +260,9 @@ class Mailer
      * and filters out empty attachment entries.
      *
      * @param  Message  $mail  The mail message instance to modify
-     * @param  array|string  $attachments  File paths to attach. Can be:
-     *                                     - Array of file paths: ['/path/file1.pdf', '/path/file2.jpg']
-     *                                     - String with newline-separated paths: "/path/file1.pdf\n/path/file2.jpg"
+     * @param  array<mixed>|string  $attachments  File paths to attach. Can be:
+     *                                            - Array of file paths: ['/path/file1.pdf', '/path/file2.jpg']
+     *                                            - String with newline-separated paths: "/path/file1.pdf\n/path/file2.jpg"
      *
      * @throws \InvalidArgumentException When attachment files don't exist or aren't readable
      *
@@ -262,7 +276,7 @@ class Mailer
         }
 
         // Filter out empty entries and attach each file
-        $attachments = array_filter(array_map(trim(...), $attachments));
+        $attachments = array_filter(array_map(static fn (mixed $attachment): string => trim(Value::string($attachment)), $attachments));
 
         foreach ($attachments as $attachment) {
             if (! empty($attachment)) {
@@ -278,8 +292,8 @@ class Mailer
      * while preserving the proper format for "Name <email@example.com>" style addresses.
      * It handles both single email addresses and arrays of addresses.
      *
-     * @param  string|array  $emails  Email address(es) to clean and normalize
-     * @return string|array Cleaned email address(es) in the same format as input
+     * @param  string|array<mixed>  $emails  Email address(es) to clean and normalize
+     * @return string|array<mixed> Cleaned email address(es) in the same format as input
      *
      * @example
      * ```php
@@ -295,7 +309,7 @@ class Mailer
     private function cleanEmailAddresses(string|array $emails): string|array
     {
         if (is_array($emails)) {
-            return array_map($this->cleanEmailAddress(...), $emails);
+            return array_map(fn (mixed $email): string => $this->cleanEmailAddress(Value::string($email)), $emails);
         }
 
         return $this->cleanEmailAddress($emails);
@@ -346,9 +360,9 @@ class Mailer
      * various email address formats commonly found in email headers.
      *
      * @param  string  $address  The email address string to parse
-     * @return string|array Returns:
-     *                      - string: Simple email address when no name is present
-     *                      - array: ['address' => 'email', 'name' => 'name'] when name is present
+     * @return string|array<mixed> Returns:
+     *                             - string: Simple email address when no name is present
+     *                             - array: ['address' => 'email', 'name' => 'name'] when name is present
      *
      * @example
      * ```php
@@ -361,6 +375,8 @@ class Mailer
      * $parsed = $this->parseEmailAddress('"John Doe" <john@example.com>');
      * // Returns: ['address' => 'john@example.com', 'name' => 'John Doe']
      * ```
+     *
+     * @return string|array{name: string, address: string}
      *
      * @internal This method is used internally for header processing
      */
@@ -390,9 +406,9 @@ class Mailer
      * name information.
      *
      * @param  string  $addresses  Comma-separated email addresses string
-     * @return array Array of parsed email addresses. Each element is either:
-     *               - string: Simple email address
-     *               - array: ['address' => 'email', 'name' => 'name'] for addresses with names
+     * @return array<mixed> Array of parsed email addresses. Each element is either:
+     *                      - string: Simple email address
+     *                      - array: ['address' => 'email', 'name' => 'name'] for addresses with names
      *
      * @example
      * ```php

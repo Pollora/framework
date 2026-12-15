@@ -11,6 +11,8 @@ use Illuminate\Support\Facades\Facade;
 use Pollora\Auth\AuthServiceProvider;
 use Pollora\Auth\WordPressGuard;
 use Pollora\Auth\WordPressUserProvider;
+use Pollora\Hashing\HashServiceProvider;
+use Pollora\Hashing\WordPressHasher;
 use Pollora\Hook\Domain\Contract\Action;
 use Pollora\Hook\Domain\Contract\Filter;
 use Pollora\Mail\Mailer;
@@ -126,7 +128,9 @@ describe('AuthServiceProvider', function (): void {
 
         (new AuthServiceProvider($app))->register();
 
+        // The guard gets the provider its configuration names: no default provider is configured here
         expect($manager->guard('wp'))->toBeInstanceOf(WordPressGuard::class)
+            ->and($manager->guard('wp')->getProvider())->toBeInstanceOf(WordPressUserProvider::class)
             ->and($manager->createUserProvider('wpusers'))->toBeInstanceOf(WordPressUserProvider::class);
     });
 
@@ -138,5 +142,19 @@ describe('AuthServiceProvider', function (): void {
         (new AuthServiceProvider($app))->register();
 
         expect($app->bound('auth'))->toBeFalse();
+    });
+});
+
+describe('HashServiceProvider', function (): void {
+    it('shares one WordPress hasher under wp.hash and its class name', function (): void {
+        $app = new Application(sys_get_temp_dir());
+        $provider = new HashServiceProvider($app);
+
+        $provider->register();
+
+        expect($app->make('wp.hash'))->toBeInstanceOf(WordPressHasher::class)
+            ->and($app->make(WordPressHasher::class))->toBe($app->make('wp.hash'))
+            ->and($provider->provides())->toBe(['wp.hash', WordPressHasher::class])
+            ->and($provider->isDeferred())->toBeTrue();
     });
 });

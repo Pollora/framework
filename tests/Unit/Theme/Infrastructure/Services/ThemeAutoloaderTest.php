@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Composer\Autoload\ClassLoader;
 use Illuminate\Container\Container;
+use Pollora\Modules\Domain\Contracts\ModuleInterface;
 use Pollora\Theme\Domain\Models\ThemeModule;
 use Pollora\Theme\Infrastructure\Services\ThemeAutoloader;
 
@@ -72,6 +73,39 @@ describe('ThemeAutoloader', function (): void {
         rmdir($tempDir1);
         rmdir($tempDir2.'/app');
         rmdir($tempDir2);
+    });
+
+    it('registers the module loader once the theme is mapped', function (): void {
+        $tempDir = sys_get_temp_dir().'/test_theme_loader_'.uniqid();
+        mkdir($tempDir.'/app', 0777, true);
+
+        $this->classLoader->shouldReceive('register')->once();
+
+        try {
+            $this->autoloader->registerThemeModule(createMockTheme('LoaderTheme', $tempDir));
+        } finally {
+            rmdir($tempDir.'/app');
+            rmdir($tempDir);
+        }
+    });
+
+    it('skips what is not a theme in a list of themes', function (): void {
+        $tempDir = sys_get_temp_dir().'/test_theme_mixed_'.uniqid();
+        mkdir($tempDir.'/app', 0777, true);
+
+        $notATheme = Mockery::mock(ModuleInterface::class);
+        $notATheme->shouldReceive('getStudlyName')->andReturn('NotATheme');
+        $notATheme->shouldReceive('getPath')->andReturn($tempDir);
+        $this->classLoader->shouldReceive('addPsr4')->once()->with('Theme\\MixedTheme\\', $tempDir.'/app');
+
+        try {
+            $this->autoloader->registerThemes([$notATheme, 'MixedTheme', createMockTheme('MixedTheme', $tempDir)]);
+        } finally {
+            rmdir($tempDir.'/app');
+            rmdir($tempDir);
+        }
+
+        expect($this->autoloader->isThemeRegistered('NotATheme'))->toBeFalse();
     });
 });
 

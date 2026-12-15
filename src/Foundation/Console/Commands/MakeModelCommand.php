@@ -8,6 +8,7 @@ use Illuminate\Console\Attributes\Aliases;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Support\Str;
 use Pollora\Console\AbstractGeneratorCommand;
+use Pollora\Console\Support\ConsoleInput;
 use Symfony\Component\Console\Input\InputOption;
 
 /**
@@ -79,7 +80,7 @@ class MakeModelCommand extends AbstractGeneratorCommand
      */
     protected function replaceFillable(string $stub): string
     {
-        $fillable = $this->option('fillable');
+        $fillable = ConsoleInput::nullableString($this->option('fillable'));
 
         if (! is_null($fillable)) {
             $fillable = collect(explode(',', $fillable))

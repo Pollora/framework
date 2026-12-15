@@ -34,6 +34,7 @@ class ModuleAutoloader
 
     protected ClassLoader $loader;
 
+    /** @var array<string, string> Source path by PSR-4 namespace */
     protected array $registeredNamespaces = [];
 
     public function __construct(
@@ -149,11 +150,16 @@ class ModuleAutoloader
             $this->app->instance(self::CLASS_LOADER, new ClassLoader);
         }
 
-        return $this->app->make(self::CLASS_LOADER);
+        /** @var ClassLoader $loader The loader this method bound */
+        $loader = $this->app->make(self::CLASS_LOADER);
+
+        return $loader;
     }
 
     /**
      * Get all registered namespaces.
+     *
+     * @return array<string, string> Source path by PSR-4 namespace
      */
     public function getRegisteredNamespaces(): array
     {

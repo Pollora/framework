@@ -22,6 +22,8 @@ class ThemeComponentProvider
 {
     /**
      * Theme components to register (order matters).
+     *
+     * @var list<string>
      */
     protected array $components = [
         ThemeInitializer::class,
@@ -56,6 +58,11 @@ class ThemeComponentProvider
             }
 
             $instance = $this->app->make($component);
+
+            if (! is_object($instance) || ! is_callable([$instance, 'register'])) {
+                throw new \LogicException(sprintf('The theme component %s has no register() method.', $component));
+            }
+
             $instance->register();
         } catch (\Throwable $throwable) {
             if (config('app.debug')) {

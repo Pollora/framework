@@ -6,9 +6,11 @@ namespace Pollora\Modules\Domain\Models;
 
 use Pollora\Modules\Domain\Contracts\ModuleInterface;
 use Pollora\Support\Domain\StringHelper;
+use Pollora\Support\Domain\Value;
 
 abstract class AbstractModule implements \Stringable, ModuleInterface
 {
+    /** @var array<string, mixed> */
     protected array $metadata = [];
 
     public function __construct(
@@ -60,16 +62,21 @@ abstract class AbstractModule implements \Stringable, ModuleInterface
 
     public function set(string $key, mixed $value): static
     {
-        data_set($this->metadata, $key, $value);
+        $metadata = $this->metadata;
+        data_set($metadata, $key, $value);
+        $this->metadata = Value::map($metadata);
 
         return $this;
     }
 
     public function getDescription(): string
     {
-        return $this->get('description', '');
+        return Value::string($this->get('description', ''));
     }
 
+    /**
+     * @param  array<string, mixed>  $metadata
+     */
     protected function setMetadata(array $metadata): static
     {
         $this->metadata = $metadata;
@@ -77,6 +84,9 @@ abstract class AbstractModule implements \Stringable, ModuleInterface
         return $this;
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     protected function getMetadata(): array
     {
         return $this->metadata;

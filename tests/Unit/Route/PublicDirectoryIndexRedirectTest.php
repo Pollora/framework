@@ -51,4 +51,30 @@ describe('PublicDirectoryIndexRedirect', function (): void {
     it('only redirects reads', function (): void {
         expect(PublicDirectoryIndexRedirect::for(Request::create('/cms/wp-admin/', 'POST'), $this->public))->toBeNull();
     });
+
+    it('keeps the base path of an application served from a subdirectory', function (): void {
+        $request = Request::create('http://example.test/site/cms/wp-admin/', 'GET', server: [
+            'SCRIPT_FILENAME' => $this->public.'/index.php',
+            'SCRIPT_NAME' => '/site/index.php',
+            'PHP_SELF' => '/site/index.php',
+        ]);
+
+        expect(PublicDirectoryIndexRedirect::for($request, $this->public)?->getTargetUrl())->toBe('/site/cms/wp-admin/index.php');
+    });
+
+    it('does not follow a link out of the public directory', function (string $target): void {
+        $outside = $this->public.$target;
+        mkdir($outside, 0777, true);
+        touch($outside.'/index.php');
+        symlink($outside, $this->public.'/linked');
+
+        try {
+            expect(PublicDirectoryIndexRedirect::for(Request::create('/linked/'), $this->public))->toBeNull();
+        } finally {
+            exec('rm -rf '.escapeshellarg($outside));
+        }
+    })->with([
+        'a sibling sharing its name as a prefix' => ['-sibling'],
+        'another place' => ['-elsewhere/deep'],
+    ]);
 });

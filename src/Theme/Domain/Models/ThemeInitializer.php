@@ -8,6 +8,7 @@ use Pollora\Asset\Application\Services\AssetManager;
 use Pollora\Config\Domain\Contracts\ConfigRepositoryInterface;
 use Pollora\Hook\Domain\Contract\Action;
 use Pollora\Hook\Domain\Contract\Filter;
+use Pollora\Support\Domain\Value;
 use Pollora\Theme\Domain\Contracts\ContainerInterface;
 use Pollora\Theme\Domain\Contracts\ContentUrlResolverInterface;
 use Pollora\Theme\Domain\Contracts\ThemeAssetUrlResolverInterface;
@@ -27,8 +28,10 @@ use Pollora\Theme\Domain\Support\ThemeConfig;
  */
 class ThemeInitializer implements ThemeComponent
 {
+    /** @var string Set by the constructor, then by the active theme */
     protected $themeRoot;
 
+    /** @var object|null */
     protected $wp_theme;
 
     protected Action $action;
@@ -50,7 +53,7 @@ class ThemeInitializer implements ThemeComponent
     ) {
         // Get theme root safely - use fallback if ThemeConfig is not initialized yet
         try {
-            $this->themeRoot = ThemeConfig::get('path', base_path('themes'));
+            $this->themeRoot = Value::string(ThemeConfig::get('path', base_path('themes')), base_path('themes'));
         } catch (\RuntimeException) {
             // Fallback if ThemeConfig is not initialized yet
             $this->themeRoot = base_path('themes');
@@ -71,16 +74,18 @@ class ThemeInitializer implements ThemeComponent
     protected function getThemeService(): ThemeService
     {
         if (! $this->themeService instanceof ThemeService) {
-            $this->themeService = $this->app->get(ThemeService::class);
+            $service = $this->app->get(ThemeService::class);
 
             // Fallback to 'theme' binding if ThemeService interface isn't registered yet
-            if (! $this->themeService instanceof ThemeService) {
-                $this->themeService = $this->app->get('theme');
+            if (! $service instanceof ThemeService) {
+                $service = $this->app->get('theme');
             }
 
-            if (! $this->themeService instanceof ThemeService) {
+            if (! $service instanceof ThemeService) {
                 throw ThemeSetupException::serviceNotRegistered();
             }
+
+            $this->themeService = $service;
         }
 
         return $this->themeService;
@@ -141,10 +146,11 @@ class ThemeInitializer implements ThemeComponent
         // No need to manage $GLOBALS['wp_theme_directories'] here
 
         // Use the interface to get the theme instance
-        $this->wp_theme = $this->wpTheme->getTheme();
+        $theme = $this->wpTheme->getTheme();
+        $this->wp_theme = $theme;
 
         // Use our specialized container interface
-        $this->app->bindShared('wp.theme', fn (): object => $this->wp_theme);
+        $this->app->bindShared('wp.theme', fn (): object => $theme);
     }
 
     /**
@@ -155,6 +161,10 @@ class ThemeInitializer implements ThemeComponent
         $providers = (array) ThemeConfig::get('providers', []);
 
         foreach ($providers as $provider) {
+            if (! is_string($provider) && ! is_object($provider)) {
+                continue;
+            }
+
             // Using our specialized container interface
             $this->app->registerProvider($provider);
         }
@@ -175,6 +185,8 @@ class ThemeInitializer implements ThemeComponent
 
     /**
      * Check if the theme is identical to the given theme
+     *
+     * @param  string  $childTheme  Stylesheet name of the theme to compare
      */
     public function isThemeIdentical($childTheme): bool
     {
@@ -184,6 +196,8 @@ class ThemeInitializer implements ThemeComponent
 
     /**
      * Merge configuration from a file
+     *
+     * @param  string  $path  Path of the PHP configuration file
      */
     protected function mergeConfigFrom($path, string $key): void
     {
@@ -192,7 +206,7 @@ class ThemeInitializer implements ThemeComponent
             return;
         }
 
-        $this->app->setConfig($key, array_merge(require $path, $config));
+        $this->app->setConfig($key, array_merge(Value::array(require $path), Value::array($config)));
     }
 
     /**

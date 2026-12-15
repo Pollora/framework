@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Pollora\Taxonomy\Infrastructure\Services;
 
+use Pollora\Support\Domain\Value;
 use Pollora\Taxonomy\Domain\Contracts\TaxonomyAttributeInterface;
 
 /**
@@ -21,7 +22,7 @@ class TaxonomyConfiguration implements TaxonomyAttributeInterface
      * @param  string  $slug  The taxonomy slug
      * @param  string  $singular  The singular name
      * @param  string  $plural  The plural name
-     * @param  string|array  $objectType  The post type(s) this taxonomy applies to
+     * @param  string|array<int, string>  $objectType  The post type(s) this taxonomy applies to
      * @param  array<string, mixed>  $attributeArgs  Initial arguments
      */
     public function __construct(private readonly string $slug, private readonly string $singular, private readonly string $plural, private string|array $objectType, public array $attributeArgs = []) {}
@@ -52,14 +53,20 @@ class TaxonomyConfiguration implements TaxonomyAttributeInterface
 
     /**
      * Get the object type(s) this taxonomy applies to.
+     *
+     * @return array<int, string>
      */
     public function getObjectType(): string|array
     {
-        return $this->attributeArgs['object_type'] ?? $this->objectType;
+        $objectType = $this->attributeArgs['object_type'] ?? $this->objectType;
+
+        return is_string($objectType) ? $objectType : Value::stringList($objectType);
     }
 
     /**
      * Set the object type(s) this taxonomy applies to.
+     *
+     * @param  array<int, string>  $objectType
      */
     public function setObjectType(string|array $objectType): void
     {
@@ -118,6 +125,8 @@ class TaxonomyConfiguration implements TaxonomyAttributeInterface
 
     /**
      * Get all arguments as an array.
+     *
+     * @return array<string, mixed>
      */
     public function getArgs(): array
     {
@@ -134,11 +143,13 @@ class TaxonomyConfiguration implements TaxonomyAttributeInterface
      */
     public function getPriority(): int
     {
-        return $this->attributeArgs['priority'] ?? 5;
+        return Value::int($this->attributeArgs['priority'] ?? 5, 5);
     }
 
     /**
      * Get the complete configuration for taxonomy registration.
+     *
+     * @return array<string, mixed>
      */
     public function toArray(): array
     {

@@ -18,7 +18,7 @@ interface ThemeJsonResolverInterface
      * Resolve the built theme.json data for the given theme slug.
      *
      * @param  string  $themeSlug  The theme directory name (e.g., "apiary")
-     * @return array|null The decoded theme.json data, or null if no built file exists
+     * @return array<mixed>|null The decoded theme.json data, or null if no built file exists
      */
     public function resolve(string $themeSlug): ?array;
 }

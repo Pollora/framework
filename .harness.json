@@ -4,22 +4,25 @@
     "allow_rules": [
         {
             "rule": "ARCH-01",
-            "reason": "Modules\\Domain and Plugin\\Domain extend Illuminate\\Support\\Collection (ModuleCollection, PluginCollection); both are published classes, so removing the dependency changes the public contract. To lift at the next major."
+            "reason": "ModuleCollection and PluginCollection extend Illuminate\\Support\\Collection. Both are published: deprecated in 13.x for ModuleList and PluginList, removed in 14.0 (#799). Lift then."
         },
         {
             "rule": "ARCH-03",
-            "reason": "The application layer of Modules, Plugin and Theme still builds Infrastructure services directly (registrars, managers, discovery orchestrator), and the module named Application is read as a layer. Route, Schedule and VersionCheck are fixed; the rest needs ports, one module at a time."
+            "reason": "Published signatures of PluginRegistrar and ThemeRegistrar name Infrastructure classes (their WordPress parser parameter and property, the Laravel module their protected factory method returns). Changing them breaks 13.x. Lift at 14.0 (#799)."
         }
     ],
     "ratchet": {
-        "phpstan_level": 5,
-        "phpstan_baseline": 52,
+        "phpstan_level": "max",
+        "phpstan_baseline": 0,
         "coverage": 94,
-        "type_coverage": 97.9,
+        "type_coverage": 98.2,
         "exempted_rules": 2
     },
     "mutation": {
         "scope": "added",
-        "min": 80
+        "min": 80,
+        "baseline": {
+            "branch": "develop"
+        }
     }
 }

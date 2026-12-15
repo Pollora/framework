@@ -8,6 +8,7 @@ use Illuminate\Contracts\View\Engine;
 use Illuminate\View\Engines\CompilerEngine;
 use Illuminate\View\View;
 use Illuminate\View\ViewServiceProvider as ViewServiceProviderBase;
+use Pollora\Support\Domain\Value;
 
 class ViewServiceProvider extends ViewServiceProviderBase
 {
@@ -50,7 +51,7 @@ class ViewServiceProvider extends ViewServiceProviderBase
             $view = $this->getName();
             $path = $this->getPath();
             $id = md5($path);
-            $compiled_path = resolve('config')['view.compiled'];
+            $compiled_path = Value::string(resolve('config')['view.compiled']);
 
             // The loader is a stable passthrough file that delegates to view()->render().
             // Blade recompilation is handled by Laravel's CompilerEngine::isExpired(),

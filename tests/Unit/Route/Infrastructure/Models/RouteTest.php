@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Illuminate\Http\Request;
 use Pollora\Route\Infrastructure\Models\Route;
+use Pollora\Route\Infrastructure\Services\WordPressConditionManager;
 
 describe('Route', function (): void {
     beforeEach(function (): void {
@@ -89,5 +90,46 @@ describe('Route', function (): void {
 
         expect($result)->toBeInstanceOf(Route::class);
         expect($result)->toBe($this->route);
+    });
+
+    it('resolves a condition alias through its resolver', function (): void {
+        $this->route->setCondition('single')
+            ->setConditionResolver(new WordPressConditionManager);
+
+        expect($this->route->getCondition())->toBe('is_single');
+    });
+
+    it('matches a condition alias through its resolver', function (): void {
+        Brain\Monkey\Functions\when('is_single')->justReturn(true);
+
+        $this->route->setIsWordPressRoute(true)
+            ->setCondition('single')
+            ->setConditionResolver(new WordPressConditionManager);
+
+        expect($this->route->matches(Request::create('/elsewhere')))->toBeTrue();
+    });
+
+    it('matches by URI a route that has a condition but is not a WordPress route', function (): void {
+        Brain\Monkey\Functions\when('is_single')->justReturn(true);
+
+        $this->route->setCondition('is_single');
+
+        expect($this->route->matches(Request::create('/elsewhere')))->toBeFalse()
+            ->and($this->route->matches(Request::create('/test')))->toBeTrue();
+    });
+
+    it('matches by URI a WordPress route without a condition', function (): void {
+        $this->route->setIsWordPressRoute(true);
+
+        expect($this->route->matches(Request::create('/test')))->toBeTrue()
+            ->and($this->route->matches(Request::create('/elsewhere')))->toBeFalse();
+    });
+
+    it('takes a truthy answer of the conditional for a match', function (): void {
+        Brain\Monkey\Functions\when('is_singular')->justReturn(1);
+
+        $this->route->setIsWordPressRoute(true)->setCondition('is_singular');
+
+        expect($this->route->matches(Request::create('/elsewhere')))->toBeTrue();
     });
 });

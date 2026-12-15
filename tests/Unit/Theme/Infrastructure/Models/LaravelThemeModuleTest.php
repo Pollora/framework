@@ -5,6 +5,8 @@ declare(strict_types=1);
 use Illuminate\Config\Repository;
 use Illuminate\Container\Container;
 use Illuminate\Filesystem\Filesystem;
+use Illuminate\Foundation\AliasLoader;
+use Illuminate\Foundation\Application;
 use Mockery as m;
 use Pollora\Hook\Domain\Contract\Action;
 use Pollora\Hook\Domain\Contract\HookInterface;
@@ -76,8 +78,22 @@ describe('LaravelThemeModule paths', function (): void {
             ->and($filled)->toBe([true, true, true]);
     });
 
+    it('sees routes in a theme that only has web routes', function (): void {
+        $dir = laravelModuleDir();
+        mkdir($dir.'/routes');
+        touch($dir.'/routes/web.php');
+
+        try {
+            $hasRoutes = (new LaravelThemeModule('demo', $dir, new Container))->hasRoutes();
+        } finally {
+            laravelModuleCleanup($dir);
+        }
+
+        expect($hasRoutes)->toBeTrue();
+    });
+
     it('derives the cached services path from the snake-cased theme name', function (): void {
-        $app = m::mock(Container::class);
+        $app = m::mock(Application::class);
         $app->shouldReceive('getCachedServicesPath')->andReturn('/bootstrap/cache/services.php');
         $app->shouldReceive('getCachedConfigPath')->andReturn('/bootstrap/cache/config.php');
         $previous = Container::getInstance();
@@ -92,6 +108,43 @@ describe('LaravelThemeModule paths', function (): void {
         }
 
         expect($path)->toBe('/bootstrap/cache/my_theme_theme.php');
+    });
+
+    it('says the application is needed when it was built with a bare container', function (): void {
+        $previous = Container::getInstance();
+        $global = new Container;
+        $global->instance('config', new Repository);
+        Container::setInstance($global);
+
+        try {
+            expect(fn (): string => (new LaravelThemeModule('MyTheme', '/t', new Container))->getCachedServicesPath())
+                ->toThrow(LogicException::class, 'The cached services path of the theme "MyTheme" needs the Laravel application, Illuminate\\Container\\Container given.');
+        } finally {
+            Container::setInstance($previous);
+        }
+    });
+});
+
+describe('LaravelThemeModule cached services path', function (): void {
+    it('says the application is needed when the container knows only the cached config path', function (): void {
+        $previous = Container::getInstance();
+        $global = new Container;
+        $global->instance('config', new Repository);
+        Container::setInstance($global);
+        $app = new class extends Container
+        {
+            public function getCachedConfigPath(): string
+            {
+                return '/bootstrap/cache/config.php';
+            }
+        };
+
+        try {
+            expect(fn (): string => (new LaravelThemeModule('MyTheme', '/t', $app))->getCachedServicesPath())
+                ->toThrow(LogicException::class, 'needs the Laravel application');
+        } finally {
+            Container::setInstance($previous);
+        }
     });
 });
 
@@ -252,4 +305,45 @@ describe('LaravelThemeModule registration', function (): void {
 
         expect($translator->calls)->toBe(0);
     });
+
+    it('registers the aliases the theme declares', function (): void {
+        $loader = AliasLoader::getInstance();
+        $previous = $loader->getAliases();
+        $alias = 'PolloraThemeAlias'.bin2hex(random_bytes(4));
+        $app = new Container;
+        $app->instance('config', new Repository);
+
+        $module = new LaravelThemeModule('demo', sys_get_temp_dir().'/pollora-no-theme-'.bin2hex(random_bytes(4)), $app);
+        $module->set('aliases', [$alias => LaravelThemeModule::class]);
+
+        try {
+            $module->register();
+            $aliases = $loader->getAliases();
+        } finally {
+            $loader->setAliases($previous);
+        }
+
+        expect($aliases)->toHaveKey($alias, LaravelThemeModule::class);
+    });
+
+    it('keeps every translation-dependent config aside until translations are ready', function (string $file): void {
+        $dir = laravelModuleDir();
+        mkdir($dir.'/config');
+        file_put_contents($dir.'/config/'.$file, '<?php return [];');
+        $app = new Container;
+        $app->instance('config', $config = new Repository);
+
+        $module = new LaravelThemeModule('demo', $dir, $app);
+        $key = 'theme.'.basename($file, '.php');
+
+        try {
+            $module->register();
+            $delayed = (new ReflectionProperty($module, 'delayedConfigs'))->getValue($module);
+        } finally {
+            laravelModuleCleanup($dir);
+        }
+
+        expect($delayed)->toBe([$key => $dir.'/config/'.$file])
+            ->and($config->has($key))->toBeFalse();
+    })->with(['login.php', 'menus.php', 'sidebars.php', 'templates.php']);
 });

@@ -254,7 +254,7 @@ final readonly class MediaCheck implements CheckInterface
         $files = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($this->localUploads, \FilesystemIterator::SKIP_DOTS));
 
         foreach ($files as $file) {
-            if (! $file->isFile()) {
+            if (! $file instanceof \SplFileInfo || ! $file->isFile()) {
                 continue;
             }
 

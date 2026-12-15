@@ -10,6 +10,7 @@ use Pollora\BlockPattern\Domain\Contracts\PatternDataExtractorInterface;
 use Pollora\BlockPattern\Domain\Models\PatternFileData;
 use Pollora\BlockPattern\Domain\Support\PatternConstants;
 use Pollora\Collection\Domain\Contracts\CollectionFactoryInterface;
+use Pollora\Support\Domain\Value;
 
 /**
  * WordPress implementation of PatternDataExtractorInterface.
@@ -37,7 +38,7 @@ class WordPressPatternDataExtractor implements PatternDataExtractorInterface
             $headers = \get_file_data($file, PatternConstants::DEFAULT_HEADERS);
         }
 
-        return new PatternFileData($file, $headers);
+        return new PatternFileData($file, Value::stringMap($headers));
     }
 
     /**
@@ -47,18 +48,18 @@ class WordPressPatternDataExtractor implements PatternDataExtractorInterface
     {
         $patternData = $fileData->getHeaders();
 
-        return $this->collectionFactory->make($patternData)
-            ->map(function ($value, $key) use ($theme) {
+        return Value::map($this->collectionFactory->make($patternData)
+            ->map(function (mixed $value, int|string $key) use ($theme) {
                 if (in_array($key, PatternConstants::ARRAY_PROPERTIES, true)) {
-                    return $value ? explode(',', $value) : null;
+                    return $value ? explode(',', Value::string($value)) : null;
                 }
 
                 if (in_array($key, PatternConstants::INTEGER_PROPERTIES, true)) {
-                    return $value ? (int) $value : null;
+                    return $value ? Value::int($value) : null;
                 }
 
                 if (in_array($key, PatternConstants::BOOLEAN_PROPERTIES, true)) {
-                    return $value ? in_array(strtolower($value), PatternConstants::TRUE_VALUES, true) : null;
+                    return $value ? in_array(strtolower(Value::string($value)), PatternConstants::TRUE_VALUES, true) : null;
                 }
 
                 if (in_array($key, PatternConstants::TRANSLATABLE_PROPERTIES, true)) {
@@ -73,13 +74,13 @@ class WordPressPatternDataExtractor implements PatternDataExtractorInterface
                         return $value;
                     }
 
-                    return \translate_with_gettext_context($value, $context, $domain);
+                    return \translate_with_gettext_context(Value::string($value), $context, $domain);
                 }
 
                 return $value;
             })
             ->filter()
-            ->all();
+            ->all());
     }
 
     /**
@@ -89,6 +90,11 @@ class WordPressPatternDataExtractor implements PatternDataExtractorInterface
     {
         $viewName = Str::replaceLast(PatternConstants::PATTERN_FILE_EXTENSION, '', Str::after($file, 'views/'));
 
-        return View::exists($viewName) ? View::make($viewName)->render() : null;
+        if (! View::exists($viewName)) {
+            return null;
+        }
+
+        /** @var view-string $viewName View::exists() found it */
+        return View::make($viewName)->render();
     }
 }

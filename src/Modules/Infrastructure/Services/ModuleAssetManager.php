@@ -11,6 +11,7 @@ use Illuminate\View\FileViewFinder;
 use Illuminate\View\ViewFinderInterface;
 use Pollora\Asset\Application\Services\AssetManager;
 use Pollora\Foundation\Support\IncludesFiles;
+use Pollora\Modules\Domain\Contracts\ModuleAssetManagerInterface;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Finder\Finder;
 
@@ -20,7 +21,7 @@ use Symfony\Component\Finder\Finder;
  * This service can manage assets for any module type (themes, plugins, etc.)
  * providing a unified way to register and handle module-specific assets.
  */
-class ModuleAssetManager
+class ModuleAssetManager implements ModuleAssetManagerInterface
 {
     use IncludesFiles;
 
@@ -125,6 +126,8 @@ class ModuleAssetManager
 
     /**
      * Get asset configuration for a module.
+     *
+     * @return array{hot_file: string, build_directory: string, manifest_path: string, base_path: string, module_path: string, module_type: string}
      */
     protected function getAssetConfiguration(string $moduleName, string $modulePath, string $moduleType): array
     {
@@ -172,7 +175,9 @@ class ModuleAssetManager
 
             if (is_array($directives) && class_exists(Blade::class)) {
                 foreach ($directives as $name => $directive) {
-                    Blade::directive($name, $directive);
+                    if (is_string($name) && is_callable($directive)) {
+                        Blade::directive($name, $directive);
+                    }
                 }
             }
         } catch (\Throwable $throwable) {
@@ -237,7 +242,7 @@ class ModuleAssetManager
      *
      * @param  string  $modulePath  Path to the module
      * @param  string  $moduleType  Type of module (theme, plugin, etc.)
-     * @return array Array of view paths
+     * @return array<int, string> Array of view paths
      */
     protected function getModuleViewPaths(string $modulePath, string $moduleType): array
     {

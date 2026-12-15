@@ -7,6 +7,7 @@ namespace Pollora\Route\UI\Http\Responses;
 use Illuminate\Foundation\Exceptions\RegisterErrorViewPaths;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\View;
+use Pollora\Support\Domain\Value;
 use Pollora\WordPress\DatabaseSettings;
 use Pollora\WordPress\SqliteIntegration;
 
@@ -56,6 +57,7 @@ class SetupRequiredResponse
         // The application's errors/503 view, else Laravel's own
         foreach (['errors.503', 'errors::503'] as $view) {
             if (View::exists($view)) {
+                /** @var view-string $view View::exists() found it */
                 return response(View::make($view), Response::HTTP_SERVICE_UNAVAILABLE);
             }
         }
@@ -75,8 +77,8 @@ class SetupRequiredResponse
      */
     public static function missingSettings(): array
     {
-        $default = config('database.default');
-        $connection = (array) config("database.connections.{$default}", []);
+        $default = Value::string(config('database.default'));
+        $connection = Value::map(config("database.connections.{$default}", []));
 
         $missing = [];
 
@@ -109,8 +111,8 @@ class SetupRequiredResponse
      */
     private static function sqliteIsSetUp(array $connection): bool
     {
-        return DatabaseSettings::isSqlite($connection)
-            && is_file((string) DatabaseSettings::sqlitePath($connection))
+        return DatabaseSettings::isSqlite(Value::map($connection))
+            && is_file((string) DatabaseSettings::sqlitePath(Value::map($connection)))
             && SqliteIntegration::isInstalled();
     }
 
@@ -119,7 +121,7 @@ class SetupRequiredResponse
      */
     private static function page(array $missing): string
     {
-        $connection = (array) config('database.connections.'.config('database.default'), []);
+        $connection = Value::map(config('database.connections.'.Value::string(config('database.default')), []));
         $sqlite = DatabaseSettings::isSqlite($connection);
         $sqliteFile = $sqlite && is_file((string) DatabaseSettings::sqlitePath($connection));
 

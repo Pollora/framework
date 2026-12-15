@@ -10,6 +10,8 @@ interface ModuleRepositoryInterface
 {
     /**
      * Get all modules.
+     *
+     * @return array<mixed>
      */
     public function all(): array;
 
@@ -35,26 +37,36 @@ interface ModuleRepositoryInterface
 
     /**
      * Get modules by status.
+     *
+     * @return array<mixed>
      */
     public function getByStatus(bool $status): array;
 
     /**
      * Get all enabled modules.
+     *
+     * @return array<mixed>
      */
     public function allEnabled(): array;
 
     /**
      * Get all disabled modules.
+     *
+     * @return array<mixed>
      */
     public function allDisabled(): array;
 
     /**
      * Get ordered modules.
+     *
+     * @return array<mixed>
      */
     public function getOrdered(string $direction = 'asc'): array;
 
     /**
      * Scan for modules.
+     *
+     * @return array<mixed>
      */
     public function scan(): array;
 
