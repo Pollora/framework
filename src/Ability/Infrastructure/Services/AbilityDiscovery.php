@@ -41,10 +41,12 @@ final class AbilityDiscovery implements DiscoveryInterface
     /**
      * @param  AbilityFactory  $abilityFactory  The factory that queues abilities for registration.
      * @param  LoggerInterface|null  $logger  Optional logger for error reporting during the apply phase.
+     * @param  AbilitySources|null  $sources  Told which class declared each ability that was queued.
      */
     public function __construct(
         private readonly AbilityFactory $abilityFactory,
         private readonly ?LoggerInterface $logger = null,
+        private readonly ?AbilitySources $sources = null,
     ) {}
 
     /**
@@ -128,7 +130,7 @@ final class AbilityDiscovery implements DiscoveryInterface
                 // is enough; an explicit Ability::category() still wins.
                 $this->abilityFactory->ensureCategory($ability->category);
 
-                $this->abilityFactory->handle(
+                $queued = $this->abilityFactory->handle(
                     name: $ability->name,
                     handler: $instance,
                     category: $ability->category,
@@ -136,6 +138,11 @@ final class AbilityDiscovery implements DiscoveryInterface
                     description: $ability->description,
                     behaviour: $ability->behaviour,
                 );
+
+                // A name declared before keeps its first declaration: this class is then not its source
+                if (in_array($queued, $this->abilityFactory->service()->pending(), true)) {
+                    $this->sources?->record($queued->name, $instance::class, $ability->behaviour);
+                }
             } catch (\Throwable $e) {
                 $this->logger?->error(
                     sprintf('Failed to register ability from %s: %s', $className, $e->getMessage()),
