@@ -13,7 +13,11 @@ use Pollora\Modules\Infrastructure\Services\ModuleConfigurationLoader;
 use Pollora\Modules\Infrastructure\Services\ModuleDiscoveryOrchestrator;
 use Pollora\Modules\Infrastructure\Services\ModuleRouteLoader;
 use Pollora\Theme\Application\Services\ThemeRegistrar;
+use Pollora\Theme\Domain\Contracts\ThemeAssetSetupInterface;
+use Pollora\Theme\Domain\Contracts\ThemeComponentSetupInterface;
+use Pollora\Theme\Domain\Contracts\ThemeConfigurationLoaderInterface;
 use Pollora\Theme\Domain\Contracts\ThemeModuleInterface;
+use Pollora\Theme\Domain\Contracts\ThemeRouteLoaderInterface;
 use Pollora\Theme\Domain\Contracts\ThemeService;
 use Pollora\Theme\Domain\Models\ImageSize;
 use Pollora\Theme\Domain\Models\Menus;
@@ -21,6 +25,10 @@ use Pollora\Theme\Domain\Models\Sidebar;
 use Pollora\Theme\Domain\Models\Templates;
 use Pollora\Theme\Domain\Models\ThemeInitializer;
 use Pollora\Theme\Infrastructure\Repositories\ThemeRepository;
+use Pollora\Theme\Infrastructure\Services\ModuleThemeAssetSetup;
+use Pollora\Theme\Infrastructure\Services\ModuleThemeComponentSetup;
+use Pollora\Theme\Infrastructure\Services\ModuleThemeConfigurationLoader;
+use Pollora\Theme\Infrastructure\Services\ModuleThemeRouteLoader;
 use Pollora\Theme\Infrastructure\Services\Support;
 use Pollora\Theme\Infrastructure\Services\WordPressThemeParser;
 use Psr\Log\LoggerInterface;
@@ -62,6 +70,15 @@ function registrarRun(Container $container, string $dir): ThemeModuleInterface
         registrarCleanup($dir);
     }
 }
+
+// Bare containers bind no port: keep the report of the unbound ones out of the test output
+beforeEach(function (): void {
+    $this->errorLog = ini_set('error_log', '/dev/null');
+});
+
+afterEach(function (): void {
+    ini_set('error_log', (string) $this->errorLog);
+});
 
 describe('ThemeRegistrar wiring', function (): void {
     it('lets the theme service load the theme by its stylesheet name', function (): void {
@@ -152,7 +169,7 @@ describe('ThemeRegistrar wiring', function (): void {
         $container = new Container;
         $loader = Mockery::mock(ModuleConfigurationLoader::class);
         $loader->shouldReceive('loadModuleConfiguration')->once()->with($dir, 'theme');
-        $container->instance(ModuleConfigurationLoader::class, $loader);
+        $container->instance(ThemeConfigurationLoaderInterface::class, new ModuleThemeConfigurationLoader($loader));
 
         registrarRun($container, $dir);
     });
@@ -163,7 +180,7 @@ describe('ThemeRegistrar wiring', function (): void {
         $loader->shouldReceive('loadModuleConfiguration')->andThrow(new RuntimeException('cfg'));
         $logger = Mockery::mock(LoggerInterface::class);
         $logger->shouldReceive('error')->once()->with('Failed to load theme configuration: cfg');
-        $container->instance(ModuleConfigurationLoader::class, $loader);
+        $container->instance(ThemeConfigurationLoaderInterface::class, new ModuleThemeConfigurationLoader($loader));
         $container->instance(LoggerInterface::class, $logger);
 
         registrarRun($container, registrarThemeDir());
@@ -182,7 +199,7 @@ describe('ThemeRegistrar wiring', function (): void {
             ImageSize::class,
         ]);
         $manager->shouldReceive('initializeModuleComponents')->once()->with('theme.demo');
-        $container->instance(ModuleComponentManager::class, $manager);
+        $container->instance(ThemeComponentSetupInterface::class, new ModuleThemeComponentSetup($manager));
 
         registrarRun($container, registrarThemeDir());
     });
@@ -193,7 +210,7 @@ describe('ThemeRegistrar wiring', function (): void {
         $manager->shouldReceive('registerModuleComponents')->andThrow(new RuntimeException('comp'));
         $logger = Mockery::mock(LoggerInterface::class);
         $logger->shouldReceive('error')->once()->with('Failed to setup theme components: comp');
-        $container->instance(ModuleComponentManager::class, $manager);
+        $container->instance(ThemeComponentSetupInterface::class, new ModuleThemeComponentSetup($manager));
         $container->instance(LoggerInterface::class, $logger);
 
         registrarRun($container, registrarThemeDir());
@@ -203,7 +220,7 @@ describe('ThemeRegistrar wiring', function (): void {
         $container = new Container;
         $loader = Mockery::mock(ModuleRouteLoader::class);
         $loader->shouldReceive('loadModuleRoutes')->once()->with(Mockery::on(fn ($theme): bool => $theme->getName() === 'demo'));
-        $container->instance(ModuleRouteLoader::class, $loader);
+        $container->instance(ThemeRouteLoaderInterface::class, new ModuleThemeRouteLoader($loader));
 
         registrarRun($container, registrarThemeDir());
     });
@@ -214,7 +231,7 @@ describe('ThemeRegistrar wiring', function (): void {
         $loader->shouldReceive('loadModuleRoutes')->andThrow(new RuntimeException('routes'));
         $logger = Mockery::mock(LoggerInterface::class);
         $logger->shouldReceive('error')->once()->with('Failed to load theme routes: routes');
-        $container->instance(ModuleRouteLoader::class, $loader);
+        $container->instance(ThemeRouteLoaderInterface::class, new ModuleThemeRouteLoader($loader));
         $container->instance(LoggerInterface::class, $logger);
 
         registrarRun($container, registrarThemeDir());
@@ -227,7 +244,7 @@ describe('ThemeRegistrar wiring', function (): void {
         $assets->shouldReceive('setupModuleAssets')->once()->with('demo', $dir, 'theme');
         $assets->shouldReceive('loadModuleIncludes')->once()->with($dir);
         $assets->shouldReceive('registerModuleBladeDirectives')->once()->with($dir);
-        $container->instance(ModuleAssetManager::class, $assets);
+        $container->instance(ThemeAssetSetupInterface::class, new ModuleThemeAssetSetup($assets));
 
         registrarRun($container, $dir);
     });
@@ -239,7 +256,7 @@ describe('ThemeRegistrar wiring', function (): void {
         $assets->shouldNotReceive('loadModuleIncludes');
         $logger = Mockery::mock(LoggerInterface::class);
         $logger->shouldReceive('error')->once()->with('Failed to setup theme assets: assets');
-        $container->instance(ModuleAssetManager::class, $assets);
+        $container->instance(ThemeAssetSetupInterface::class, new ModuleThemeAssetSetup($assets));
         $container->instance(LoggerInterface::class, $logger);
 
         registrarRun($container, registrarThemeDir());
@@ -249,10 +266,44 @@ describe('ThemeRegistrar wiring', function (): void {
         $container = new Container;
         $loader = Mockery::mock(ModuleRouteLoader::class);
         $loader->shouldReceive('loadModuleRoutes')->andThrow(new RuntimeException('routes'));
-        $container->instance(ModuleRouteLoader::class, $loader);
+        $container->instance(ThemeRouteLoaderInterface::class, new ModuleThemeRouteLoader($loader));
 
         $theme = registrarRun($container, registrarThemeDir());
 
         expect($theme->getName())->toBe('demo')->and($theme->isEnabled())->toBeTrue();
+    });
+
+    it('names each unbound port and what was left out', function (): void {
+        $lines = new ArrayObject;
+        $logger = Mockery::mock(LoggerInterface::class);
+        $logger->shouldReceive('error')->andReturnUsing(function (string $message) use ($lines): void {
+            $lines[] = $message;
+        });
+        $container = new Container;
+        $container->instance(LoggerInterface::class, $logger);
+
+        registrarRun($container, registrarThemeDir());
+
+        $line = fn (string $port, string $consequence): string => sprintf('Theme demo: %s is not bound, so %s. Register ThemeServiceProvider or bind the port.', $port, $consequence);
+
+        expect($lines->getArrayCopy())->toBe([
+            $line(ThemeConfigurationLoaderInterface::class, 'its configuration was not loaded'),
+            $line(ThemeComponentSetupInterface::class, 'its components (menus, sidebars, templates, image sizes, supports, patterns) were not set up'),
+            $line(ThemeAssetSetupInterface::class, 'its assets, include files and Blade directives were not set up'),
+            $line(ThemeRouteLoaderInterface::class, 'its routes were not loaded'),
+        ]);
+    });
+
+    it('writes to the PHP error log when the container has no logger', function (): void {
+        $log = tempnam(sys_get_temp_dir(), 'pollora-log-');
+        ini_set('error_log', $log);
+
+        try {
+            registrarRun(new Container, registrarThemeDir());
+
+            expect((string) file_get_contents($log))->toContain('Theme demo: '.ThemeRouteLoaderInterface::class.' is not bound, so its routes were not loaded.');
+        } finally {
+            unlink($log);
+        }
     });
 });

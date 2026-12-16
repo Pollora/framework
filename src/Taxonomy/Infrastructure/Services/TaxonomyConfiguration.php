@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Pollora\Taxonomy\Infrastructure\Services;
 
+use Pollora\Support\Domain\Value;
 use Pollora\Taxonomy\Domain\Contracts\TaxonomyAttributeInterface;
 
 /**
@@ -53,11 +54,13 @@ class TaxonomyConfiguration implements TaxonomyAttributeInterface
     /**
      * Get the object type(s) this taxonomy applies to.
      *
-     * @return array<mixed>
+     * @return array<int, string>
      */
     public function getObjectType(): string|array
     {
-        return $this->attributeArgs['object_type'] ?? $this->objectType;
+        $objectType = $this->attributeArgs['object_type'] ?? $this->objectType;
+
+        return is_string($objectType) ? $objectType : Value::stringList($objectType);
     }
 
     /**
@@ -140,7 +143,7 @@ class TaxonomyConfiguration implements TaxonomyAttributeInterface
      */
     public function getPriority(): int
     {
-        return $this->attributeArgs['priority'] ?? 5;
+        return Value::int($this->attributeArgs['priority'] ?? 5, 5);
     }
 
     /**

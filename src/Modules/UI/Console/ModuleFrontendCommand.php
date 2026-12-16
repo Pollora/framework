@@ -10,6 +10,7 @@ use Illuminate\Console\Command;
 use Illuminate\Filesystem\Filesystem;
 use Pollora\Console\Support\ConsoleInput;
 use Pollora\Modules\Infrastructure\Services\ModuleTemplate;
+use Pollora\Support\Domain\Value;
 
 /**
  * Give an existing module the frontend stack of the module template:
@@ -43,7 +44,7 @@ class ModuleFrontendCommand extends Command
         }
 
         $modulePath = rtrim((string) $module->getPath(), '/');
-        $replacements = $template->replacements((string) $module->getName(), (string) config('modules.namespace', 'Modules'));
+        $replacements = $template->replacements((string) $module->getName(), Value::string(config('modules.namespace', 'Modules'), 'Modules'));
 
         foreach (self::FILES as $file) {
             $target = $modulePath.'/'.$file;

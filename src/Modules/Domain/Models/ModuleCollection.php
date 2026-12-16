@@ -6,9 +6,12 @@ namespace Pollora\Modules\Domain\Models;
 
 use Illuminate\Support\Collection;
 use Pollora\Modules\Domain\Contracts\ModuleInterface;
+use Pollora\Support\Domain\Value;
 
 /**
  * @extends Collection<array-key, ModuleInterface>
+ *
+ * @deprecated 13.x Removed in 14.0: use {@see ModuleList}, which does not depend on Laravel.
  */
 class ModuleCollection extends Collection
 {
@@ -42,8 +45,8 @@ class ModuleCollection extends Collection
     public function ordered(string $direction = 'asc'): static
     {
         return $this->sort(function (ModuleInterface $a, ModuleInterface $b) use ($direction): int {
-            $priorityA = (int) $a->get('priority', 0);
-            $priorityB = (int) $b->get('priority', 0);
+            $priorityA = Value::int($a->get('priority', 0));
+            $priorityB = Value::int($b->get('priority', 0));
 
             if ($priorityA === $priorityB) {
                 return 0;

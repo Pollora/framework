@@ -7,6 +7,8 @@ use Illuminate\Support\Facades\File;
 use Nwidart\Modules\Contracts\ActivatorInterface;
 use Pollora\Modules\Application\Services\ModuleStates;
 use Pollora\Modules\Application\Services\ModuleVersions;
+use Pollora\Modules\Domain\Contracts\ModuleActivationInterface;
+use Pollora\Modules\Infrastructure\Activation\ActivatorModuleActivation;
 use Pollora\Modules\Infrastructure\Activation\ConnectorActivator;
 use Pollora\Modules\Infrastructure\Activation\JsonStateConnector;
 use Pollora\Modules\UI\Http\ModulesAdminPage;
@@ -103,6 +105,7 @@ beforeEach(function (): void {
 
     $this->app->instance(VersionSources::class, $sources = new VersionSources(new HttpGet, $this->directory.'/composer.json'));
     $this->app->instance(VersionSourceResolver::class, $sources);
+    $this->app->bind(ModuleActivationInterface::class, ActivatorModuleActivation::class);
 
     $this->page = $this->app->make(ModulesAdminPage::class);
 });

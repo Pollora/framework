@@ -16,7 +16,7 @@ use Psr\Log\LoggerInterface;
  */
 class ModuleComponentManager
 {
-    /** @var array<mixed> */
+    /** @var array<string, array<string>> */
     protected array $registeredComponents = [];
 
     private ?LoggerInterface $logger = null;
@@ -34,7 +34,7 @@ class ModuleComponentManager
      * Register components for a specific module.
      *
      * @param  string  $moduleId  Unique identifier for the module
-     * @param  array<mixed>  $components  Array of component class names
+     * @param  array<string>  $components  Array of component class names
      */
     public function registerModuleComponents(string $moduleId, array $components): void
     {
@@ -110,7 +110,7 @@ class ModuleComponentManager
     /**
      * Get all registered components for a module.
      *
-     * @return array<mixed>
+     * @return array<string>
      */
     public function getModuleComponents(string $moduleId): array
     {

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Pollora\Mail;
 
+use Illuminate\Foundation\Application;
 use Illuminate\Support\ServiceProvider;
 use Pollora\Hook\Domain\Contract\Filter;
 
@@ -23,7 +24,7 @@ class WordPressMailServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        $this->app->singleton('wp.mail', fn ($app): Mailer => new Mailer($app));
+        $this->app->singleton('wp.mail', fn (Application $app): Mailer => new Mailer($app));
     }
 
     /**
@@ -45,6 +46,7 @@ class WordPressMailServiceProvider extends ServiceProvider
 
         // Register the pre_wp_mail filter to intercept mail sending
         $filter->add('pre_wp_mail', function ($null, array $atts): bool {
+            /** @var array{to?: string|array<mixed>, subject?: string, message?: string, headers?: string|array<string, mixed>, attachments?: array<mixed>} $atts The arguments wp_mail() was given */
             // Extract mail parameters from the attributes array
             $to = $atts['to'] ?? '';
             $subject = $atts['subject'] ?? '';
@@ -52,8 +54,15 @@ class WordPressMailServiceProvider extends ServiceProvider
             $headers = $atts['headers'] ?? '';
             $attachments = $atts['attachments'] ?? [];
 
+            // wp_mail() takes one path, or several on separate lines, as a text; pre_wp_mail gets it as given
+            if (is_string($attachments)) {
+                $attachments = explode("\n", str_replace("\r\n", "\n", $attachments));
+            }
+
             // Send mail using our custom mailer
-            $result = $this->app->make('wp.mail')->send($to, $subject, $message, $headers, $attachments);
+            /** @var Mailer $mailer The mailer bound in register() */
+            $mailer = $this->app->make('wp.mail');
+            $result = $mailer->send($to, $subject, $message, $headers, $attachments);
 
             // Return true if mail was sent successfully, false otherwise
             return $result !== null;

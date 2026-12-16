@@ -237,14 +237,14 @@ class MakePluginCommand extends Command implements PromptsForMissingInput, Promp
             return false;
         }
 
-        $relativePath = $item->getRelativePathname();
+        $relativePath = Value::string($item->getRelativePathname());
 
         foreach ($this->assetFilesToExclude as $excludePattern) {
             if (str_ends_with($excludePattern, '/')) {
-                if (str_starts_with((string) $relativePath, $excludePattern)) {
+                if (str_starts_with($relativePath, $excludePattern)) {
                     return true;
                 }
-            } elseif ($relativePath === $excludePattern || str_ends_with((string) $relativePath, '/'.$excludePattern)) {
+            } elseif ($relativePath === $excludePattern || str_ends_with($relativePath, '/'.$excludePattern)) {
                 return true;
             }
         }
@@ -435,7 +435,7 @@ class MakePluginCommand extends Command implements PromptsForMissingInput, Promp
                         return 'Repository is required';
                     }
 
-                    if (! str_contains($value, '/')) {
+                    if (! str_contains(Value::string($value), '/')) {
                         return 'Repository must be in owner/repo format';
                     }
 

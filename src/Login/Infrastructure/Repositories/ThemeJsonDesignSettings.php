@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Pollora\Login\Infrastructure\Repositories;
 
 use Pollora\Login\Domain\Contracts\DesignSettingsRepository;
+use Pollora\Support\Domain\Value;
 
 /**
  * Reads the theme's design tokens out of WordPress's resolved theme.json.
@@ -204,6 +205,6 @@ final class ThemeJsonDesignSettings implements DesignSettingsRepository
 
         $settings = \wp_get_global_settings();
 
-        return $this->settings = is_array($settings) ? $settings : [];
+        return $this->settings = Value::map($settings);
     }
 }

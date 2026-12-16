@@ -20,8 +20,17 @@ final readonly class LaravelInstanceResolver implements InstanceResolverInterfac
         private Container $container
     ) {}
 
+    /**
+     * @template T of object
+     *
+     * @param  class-string<T>  $className
+     * @return T
+     */
     public function make(string $className): object
     {
-        return $this->container->make($className);
+        /** @var T $instance The container builds the class it is asked for */
+        $instance = $this->container->make($className);
+
+        return $instance;
     }
 }

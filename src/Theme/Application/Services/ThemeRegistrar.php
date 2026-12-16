@@ -5,24 +5,18 @@ declare(strict_types=1);
 namespace Pollora\Theme\Application\Services;
 
 use Illuminate\Foundation\Application;
-use Pollora\BlockPattern\UI\PatternComponent;
 use Pollora\Modules\Domain\Contracts\ModuleDiscoveryOrchestratorInterface;
 use Pollora\Modules\Domain\Contracts\ModuleRepositoryInterface;
-use Pollora\Modules\Infrastructure\Services\ModuleAssetManager;
-use Pollora\Modules\Infrastructure\Services\ModuleComponentManager;
-use Pollora\Modules\Infrastructure\Services\ModuleConfigurationLoader;
-use Pollora\Modules\Infrastructure\Services\ModuleRouteLoader;
+use Pollora\Support\Domain\Value;
+use Pollora\Theme\Domain\Contracts\ResettableThemeCacheInterface;
+use Pollora\Theme\Domain\Contracts\ThemeAssetSetupInterface;
+use Pollora\Theme\Domain\Contracts\ThemeComponentSetupInterface;
+use Pollora\Theme\Domain\Contracts\ThemeConfigurationLoaderInterface;
 use Pollora\Theme\Domain\Contracts\ThemeModuleInterface;
 use Pollora\Theme\Domain\Contracts\ThemeRegistrarInterface;
+use Pollora\Theme\Domain\Contracts\ThemeRouteLoaderInterface;
 use Pollora\Theme\Domain\Contracts\ThemeService;
-use Pollora\Theme\Domain\Models\ImageSize;
-use Pollora\Theme\Domain\Models\Menus;
-use Pollora\Theme\Domain\Models\Sidebar;
-use Pollora\Theme\Domain\Models\Templates;
-use Pollora\Theme\Domain\Models\ThemeInitializer;
 use Pollora\Theme\Infrastructure\Models\LaravelThemeModule;
-use Pollora\Theme\Infrastructure\Repositories\ThemeRepository;
-use Pollora\Theme\Infrastructure\Services\Support;
 use Pollora\Theme\Infrastructure\Services\WordPressThemeParser;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -34,6 +28,10 @@ class ThemeRegistrar implements ThemeRegistrarInterface
 {
     private ?ThemeModuleInterface $activeTheme = null;
 
+    /**
+     * The WordPressThemeParser type of $themeParser, parameter and property, is deprecated: 14.0 declares
+     * Pollora\Theme\Domain\Contracts\ThemeParserInterface, a port added by that release.
+     */
     public function __construct(
         protected ContainerInterface $app,
         protected WordPressThemeParser $themeParser
@@ -90,6 +88,9 @@ class ThemeRegistrar implements ThemeRegistrarInterface
 
     /**
      * Create theme module instance.
+     *
+     * The LaravelThemeModule return type is deprecated: 14.0 declares
+     * Pollora\Theme\Domain\Contracts\ThemeModuleInterface.
      */
     protected function createThemeModule(string $themeName, string $themePath): LaravelThemeModule
     {
@@ -104,18 +105,22 @@ class ThemeRegistrar implements ThemeRegistrarInterface
      */
     protected function invalidateRepositoryCache(): void
     {
-        if (! $this->app->has(ModuleRepositoryInterface::class)) {
-            return;
-        }
-
-        try {
-            $repository = $this->app->get(ModuleRepositoryInterface::class);
-
-            if ($repository instanceof ThemeRepository) {
-                $repository->resetCache();
+        // 'theme.repository' is what the provider binds and the theme manager reads;
+        // the contract is for a container that binds its own repository under it.
+        foreach (['theme.repository', ModuleRepositoryInterface::class] as $binding) {
+            if (! $this->app->has($binding)) {
+                continue;
             }
-        } catch (\Exception $exception) {
-            $this->logError('Failed to invalidate theme repository cache: '.$exception->getMessage());
+
+            try {
+                $repository = $this->app->get($binding);
+
+                if ($repository instanceof ResettableThemeCacheInterface) {
+                    $repository->resetCache();
+                }
+            } catch (\Exception $exception) {
+                $this->logError('Failed to invalidate theme repository cache: '.$exception->getMessage());
+            }
         }
     }
 
@@ -175,7 +180,7 @@ class ThemeRegistrar implements ThemeRegistrarInterface
         }
 
         $structureInfo = is_object($structure) && method_exists($structure, 'getFqn')
-            ? $structure->getFqn()
+            ? Value::string($structure->getFqn(), 'unknown')
             : 'unknown';
 
         $this->logError(sprintf('Discovered %s in theme %s: %s', $scoutType, $theme->getName(), $structureInfo));
@@ -226,22 +231,34 @@ class ThemeRegistrar implements ThemeRegistrarInterface
     }
 
     /**
+     * Say which step of the registration could not run, instead of leaving it out without a word.
+     */
+    private function reportUnboundPort(string $port, ThemeModuleInterface $theme, string $consequence): void
+    {
+        $message = sprintf('Theme %s: %s is not bound, so %s. Register ThemeServiceProvider or bind the port.', $theme->getName(), $port, $consequence);
+
+        if ($this->app->has(LoggerInterface::class)) {
+            $this->logError($message);
+
+            return;
+        }
+
+        error_log($message);
+    }
+
+    /**
      * Load theme-specific configuration.
      */
     protected function loadThemeConfiguration(ThemeModuleInterface $theme): void
     {
-        if (! $this->app->has(ModuleConfigurationLoader::class)) {
+        if (! $this->app->has(ThemeConfigurationLoaderInterface::class)) {
+            $this->reportUnboundPort(ThemeConfigurationLoaderInterface::class, $theme, 'its configuration was not loaded');
+
             return;
         }
 
         try {
-            /** @var ModuleConfigurationLoader $configLoader */
-            $configLoader = $this->app->get(ModuleConfigurationLoader::class);
-
-            $configLoader->loadModuleConfiguration(
-                $theme->getPath(),
-                'theme'
-            );
+            $this->app->get(ThemeConfigurationLoaderInterface::class)->load($theme->getPath());
         } catch (\Exception $exception) {
             $this->logError('Failed to load theme configuration: '.$exception->getMessage());
         }
@@ -252,29 +269,14 @@ class ThemeRegistrar implements ThemeRegistrarInterface
      */
     protected function setupThemeComponents(ThemeModuleInterface $theme): void
     {
-        if (! $this->app->has(ModuleComponentManager::class)) {
+        if (! $this->app->has(ThemeComponentSetupInterface::class)) {
+            $this->reportUnboundPort(ThemeComponentSetupInterface::class, $theme, 'its components (menus, sidebars, templates, image sizes, supports, patterns) were not set up');
+
             return;
         }
 
         try {
-            /** @var ModuleComponentManager $componentManager */
-            $componentManager = $this->app->get(ModuleComponentManager::class);
-
-            // Define theme-specific components
-            $themeComponents = [
-                ThemeInitializer::class,
-                PatternComponent::class,
-                Menus::class,
-                Support::class,
-                Sidebar::class,
-                Templates::class,
-                ImageSize::class,
-            ];
-
-            $moduleId = 'theme.'.$theme->getLowerName();
-
-            $componentManager->registerModuleComponents($moduleId, $themeComponents);
-            $componentManager->initializeModuleComponents($moduleId);
+            $this->app->get(ThemeComponentSetupInterface::class)->setup('theme.'.$theme->getLowerName());
         } catch (\Exception $exception) {
             $this->logError('Failed to setup theme components: '.$exception->getMessage());
         }
@@ -285,14 +287,14 @@ class ThemeRegistrar implements ThemeRegistrarInterface
      */
     protected function loadThemeRoutes(ThemeModuleInterface $theme): void
     {
-        if (! $this->app->has(ModuleRouteLoader::class)) {
+        if (! $this->app->has(ThemeRouteLoaderInterface::class)) {
+            $this->reportUnboundPort(ThemeRouteLoaderInterface::class, $theme, 'its routes were not loaded');
+
             return;
         }
 
         try {
-            /** @var ModuleRouteLoader $routeLoader */
-            $routeLoader = $this->app->get(ModuleRouteLoader::class);
-            $routeLoader->loadModuleRoutes($theme);
+            $this->app->get(ThemeRouteLoaderInterface::class)->load($theme);
         } catch (\Exception $exception) {
             $this->logError('Failed to load theme routes: '.$exception->getMessage());
         }
@@ -303,26 +305,14 @@ class ThemeRegistrar implements ThemeRegistrarInterface
      */
     protected function setupThemeAssets(ThemeModuleInterface $theme): void
     {
-        if (! $this->app->has(ModuleAssetManager::class)) {
+        if (! $this->app->has(ThemeAssetSetupInterface::class)) {
+            $this->reportUnboundPort(ThemeAssetSetupInterface::class, $theme, 'its assets, include files and Blade directives were not set up');
+
             return;
         }
 
         try {
-            /** @var ModuleAssetManager $assetManager */
-            $assetManager = $this->app->get(ModuleAssetManager::class);
-
-            // Setup asset management (theme always uses 'theme' as container name)
-            $assetManager->setupModuleAssets(
-                $theme->getLowerName(),
-                $theme->getPath(),
-                'theme'
-            );
-
-            // Load theme includes
-            $assetManager->loadModuleIncludes($theme->getPath());
-
-            // Register Blade directives
-            $assetManager->registerModuleBladeDirectives($theme->getPath());
+            $this->app->get(ThemeAssetSetupInterface::class)->setup($theme->getLowerName(), $theme->getPath());
         } catch (\Exception $exception) {
             $this->logError('Failed to setup theme assets: '.$exception->getMessage());
         }

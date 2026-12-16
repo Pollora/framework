@@ -6,6 +6,7 @@ namespace Pollora\Hook\Infrastructure\Async;
 
 use Illuminate\Database\Eloquent\Model;
 use Pollora\Hook\Async\Contracts\ObjectReference;
+use Pollora\Support\Domain\Value;
 
 /**
  * Carries Eloquent models by class, key and connection, and reloads them at execution.
@@ -27,7 +28,8 @@ final class EloquentModelReference implements ObjectReference
     public function reference(object $object): array
     {
         /** @var Model $object */
-        $reference = ['class' => $object::class, 'key' => $object->getKey()];
+        $key = $object->getKey();
+        $reference = ['class' => $object::class, 'key' => is_int($key) ? $key : Value::string($key)];
 
         if ($object->getConnectionName() !== null) {
             $reference['connection'] = $object->getConnectionName();

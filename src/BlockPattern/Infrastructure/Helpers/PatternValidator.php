@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Pollora\BlockPattern\Infrastructure\Helpers;
 
 use Pollora\BlockPattern\Domain\Contracts\PatternValidatorInterface;
+use Pollora\Support\Domain\Value;
 
 /**
  * Helper class for validating block patterns.
@@ -29,7 +30,7 @@ class PatternValidator implements PatternValidatorInterface
             return false;
         }
 
-        return ! $this->isPatternRegistered($patternData['slug']);
+        return ! $this->isPatternRegistered(Value::string($patternData['slug']));
     }
 
     /**

@@ -1,0 +1,31 @@
+<?php
+
+declare(strict_types=1);
+
+use {{ fqcn }};
+use Pollora\Abilities\Domain\Contracts\AbilityHandler;
+use Pollora\Abilities\Domain\Model\Behaviour;
+use Pollora\Abilities\Domain\Model\Input;
+use Pollora\Abilities\Domain\Schema\SchemaBuilder;
+use Pollora\Attributes\Ability;
+{{ require }}
+it({{ title }}, function (): void {
+    $ability = (new ReflectionClass({{ class }}::class))->getAttributes(Ability::class)[0]->newInstance();
+
+    expect(new {{ class }})->toBeInstanceOf(AbilityHandler::class)
+        ->and($ability->name)->toBe({{ name }})
+        ->and($ability->category)->toBe({{ category }})
+        ->and($ability->behaviour)->toBe(Behaviour::{{ behaviour }});
+});
+
+it('accepts an object as input', function (): void {
+    $schema = new SchemaBuilder;
+
+    (new {{ class }})->schema($schema);
+
+    expect($schema->toArray()['type'])->toBe('object');
+});
+
+it('returns a result', function (): void {
+    expect((new {{ class }})->handle(Input::wrap([])))->toBe([]);
+});

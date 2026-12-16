@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Pollora\PostType\Infrastructure\Services;
 
 use Pollora\PostType\Domain\Contracts\PostTypeAttributeInterface;
+use Pollora\Support\Domain\Value;
 
 /**
  * PostType Configuration Builder
@@ -119,7 +120,7 @@ class PostTypeConfiguration implements PostTypeAttributeInterface
      */
     public function getPriority(): int
     {
-        return $this->attributeArgs['priority'] ?? 5;
+        return Value::int($this->attributeArgs['priority'] ?? 5, 5);
     }
 
     /**

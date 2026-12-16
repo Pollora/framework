@@ -1,6 +1,7 @@
 {
     "version": 1,
     "surface": {
+        "command:pollora:make:ability": "command",
         "command:pollora:make:action": "command",
         "command:pollora:make:binding": "command",
         "command:pollora:make:block": "command",

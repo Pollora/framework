@@ -10,6 +10,8 @@ use Illuminate\Support\ServiceProvider;
 use Pollora\Modules\Domain\Contracts\ModuleRepositoryInterface;
 use Pollora\Plugin\Application\Services\PluginManager;
 use Pollora\Plugin\Application\Services\PluginRegistrar;
+use Pollora\Plugin\Domain\Contracts\PluginParserInterface;
+use Pollora\Plugin\Domain\Contracts\PluginRepositoryInterface;
 use Pollora\Plugin\Infrastructure\Repositories\PluginRepository;
 use Pollora\Plugin\Infrastructure\Services\PluginAutoloader;
 use Pollora\Plugin\Infrastructure\Services\WordPressPluginParser;
@@ -63,6 +65,7 @@ class PluginServiceProvider extends ServiceProvider
     protected function registerPluginParser(): void
     {
         $this->app->singleton(WordPressPluginParser::class, fn (Application $app): WordPressPluginParser => new WordPressPluginParser);
+        $this->app->bind(PluginParserInterface::class, WordPressPluginParser::class);
     }
 
     /**
@@ -74,6 +77,8 @@ class PluginServiceProvider extends ServiceProvider
             $app,
             $app->make(WordPressPluginParser::class)
         ));
+
+        $this->app->bind(PluginRepositoryInterface::class, PluginRepository::class);
 
         // Bind as ModuleRepositoryInterface when specifically for plugins
         $this->app->bind('plugin.repository', fn (Application $app): PluginRepository => $app->make(PluginRepository::class));

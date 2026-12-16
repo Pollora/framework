@@ -9,6 +9,7 @@ use Pollora\Discovery\Application\Services\DiscoveryManager;
 use Pollora\Discovery\Domain\Contracts\DiscoveryEngineInterface;
 use Pollora\Discovery\Domain\Models\DirectoryLocation;
 use Pollora\Modules\Domain\Contracts\ModuleDiscoveryOrchestratorInterface;
+use Pollora\Support\Domain\Value;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -70,7 +71,7 @@ class ModuleDiscoveryOrchestrator implements ModuleDiscoveryOrchestratorInterfac
 
             $location = new DirectoryLocation($path);
 
-            return $manager->discoverAllInLocation($location);
+            return array_map(Value::map(...), $manager->discoverAllInLocation($location));
         } catch (\Throwable $throwable) {
             $this->logger?->error(sprintf('Discovery error for path %s', $path), ['exception' => $throwable]);
 
@@ -104,6 +105,8 @@ class ModuleDiscoveryOrchestrator implements ModuleDiscoveryOrchestratorInterfac
 
     /**
      * Get all enabled Laravel modules and their discovery data.
+     *
+     * @return array<string, array<string, mixed>>
      */
     public function discoverAndReturnLaravelModules(): array
     {

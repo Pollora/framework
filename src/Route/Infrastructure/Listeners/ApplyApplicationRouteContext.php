@@ -7,6 +7,7 @@ namespace Pollora\Route\Infrastructure\Listeners;
 use Closure;
 use Illuminate\Routing\Events\RouteMatched;
 use Pollora\Route\Infrastructure\Models\Route;
+use Pollora\Support\Domain\Value;
 
 /**
  * Gives a route the application owns a neutral WordPress context.
@@ -53,7 +54,7 @@ final class ApplyApplicationRouteContext
     }
 
     /**
-     * @return Closure(array<int, string>): array<int, string>
+     * @return Closure(array<mixed>): array<mixed>
      */
     private function bodyClassCallback(Route $route): Closure
     {
@@ -72,21 +73,25 @@ final class ApplyApplicationRouteContext
         }
 
         return array_values(array_filter(array_map(
-            fn (array $token): string|false => match ($token[0]) {
-                'variable' => $this->variableToken($token, $route),
-                'text' => $this->sanitizeClass($token[1]),
-                default => false,
+            function (mixed $token) use ($route): string|false {
+                $token = Value::array($token);
+
+                return match ($token[0] ?? null) {
+                    'variable' => $this->variableToken($token, $route),
+                    'text' => $this->sanitizeClass(Value::string($token[1] ?? '')),
+                    default => false,
+                };
             },
             array_reverse($compiled->getTokens())
         )));
     }
 
     /**
-     * @param  array<int, mixed>  $token
+     * @param  array<mixed>  $token
      */
     private function variableToken(array $token, Route $route): string|false
     {
-        if (isset($token[3]) && $route->hasParameter($parameter = $token[3])) {
+        if (isset($token[3]) && is_string($token[3]) && $route->hasParameter($parameter = $token[3])) {
             $value = $route->parameter($parameter);
 
             return is_string($value) ? sprintf('%s-%s', $parameter, $this->sanitizeClass($value)) : false;

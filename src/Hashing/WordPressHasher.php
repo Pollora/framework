@@ -53,7 +53,7 @@ class WordPressHasher implements HasherContract
      */
     public function check(#[\SensitiveParameter] mixed $value, mixed $hashedValue, array $options = []): bool
     {
-        return wp_check_password($value, $hashedValue, $options['user_id'] ?? '');
+        return wp_check_password($value, $hashedValue, is_int($options['user_id'] ?? null) || is_string($options['user_id'] ?? null) ? $options['user_id'] : '');
     }
 
     /**

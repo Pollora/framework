@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Pollora\RedisObjectCache\Infrastructure\Laravel;
 
 use Illuminate\Contracts\Config\Repository;
+use Pollora\Support\Domain\Value;
 
 /**
  * Turns Laravel's configuration into the settings array the object cache package reads.
@@ -27,7 +28,7 @@ final class SettingsFactory
 
         unset($settings['connection'], $settings['laravel']);
 
-        $name = (string) $config->get('pollora.object-cache.connection', 'default');
+        $name = Value::string($config->get('pollora.object-cache.connection', 'default'), 'default');
         $connection = $config->get('database.redis.'.$name, []);
         $connection = is_array($connection) ? $connection : [];
 
@@ -46,6 +47,6 @@ final class SettingsFactory
         $settings['redis'] = array_merge($redis, array_filter($own, static fn (mixed $value): bool => $value !== null));
         $settings['prefix'] = SitePrefix::resolve($config, $salt);
 
-        return $settings;
+        return Value::map($settings);
     }
 }

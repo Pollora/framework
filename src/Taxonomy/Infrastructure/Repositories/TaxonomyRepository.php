@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Pollora\Taxonomy\Infrastructure\Repositories;
 
+use Pollora\Support\Domain\Value;
 use Pollora\Taxonomy\Domain\Contracts\TaxonomyRegistryInterface;
 use Pollora\Taxonomy\Domain\Contracts\TaxonomyRepositoryInterface;
 
@@ -38,7 +39,7 @@ class TaxonomyRepository implements TaxonomyRepositoryInterface
      */
     public function save(object $taxonomy): bool
     {
-        $slug = method_exists($taxonomy, 'getSlug') ? $taxonomy->getSlug() : '';
+        $slug = Value::string(method_exists($taxonomy, 'getSlug') ? $taxonomy->getSlug() : '');
 
         if (empty($slug)) {
             return false;

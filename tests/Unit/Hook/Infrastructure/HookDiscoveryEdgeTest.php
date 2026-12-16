@@ -56,6 +56,19 @@ describe('HookDiscovery edge cases', function (): void {
         expect(iterator_to_array($discovery->getItems()))->toBe([]);
     });
 
+    it('applies nothing from an item that does not describe a hook', function (): void {
+        $action = Mockery::mock(Action::class);
+        $action->shouldNotReceive('add');
+
+        $discovery = new HookDiscovery($action, Mockery::mock(Filter::class));
+
+        $discovery->getItems()->add(new DiscoveryLocation('', __DIR__), ['type' => 'action', 'class' => 'Missing\\Hooks']);
+        $discovery->getItems()->add(new DiscoveryLocation('', __DIR__), ['type' => 'action']);
+        $discovery->apply();
+
+        expect(true)->toBeTrue();
+    });
+
     it('collects nothing from an abstract class', function (): void {
         $discovery = edgeHookDiscovery();
 

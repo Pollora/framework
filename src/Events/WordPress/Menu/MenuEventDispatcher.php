@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Pollora\Events\WordPress\Menu;
 
 use Pollora\Events\WordPress\AbstractEventDispatcher;
+use Pollora\Support\Domain\Value;
 use WP_Term;
 
 /**
@@ -88,10 +89,26 @@ class MenuEventDispatcher extends AbstractEventDispatcher
             return;
         }
 
-        $old_locations = $oldValue['nav_menu_locations'] ?? [];
-        $new_locations = $value['nav_menu_locations'] ?? [];
+        $old_locations = $this->locationsOf($oldValue);
+        $new_locations = $this->locationsOf($value);
 
         $this->processLocationChanges($old_locations, $new_locations);
+    }
+
+    /**
+     * The menu ID by location a theme mods value holds.
+     *
+     * @return array<string, int>
+     */
+    private function locationsOf(mixed $themeMods): array
+    {
+        $locations = [];
+
+        foreach (Value::arrayAt($themeMods, 'nav_menu_locations') as $location => $menuId) {
+            $locations[(string) $location] = Value::int($menuId);
+        }
+
+        return $locations;
     }
 
     /**

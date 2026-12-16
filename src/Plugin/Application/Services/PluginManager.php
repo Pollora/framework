@@ -15,6 +15,7 @@ use Pollora\Plugin\Domain\Contracts\PluginModuleInterface;
 use Pollora\Plugin\Domain\Exceptions\PluginException;
 use Pollora\Plugin\Domain\Models\PluginMetadata;
 use Pollora\Plugin\Domain\Support\PluginCollection;
+use Pollora\Plugin\Domain\Support\PluginList;
 use Pollora\Support\Domain\Value;
 use Psr\Container\ContainerInterface;
 
@@ -521,10 +522,20 @@ class PluginManager
      * Get plugins as a specialized collection.
      *
      * @return PluginCollection Plugin collection
+     *
+     * @deprecated 13.x Removed in 14.0: use pluginList()
      */
     public function collect(): PluginCollection
     {
         return new PluginCollection($this->getAllPluginsAsArray());
+    }
+
+    /**
+     * Every plugin, as a list that does not depend on Laravel.
+     */
+    public function pluginList(): PluginList
+    {
+        return new PluginList($this->getAllPluginsAsArray());
     }
 
     /**

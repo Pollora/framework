@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Pollora\Support;
 
+use Pollora\Support\Domain\Value;
 use WP_Network;
 use WP_User;
 
@@ -83,7 +84,7 @@ class WordPress
             require_once ABSPATH.WPINC.'/version.php';
         }
 
-        return $GLOBALS['wp_version'];
+        return Value::string($GLOBALS['wp_version']);
     }
 
     /**

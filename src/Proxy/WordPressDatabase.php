@@ -7,6 +7,7 @@ namespace Pollora\Proxy;
 use Illuminate\Database\Connection;
 use Illuminate\Support\Facades\DB;
 use Pollora\Proxy\Exceptions\UnsupportedDatabaseCallException;
+use Pollora\Support\Domain\Value;
 use Pollora\WordPress\DatabaseSettings;
 use wpdb;
 
@@ -64,7 +65,7 @@ class WordPressDatabase extends wpdb
      */
     public function hasValidConfiguration(): bool
     {
-        $config = $this->eloquentConnection->getConfig();
+        $config = Value::map($this->eloquentConnection->getConfig());
 
         return DatabaseSettings::isComplete($config);
     }
@@ -79,12 +80,12 @@ class WordPressDatabase extends wpdb
      */
     protected function extractConfig(): array
     {
-        $config = $this->eloquentConnection->getConfig();
+        $config = Value::map($this->eloquentConnection->getConfig());
 
-        $dbHost = ($config['host'] ?? 'localhost').(isset($config['port']) ? ':'.$config['port'] : '');
-        $dbName = $config['database'] ?? '';
-        $dbUser = $config['username'] ?? '';
-        $dbPassword = $config['password'] ?? '';
+        $dbHost = Value::string($config['host'] ?? 'localhost', 'localhost').(isset($config['port']) ? ':'.Value::string($config['port']) : '');
+        $dbName = Value::string($config['database'] ?? '');
+        $dbUser = Value::string($config['username'] ?? '');
+        $dbPassword = Value::string($config['password'] ?? '');
 
         return [$dbUser, $dbPassword, $dbName, $dbHost];
     }

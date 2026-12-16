@@ -6,12 +6,11 @@ namespace Pollora\Modules\Application\Services;
 
 use Illuminate\Contracts\Config\Repository;
 use Illuminate\Contracts\Container\Container;
-use Nwidart\Modules\Contracts\ActivatorInterface;
+use Pollora\Modules\Domain\Contracts\ModuleActivationInterface;
 use Pollora\Modules\Domain\Contracts\ModuleStateConnector;
 use Pollora\Modules\Domain\Exceptions\ModuleLockedException;
 use Pollora\Modules\Domain\Exceptions\ModuleStateException;
-use Pollora\Modules\Infrastructure\Activation\ConnectorActivator;
-use Pollora\Modules\Infrastructure\Activation\JsonStateConnector;
+use Pollora\Support\Domain\Value;
 
 /**
  * The modules an administrator sees and switches: their state, why a switch is
@@ -38,13 +37,7 @@ class ModuleStates
      */
     public function connector(): ModuleStateConnector
     {
-        $activator = $this->activator();
-
-        if ($activator instanceof ConnectorActivator) {
-            return $activator->connector();
-        }
-
-        return new JsonStateConnector((string) $this->config->get('modules.activators.file.statuses-file', base_path('modules_statuses.json')));
+        return $this->activation()->connector();
     }
 
     /**
@@ -57,7 +50,7 @@ class ModuleStates
 
     public function capability(): string
     {
-        return (string) $this->config->get('modules.admin.capability', 'activate_plugins');
+        return Value::string($this->config->get('modules.admin.capability', 'activate_plugins'), 'activate_plugins');
     }
 
     /**
@@ -72,8 +65,7 @@ class ModuleStates
         }
 
         $repository = $this->app->make('modules');
-        $activator = $this->activator();
-        $locks = $activator instanceof ConnectorActivator ? $activator->locks() : [];
+        $locks = $this->activation()->locks();
         $writable = $this->connector()->writable();
         $togglesEnabled = $this->togglesEnabled();
         $modules = [];
@@ -132,8 +124,8 @@ class ModuleStates
         }
     }
 
-    private function activator(): ?ActivatorInterface
+    private function activation(): ModuleActivationInterface
     {
-        return $this->app->bound(ActivatorInterface::class) ? $this->app->make(ActivatorInterface::class) : null;
+        return $this->app->make(ModuleActivationInterface::class);
     }
 }

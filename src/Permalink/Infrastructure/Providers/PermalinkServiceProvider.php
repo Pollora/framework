@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Pollora\Permalink\Infrastructure\Providers;
 
+use Illuminate\Contracts\Container\Container;
 use Illuminate\Support\ServiceProvider;
 use Pollora\Hook\Domain\Contract\Action;
 use Pollora\Hook\Domain\Contract\Filter;
@@ -35,7 +36,7 @@ class PermalinkServiceProvider extends ServiceProvider
             new Uri
         ));
 
-        $this->app->singleton(PermalinkManager::class, fn ($app): PermalinkManager => new PermalinkManager(
+        $this->app->singleton(PermalinkManager::class, fn (Container $app): PermalinkManager => new PermalinkManager(
             $app->make(UrlNormalizerInterface::class)
         ));
     }

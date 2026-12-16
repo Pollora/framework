@@ -9,6 +9,7 @@ use Pollora\Doctor\Domain\Contracts\CheckInterface;
 use Pollora\Doctor\Domain\Enums\CheckStatus;
 use Pollora\Doctor\Domain\Enums\RunContext;
 use Pollora\Doctor\Domain\Models\CheckResult;
+use Pollora\Support\Domain\Value;
 
 /**
  * The doctor's checks in WordPress's Site Health (Tools › Site Health).
@@ -36,12 +37,16 @@ final readonly class SiteHealthTests
      */
     public function register(array $tests): array
     {
+        $direct = Value::map($tests['direct'] ?? []);
+
         foreach ($this->doctor->checksFor(RunContext::Http) as $check) {
-            $tests['direct']['pollora_'.str_replace('-', '_', $check->id())] = [
+            $direct['pollora_'.str_replace('-', '_', $check->id())] = [
                 'label' => $check->label(),
                 'test' => fn (): array => $this->result($check, $this->doctor->runCheck($check, RunContext::Http)),
             ];
         }
+
+        $tests['direct'] = $direct;
 
         return $tests;
     }

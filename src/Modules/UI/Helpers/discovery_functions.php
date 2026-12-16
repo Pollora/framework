@@ -170,7 +170,7 @@ if (! function_exists('pollora_debug_route_registration')) {
             $debug['fallback_registered'] = app()->bound('route.fallback.registered');
 
             // Analyze routes
-            foreach ($routes as $route) {
+            foreach ($routes->getRoutes() as $route) {
                 $routeInfo = [
                     'uri' => $route->uri(),
                     'methods' => $route->methods(),
@@ -214,8 +214,7 @@ if (! function_exists('pollora_list_module_routes')) {
             $router = resolve('router');
             $routes = $router->getRoutes();
 
-            /** @var RouteCollection $routes */
-            foreach ($routes as $route) {
+            foreach ($routes->getRoutes() as $route) {
                 // Skip the fallback route
                 if ($route->uri() === '{any}') {
                     continue;

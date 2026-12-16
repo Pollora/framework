@@ -13,6 +13,7 @@ use Pollora\Role\Domain\Contracts\RoleUsageInterface;
 use Pollora\Role\Domain\Models\RoleDefinition;
 use Pollora\Role\Domain\Services\RoleCompiler;
 use Pollora\Role\Domain\Services\StoredEntryClassifier;
+use Pollora\Support\Domain\Value;
 
 /**
  * Cleans up after roles removed from the code: takes the dead role off the
@@ -32,6 +33,7 @@ class RolePruneCommand extends Command
             return self::FAILURE;
         }
 
+        /** @var array<string, array{name?: string, capabilities?: array<string, bool>}> $roles The shape WordPress stores */
         $roles = \wp_roles()->roles;
         $reassign = $this->option('reassign');
         $reassign = is_string($reassign) && $reassign !== '' ? $reassign : null;
@@ -71,7 +73,7 @@ class RolePruneCommand extends Command
         $stored = $store->storedRoles();
         $copies = array_keys(array_filter(
             $stored,
-            static fn (array $role, string $slug): bool => ($role[RoleCompiler::MARKER]['managed'] ?? false) === true && ! in_array($slug, $declared, true),
+            static fn (array $role, string $slug): bool => (Value::array($role[RoleCompiler::MARKER] ?? [])['managed'] ?? false) === true && ! in_array($slug, $declared, true),
             ARRAY_FILTER_USE_BOTH
         ));
 

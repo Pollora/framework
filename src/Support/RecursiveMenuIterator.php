@@ -16,6 +16,13 @@ use WP_Post;
 final class RecursiveMenuIterator extends AbstractRecursiveIterator
 {
     /**
+     * Menu items, which are WordPress posts.
+     *
+     * @var Collection<array-key, WP_Post>
+     */
+    protected Collection $items;
+
+    /**
      * Create a new RecursiveMenuIterator instance.
      *
      * @param  string|Collection<array-key, WP_Post>  $menu  Menu name or collection of menu items
@@ -37,7 +44,18 @@ final class RecursiveMenuIterator extends AbstractRecursiveIterator
             return $this->getWordPressMenuItems($menu);
         }
 
-        return $menu instanceof Collection ? $menu : collect([]);
+        return $menu instanceof Collection ? $menu : $this->noItems();
+    }
+
+    /**
+     * @return Collection<array-key, WP_Post>
+     */
+    private function noItems(): Collection
+    {
+        /** @var Collection<array-key, WP_Post> $items */
+        $items = new Collection;
+
+        return $items;
     }
 
     /**
@@ -51,32 +69,34 @@ final class RecursiveMenuIterator extends AbstractRecursiveIterator
         $navLocations = get_nav_menu_locations();
 
         if (! isset($navLocations[$menuName])) {
-            return collect([]);
+            return $this->noItems();
         }
 
         $menu = wp_get_nav_menu_object($navLocations[$menuName]);
 
         if ($menu === false) {
-            return collect([]);
+            return $this->noItems();
         }
 
-        $items = collect(wp_get_nav_menu_items($menu) ?: [])->keyBy('ID');
+        /** @var array<array-key, WP_Post> $menuItems Menu items are posts set up by wp_setup_nav_menu_item() */
+        $menuItems = wp_get_nav_menu_items($menu) ?: [];
+        $items = collect($menuItems)->keyBy('ID');
 
         $this->buildMenuTree($items);
 
-        return $items->filter(fn ($item): bool => $item->menu_item_parent == 0)->values();
+        return $items->filter(fn ($item): bool => ($item->menu_item_parent ?? 0) == 0)->values();
     }
 
     /**
      * Build menu tree by assigning children to parent items.
      *
-     * @param  Collection<array-key, object>  $items  Collection of menu items (WP_Post objects)
+     * @param  Collection<array-key, WP_Post>  $items  Collection of menu items (WP_Post objects)
      */
     private function buildMenuTree(Collection $items): void
     {
         // This is what sets the dynamic `children` property on each item
         $items->each(function (object $item) use ($items): void {
-            $item->children = $items->where('menu_item_parent', $item->ID)->values(); // @phpstan-ignore property.notFound, property.notFound (menu items are WP_Post objects set up by wp_setup_nav_menu_item(), which WordPress gives dynamic properties)
+            $item->children = $items->where('menu_item_parent', $item->ID)->values(); // @phpstan-ignore property.notFound (menu items are WP_Post objects set up by wp_setup_nav_menu_item(), which WordPress gives dynamic properties)
         });
     }
 
@@ -120,6 +140,6 @@ final class RecursiveMenuIterator extends AbstractRecursiveIterator
     {
         $item = $this->current();
 
-        return property_exists($item, 'children') && $item->children instanceof Collection ? $item->children : collect([]);
+        return property_exists($item, 'children') && $item->children instanceof Collection ? $item->children : $this->noItems();
     }
 }

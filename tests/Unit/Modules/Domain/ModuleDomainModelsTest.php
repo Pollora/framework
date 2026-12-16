@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Pollora\Modules\Domain\Exceptions\ModuleException;
 use Pollora\Modules\Domain\Models\AbstractModule;
 use Pollora\Modules\Domain\Models\ModuleCollection;
+use Pollora\Modules\Domain\Models\ModuleList;
 
 function domainModule(string $name, bool $enabled = true, array $metadata = [], string $path = '/modules'): AbstractModule
 {
@@ -138,6 +139,58 @@ describe('ModuleCollection', function (): void {
             'path' => '/m/alpha',
             'enabled' => true,
         ])->and(array_keys($this->modules->toThemeArray()))->toBe(['alpha', 'beta', 'gamma', 'delta']);
+    });
+});
+
+describe('ModuleList', function (): void {
+    beforeEach(function (): void {
+        $this->a = domainModule('Alpha', true, ['priority' => 5, 'description' => 'first'], '/m/alpha');
+        $this->b = domainModule('Beta', false, ['priority' => 1], '/m/beta');
+        $this->c = domainModule('Gamma', true, ['priority' => 5], '/m/gamma');
+        $this->d = domainModule('Delta', true, [], '/m/delta');
+        $this->modules = new ModuleList(['a' => $this->a, 'b' => $this->b, 'c' => $this->c, 'd' => $this->d]);
+    });
+
+    it('holds the modules under their keys, and can be counted and walked', function (): void {
+        $all = ['a' => $this->a, 'b' => $this->b, 'c' => $this->c, 'd' => $this->d];
+
+        expect($this->modules->all())->toBe($all)
+            ->and(iterator_to_array($this->modules))->toBe($all)
+            ->and(count($this->modules))->toBe(4)
+            ->and($this->modules->isEmpty())->toBeFalse()
+            ->and((new ModuleList)->isEmpty())->toBeTrue()
+            ->and((new ModuleList)->all())->toBe([]);
+    });
+
+    it('splits modules by their enabled state, without changing itself', function (): void {
+        expect(array_keys($this->modules->enabled()->all()))->toBe(['a', 'c', 'd'])
+            ->and(array_keys($this->modules->disabled()->all()))->toBe(['b'])
+            ->and(array_keys($this->modules->getByStatus(true)->all()))->toBe(['a', 'c', 'd'])
+            ->and($this->modules)->toHaveCount(4);
+    });
+
+    it('orders by priority both ways, a missing priority counting as 0 and ties keeping their order', function (): void {
+        expect(array_keys($this->modules->ordered()->all()))->toBe(['d', 'b', 'a', 'c'])
+            ->and(array_keys($this->modules->ordered('desc')->all()))->toBe(['a', 'c', 'b', 'd'])
+            ->and(array_keys($this->modules->all()))->toBe(['a', 'b', 'c', 'd']);
+    });
+
+    it('finds a module by name regardless of case', function (): void {
+        expect($this->modules->findByName('gAMMA'))->toBe($this->c)
+            ->and($this->modules->findByName('Nope'))->toBeNull()
+            ->and($this->modules->hasByName('beta'))->toBeTrue()
+            ->and($this->modules->hasByName('nope'))->toBeFalse();
+    });
+
+    it('exports the same theme array as the collection it replaces', function (): void {
+        expect($this->modules->toThemeArray())->toBe((new ModuleCollection($this->modules->all()))->toThemeArray())
+            ->and($this->modules->toThemeArray()['alpha'])->toBe([
+                'name' => 'Alpha',
+                'description' => 'first',
+                'path' => '/m/alpha',
+                'enabled' => true,
+            ])
+            ->and((new ModuleList)->toThemeArray())->toBe([]);
     });
 });
 

@@ -11,6 +11,7 @@ use Pollora\Modules\Domain\Contracts\ModuleInterface;
 use Pollora\Modules\Domain\Contracts\ModuleRepositoryInterface;
 use Pollora\Modules\Domain\Exceptions\ModuleException;
 use Pollora\Support\Domain\Value;
+use Pollora\Theme\Domain\Contracts\ResettableThemeCacheInterface;
 use Pollora\Theme\Domain\Contracts\ThemeModuleInterface;
 use Pollora\Theme\Domain\Contracts\ThemeRegistrarInterface;
 use Pollora\Theme\Infrastructure\Services\WordPressThemeParser;
@@ -24,7 +25,7 @@ use Psr\Log\LoggerInterface;
  * It automatically synchronizes with the registrar to provide access to active themes
  * through the standard ModuleRepositoryInterface contract.
  */
-class ThemeRepository implements ModuleRepositoryInterface
+class ThemeRepository implements ModuleRepositoryInterface, ResettableThemeCacheInterface
 {
     /** @var array<string, ModuleInterface> */
     protected array $cachedThemes = [];

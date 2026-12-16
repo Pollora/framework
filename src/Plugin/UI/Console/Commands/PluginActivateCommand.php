@@ -7,6 +7,7 @@ namespace Pollora\Plugin\UI\Console\Commands;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
+use Pollora\Support\Domain\Value;
 
 /**
  * Activate WordPress plugins, with WordPress fully loaded.
@@ -30,7 +31,8 @@ class PluginActivateCommand extends Command
         $status = self::SUCCESS;
 
         foreach ((array) $this->argument('plugins') as $plugin) {
-            $result = $this->activatePlugin((string) $plugin);
+            $plugin = Value::string($plugin);
+            $result = $this->activatePlugin($plugin);
 
             if (is_wp_error($result)) {
                 $this->error(sprintf('Failed to activate "%s": %s', $plugin, $result->get_error_message()));

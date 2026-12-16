@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Pollora\PostType\Infrastructure\Adapters;
 
 use Pollora\PostType\Domain\Contracts\PostTypeRegistryInterface;
+use Pollora\Support\Domain\Value;
 
 /**
  * WordPress implementation of the PostTypeRegistry interface.
@@ -24,13 +25,16 @@ class WordPressPostTypeRegistry implements PostTypeRegistryInterface
         }
 
         $args = $this->preparePostTypeArgs($postType);
-        $slug = method_exists($postType, 'getSlug') ? $postType->getSlug() : '';
+        $slug = Value::string(method_exists($postType, 'getSlug') ? $postType->getSlug() : '');
 
         if (empty($slug)) {
             return false;
         }
 
-        $result = \register_post_type($slug, $args);
+        $result = \register_post_type(
+            $slug, // @phpstan-ignore argument.type (the key of a post type comes from the project; WordPress checks it itself)
+            $args // @phpstan-ignore argument.type (the arguments are free-form project configuration; the stub lists only the documented keys)
+        );
 
         return ! \is_wp_error($result);
     }
@@ -73,7 +77,7 @@ class WordPressPostTypeRegistry implements PostTypeRegistryInterface
     private function preparePostTypeArgs(object $postType): array
     {
         // Use the methods if they exist
-        $args = method_exists($postType, 'getArgs') ? $postType->getArgs() : [];
+        $args = Value::map(method_exists($postType, 'getArgs') ? $postType->getArgs() : []);
 
         // Add labels if not explicitly provided
         if (! isset($args['labels'])) {
@@ -81,8 +85,8 @@ class WordPressPostTypeRegistry implements PostTypeRegistryInterface
             $plural = method_exists($postType, 'getPluralName') ? $postType->getPluralName() : '';
 
             $args['labels'] = $this->generateLabels(
-                $singular ?? '',
-                $plural ?? ''
+                Value::string($singular),
+                Value::string($plural)
             );
         }
 
