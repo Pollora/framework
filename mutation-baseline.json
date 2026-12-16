@@ -1,7 +1,7 @@
 {
     "format": 1,
-    "commit": "874a5a57ca2d098b7703668af6a6b585af6fe3e6",
-    "updated_at": "2026-12-14T20:15:44+00:00",
+    "commit": "96f798e4550028c9f69f8ad41bd4166fc1960b6a",
+    "updated_at": "2026-12-16T04:18:36+00:00",
     "files": {
         "src/Ability/Infrastructure/Providers/AbilityServiceProvider.php": {
             "blob": "fef7fa8d3362273d964db43f879f5a0b5ce3f465",
@@ -575,211 +575,435 @@
         },
         "src/Collection/Domain/Contracts/CollectionInterface.php": {
             "blob": "346748b723b93edc3494a2dc5523465d3c2ffa02",
-            "state": "pending"
+            "state": "empty",
+            "measured_at": "2026-12-15T23:26:11+00:00",
+            "seconds": 223
         },
         "src/Collection/Infrastructure/Adapters/LaravelCollectionAdapter.php": {
             "blob": "1fd3b9b5f1c9df340fdb81e842ded7a0bdd5c0e8",
-            "state": "pending"
+            "state": "measured",
+            "score": 75,
+            "killed": 3,
+            "survived": 1,
+            "measured_at": "2026-12-15T23:30:10+00:00",
+            "seconds": 239
         },
         "src/Collection/Infrastructure/Providers/CollectionServiceProvider.php": {
             "blob": "973a29f7e159e3e8ff64509cc402655f3c5e6f94",
-            "state": "pending"
+            "state": "measured",
+            "score": 100,
+            "killed": 1,
+            "survived": 0,
+            "measured_at": "2026-12-15T23:34:06+00:00",
+            "seconds": 236
         },
         "src/Collection/Infrastructure/Services/LaravelCollectionFactory.php": {
             "blob": "4233f8c4a2775d110f9ec3836e9a0064c5e209e5",
-            "state": "pending"
+            "state": "empty",
+            "measured_at": "2026-12-15T23:37:55+00:00",
+            "seconds": 229
         },
         "src/Config/Domain/Contracts/ConfigRepositoryInterface.php": {
             "blob": "57487785f1cda068f2ee4ff52e49556577dc3e28",
-            "state": "pending"
+            "state": "empty",
+            "measured_at": "2026-12-15T23:41:38+00:00",
+            "seconds": 224
         },
         "src/Config/Infrastructure/Providers/ConfigServiceProvider.php": {
             "blob": "9ae8181b0527cf42a8beb6f6be55ccd8cb5391cf",
-            "state": "pending"
+            "state": "measured",
+            "score": 100,
+            "killed": 1,
+            "survived": 0,
+            "measured_at": "2026-12-15T23:45:31+00:00",
+            "seconds": 233
         },
         "src/Config/Infrastructure/Services/LaravelConfigRepository.php": {
             "blob": "aed83d1940bb30963dd406ec2acf6b9e935363e4",
-            "state": "pending"
+            "state": "measured",
+            "score": 100,
+            "killed": 2,
+            "survived": 0,
+            "measured_at": "2026-12-15T23:49:25+00:00",
+            "seconds": 234
         },
         "src/Console/AbstractGeneratorCommand.php": {
             "blob": "3774eb595e560bab5645d0e8f4276b0660a9fad5",
-            "state": "pending"
+            "state": "measured",
+            "score": 80,
+            "killed": 32,
+            "survived": 8,
+            "measured_at": "2026-12-15T23:54:56+00:00",
+            "seconds": 331
         },
         "src/Console/Concerns/PromptsForMissingOption.php": {
             "blob": "93df0ef7f4f12af9f44611ce2572a03cc2909152",
-            "state": "pending"
+            "state": "measured",
+            "score": 66.34,
+            "killed": 67,
+            "survived": 34,
+            "measured_at": "2026-12-16T00:06:15+00:00",
+            "seconds": 679
         },
         "src/Console/Concerns/ReplacesExistingDirectory.php": {
             "blob": "17fa75c6515d0b3d996cea77f1ae3c01b9c19588",
-            "state": "pending"
+            "state": "measured",
+            "score": 82.86,
+            "killed": 58,
+            "survived": 12,
+            "measured_at": "2026-12-16T00:13:49+00:00",
+            "seconds": 455
         },
         "src/Console/Contracts/PromptsForMissingOption.php": {
             "blob": "5bdf8e9043787bf971791634004bc2c4a05bc26a",
-            "state": "pending"
+            "state": "empty",
+            "measured_at": "2026-12-16T00:17:30+00:00",
+            "seconds": 221
         },
         "src/Console/Exceptions/StubNotReadableException.php": {
             "blob": "396e9f2592f1a18a4fd1a91f0450d571ed23530c",
-            "state": "pending"
+            "state": "empty",
+            "measured_at": "2026-12-16T00:21:17+00:00",
+            "seconds": 227
         },
         "src/Console/Support/ConsoleInput.php": {
             "blob": "1489548ac71ecc8390b7a6aa639e689a17252b14",
-            "state": "pending"
+            "state": "measured",
+            "score": 100,
+            "killed": 9,
+            "survived": 0,
+            "measured_at": "2026-12-16T00:25:53+00:00",
+            "seconds": 276
         },
         "src/Container/Domain/ServiceLocator.php": {
             "blob": "c7835398f22b528b43cc290461c6b20343d4cb9e",
-            "state": "pending"
+            "state": "empty",
+            "measured_at": "2026-12-16T00:29:30+00:00",
+            "seconds": 217
         },
         "src/Container/Infrastructure/ContainerServiceLocator.php": {
             "blob": "27bcca69c1d20160b55e2b3391e3ac20392fa8f2",
-            "state": "pending"
+            "state": "measured",
+            "score": 88.89,
+            "killed": 8,
+            "survived": 1,
+            "measured_at": "2026-12-16T00:33:38+00:00",
+            "seconds": 248
         },
         "src/Dashboard/Domain/Contracts/WordPressEnvironmentInterface.php": {
             "blob": "4bddb4012f498b6d75d2aa36301c2532f9cf8b9b",
-            "state": "pending"
+            "state": "empty",
+            "measured_at": "2026-12-16T00:37:16+00:00",
+            "seconds": 219
         },
         "src/Dashboard/Domain/Services/SystemInfoCollector.php": {
             "blob": "57659727a3d2956c00d2790cedf519957325959c",
-            "state": "pending"
+            "state": "measured",
+            "score": 86.64,
+            "killed": 188,
+            "survived": 29,
+            "measured_at": "2026-12-16T00:49:52+00:00",
+            "seconds": 756
         },
         "src/Dashboard/Domain/Support/UnavailableWordPressEnvironment.php": {
             "blob": "ab95d97b90e289846fa0bd98d9d3b0d8743934d4",
-            "state": "pending"
+            "state": "measured",
+            "score": 100,
+            "killed": 2,
+            "survived": 0,
+            "measured_at": "2026-12-16T00:53:43+00:00",
+            "seconds": 231
         },
         "src/Dashboard/Infrastructure/Adapters/WordPressEnvironment.php": {
             "blob": "897e751bdd6575e74f4306237c944473decc7ba1",
-            "state": "pending"
+            "state": "measured",
+            "score": 65.71,
+            "killed": 23,
+            "survived": 12,
+            "measured_at": "2026-12-16T00:58:55+00:00",
+            "seconds": 312
         },
         "src/Dashboard/Infrastructure/Providers/DashboardServiceProvider.php": {
             "blob": "cf72d4553c1c79fd6ad958ad7f156ab7eb41ec5a",
-            "state": "pending"
+            "state": "measured",
+            "score": 85,
+            "killed": 17,
+            "survived": 3,
+            "measured_at": "2026-12-16T01:03:44+00:00",
+            "seconds": 290
         },
         "src/Dashboard/UI/Console/StatusCommand.php": {
             "blob": "9cbf60733582fb896fce8873a14e5d0e3b694535",
-            "state": "pending"
+            "state": "measured",
+            "score": 77.23,
+            "killed": 78,
+            "survived": 23,
+            "measured_at": "2026-12-16T01:13:02+00:00",
+            "seconds": 558
         },
         "src/Dashboard/UI/Http/DashboardController.php": {
             "blob": "416eed340530823531b2525b61189fba97a35213",
-            "state": "pending"
+            "state": "measured",
+            "score": 67.44,
+            "killed": 145,
+            "survived": 70,
+            "measured_at": "2026-12-16T01:25:08+00:00",
+            "seconds": 726
         },
         "src/Discovery/Domain/Contracts/ConfigurableDiscoveryInterface.php": {
             "blob": "d1a1a79d15965d04053afbaafc3713cb01010277",
-            "state": "pending"
+            "state": "empty",
+            "measured_at": "2026-12-16T01:28:48+00:00",
+            "seconds": 219
         },
         "src/Discovery/Domain/Services/HasConfiguringSupport.php": {
             "blob": "ac6b8e61ae2a24dab68ffa1e14308c95f23c297e",
-            "state": "pending"
+            "state": "measured",
+            "score": 80,
+            "killed": 24,
+            "survived": 6,
+            "measured_at": "2026-12-16T01:33:46+00:00",
+            "seconds": 298
         },
         "src/Discovery/Infrastructure/Adapters/LaravelDiscoveryCache.php": {
             "blob": "8ddd4310fbe0008bc771c8a0087138f3d7ce8390",
-            "state": "pending"
+            "state": "measured",
+            "score": 76.67,
+            "killed": 23,
+            "survived": 7,
+            "measured_at": "2026-12-16T01:38:47+00:00",
+            "seconds": 301
         },
         "src/Discovery/Infrastructure/Adapters/LaravelDiscoveryCacheManagerFactory.php": {
             "blob": "c7ca76a07dbc7bfb5cf7673b480332667cc19777",
-            "state": "pending"
+            "state": "measured",
+            "score": 66.67,
+            "killed": 8,
+            "survived": 4,
+            "measured_at": "2026-12-16T01:43:14+00:00",
+            "seconds": 267
         },
         "src/Discovery/Infrastructure/Adapters/LaravelInstanceResolver.php": {
             "blob": "6766342865e26f423d24acccd9369420a8dee1bf",
-            "state": "pending"
+            "state": "empty",
+            "measured_at": "2026-12-16T01:47:03+00:00",
+            "seconds": 230
         },
         "src/Discovery/Infrastructure/Providers/DiscoveryServiceProvider.php": {
             "blob": "74b92a5c8386d3facc8de77f19b3d840d9e80969",
-            "state": "pending"
+            "state": "measured",
+            "score": 42.86,
+            "killed": 18,
+            "survived": 24,
+            "measured_at": "2026-12-16T01:53:17+00:00",
+            "seconds": 374
         },
         "src/Discovery/Infrastructure/Services/DiscoveryRegistrar.php": {
             "blob": "40763f2b23cbd637c76a52b7fb48cd9faa4d14de",
-            "state": "pending"
+            "state": "measured",
+            "score": 76.47,
+            "killed": 13,
+            "survived": 4,
+            "measured_at": "2026-12-16T01:57:50+00:00",
+            "seconds": 273
         },
         "src/Discovery/Infrastructure/Services/ServiceProviderDiscovery.php": {
             "blob": "5020ed136a38e9ec787fa33a2649804565587e25",
-            "state": "pending"
+            "state": "measured",
+            "score": 73.21,
+            "killed": 41,
+            "survived": 15,
+            "measured_at": "2026-12-16T02:04:26+00:00",
+            "seconds": 396
         },
         "src/Discovery/UI/Console/DiscoveryClearCommand.php": {
             "blob": "141fa54985564b58d8eb0bc70350f2270e3f741f",
-            "state": "pending"
+            "state": "measured",
+            "score": 96.77,
+            "killed": 60,
+            "survived": 2,
+            "measured_at": "2026-12-16T02:11:33+00:00",
+            "seconds": 427
         },
         "src/Discovery/UI/Console/DiscoveryCommand.php": {
             "blob": "454355bbc6fc5132551f7f9d45cedb00037924e1",
-            "state": "pending"
+            "state": "measured",
+            "score": 68.45,
+            "killed": 128,
+            "survived": 59,
+            "measured_at": "2026-12-16T02:25:18+00:00",
+            "seconds": 825
         },
         "src/Doctor/Application/Services/Doctor.php": {
             "blob": "05d4d585cec2cb2074b19f4f7eca4aeaa458ff7a",
-            "state": "pending"
+            "state": "measured",
+            "score": 34.78,
+            "killed": 8,
+            "survived": 15,
+            "measured_at": "2026-12-16T02:30:17+00:00",
+            "seconds": 298
         },
         "src/Doctor/Domain/Contracts/CheckInterface.php": {
             "blob": "32613e68bcd33ba9ffe9322b664533a7b8f29df1",
-            "state": "pending"
+            "state": "empty",
+            "measured_at": "2026-12-16T02:33:59+00:00",
+            "seconds": 222
         },
         "src/Doctor/Domain/Enums/CheckStatus.php": {
             "blob": "27c047f55a08ca1101e87ed55536040f4ff91832",
-            "state": "pending"
+            "state": "empty",
+            "measured_at": "2026-12-16T02:37:37+00:00",
+            "seconds": 218
         },
         "src/Doctor/Domain/Enums/RunContext.php": {
             "blob": "f89d20bb8842cc64a914b8a87429e23322aa158a",
-            "state": "pending"
+            "state": "empty",
+            "measured_at": "2026-12-16T02:41:15+00:00",
+            "seconds": 218
         },
         "src/Doctor/Domain/Models/CheckResult.php": {
             "blob": "8a7fdd3c670146a4938b9c2a337f3db99211bcf6",
-            "state": "pending"
+            "state": "measured",
+            "score": 80,
+            "killed": 4,
+            "survived": 1,
+            "measured_at": "2026-12-16T02:45:41+00:00",
+            "seconds": 267
         },
         "src/Doctor/Infrastructure/Checks/ApiSecurityPluginsCheck.php": {
             "blob": "2ce61f726d70d5219f1fbb6c263615e93e34a77a",
-            "state": "pending"
+            "state": "measured",
+            "score": 84.29,
+            "killed": 59,
+            "survived": 11,
+            "measured_at": "2026-12-16T03:00:36+00:00",
+            "seconds": 895
         },
         "src/Doctor/Infrastructure/Checks/AppUrlCheck.php": {
             "blob": "fcb94e6f876c9eca0b43d4d85ac32862007d4504",
-            "state": "pending"
+            "state": "measured",
+            "score": 91.67,
+            "killed": 11,
+            "survived": 1,
+            "measured_at": "2026-12-16T03:05:00+00:00",
+            "seconds": 264
         },
         "src/Doctor/Infrastructure/Checks/AssetBuildCheck.php": {
             "blob": "493c86af3be9b7cbe57d0c5a8a950b10a016ad08",
-            "state": "pending"
+            "state": "measured",
+            "score": 76.61,
+            "killed": 95,
+            "survived": 29,
+            "measured_at": "2026-12-16T03:15:12+00:00",
+            "seconds": 612
         },
         "src/Doctor/Infrastructure/Checks/BlockRegistrationCheck.php": {
             "blob": "e28bb4c06b5d3e6c4b4bfaa6717fed31925860dc",
-            "state": "pending"
+            "state": "measured",
+            "score": 96.43,
+            "killed": 27,
+            "survived": 1,
+            "measured_at": "2026-12-16T03:20:23+00:00",
+            "seconds": 311
         },
         "src/Doctor/Infrastructure/Checks/BlockThemeRoutesCheck.php": {
             "blob": "d4c12e8222ce3560e80b28dc0778c365d62f03aa",
-            "state": "pending"
+            "state": "measured",
+            "score": 82.35,
+            "killed": 14,
+            "survived": 3,
+            "measured_at": "2026-12-16T03:25:06+00:00",
+            "seconds": 283
         },
         "src/Doctor/Infrastructure/Checks/DevelopmentCachesCheck.php": {
             "blob": "471180e357e33e63db3686dfafd5f9bc9dae781a",
-            "state": "pending"
+            "state": "measured",
+            "score": 100,
+            "killed": 22,
+            "survived": 0,
+            "measured_at": "2026-12-16T03:30:02+00:00",
+            "seconds": 297
         },
         "src/Doctor/Infrastructure/Checks/DiscoveryCacheCheck.php": {
             "blob": "fe994b9d19a0ff43b8021e1b1fb7c1512e826b6d",
-            "state": "pending"
+            "state": "measured",
+            "score": 100,
+            "killed": 17,
+            "survived": 0,
+            "measured_at": "2026-12-16T03:34:45+00:00",
+            "seconds": 283
         },
         "src/Doctor/Infrastructure/Checks/EnvironmentFileCheck.php": {
             "blob": "a00260057003eeb539d88ada4dc0846d85c58aed",
-            "state": "pending"
+            "state": "measured",
+            "score": 85.29,
+            "killed": 29,
+            "survived": 5,
+            "measured_at": "2026-12-16T03:40:14+00:00",
+            "seconds": 329
         },
         "src/Doctor/Infrastructure/Checks/LegacyBlocksDirectoryCheck.php": {
             "blob": "af3c73ea9f89eb2d7cdb8a038bc3f4b0f3015c5f",
-            "state": "pending"
+            "state": "measured",
+            "score": 84.62,
+            "killed": 11,
+            "survived": 2,
+            "measured_at": "2026-12-16T03:44:45+00:00",
+            "seconds": 271
         },
         "src/Doctor/Infrastructure/Checks/MultisiteCheck.php": {
             "blob": "555afaaa2790687e2228a344e38c86cc4020f638",
-            "state": "pending"
+            "state": "measured",
+            "score": 95.24,
+            "killed": 20,
+            "survived": 1,
+            "measured_at": "2026-12-16T03:49:38+00:00",
+            "seconds": 293
         },
         "src/Doctor/Infrastructure/Checks/ObjectCachePackageCheck.php": {
             "blob": "24b5bcd73ad7e5934aa8d6d26d9913f73156b1e2",
-            "state": "pending"
+            "state": "measured",
+            "score": 89.71,
+            "killed": 61,
+            "survived": 7,
+            "measured_at": "2026-12-16T03:56:46+00:00",
+            "seconds": 428
         },
         "src/Doctor/Infrastructure/Checks/PatchesLockCheck.php": {
             "blob": "c993847c9f397ff19cf40e0ba61a3258c56d8592",
-            "state": "pending"
+            "state": "measured",
+            "score": 85.71,
+            "killed": 36,
+            "survived": 6,
+            "measured_at": "2026-12-16T04:02:34+00:00",
+            "seconds": 349
         },
         "src/Doctor/Infrastructure/Checks/PatternCacheCheck.php": {
             "blob": "826928d1d220dab1e1b58bf54e34e01c7f524d43",
-            "state": "pending"
+            "state": "measured",
+            "score": 91.89,
+            "killed": 34,
+            "survived": 3,
+            "measured_at": "2026-12-16T04:08:13+00:00",
+            "seconds": 339
         },
         "src/Doctor/Infrastructure/Checks/PatternFilesCheck.php": {
             "blob": "213a81b946e7ebd9287524c220bae6245a3637f0",
-            "state": "pending"
+            "state": "measured",
+            "score": 94.87,
+            "killed": 37,
+            "survived": 2,
+            "measured_at": "2026-12-16T04:13:52+00:00",
+            "seconds": 339
         },
         "src/Doctor/Infrastructure/Checks/PublicRootCheck.php": {
             "blob": "8943b99458222d6d8bdd90d82afd473b7c8713a7",
-            "state": "pending"
+            "state": "measured",
+            "score": 58.82,
+            "killed": 10,
+            "survived": 7,
+            "measured_at": "2026-12-16T04:18:36+00:00",
+            "seconds": 284
         },
         "src/Doctor/Infrastructure/Checks/SqliteIntegrationCheck.php": {
             "blob": "cb454199442324d996d6fd409c842e02d5f699ba",
@@ -1858,7 +2082,7 @@
             "state": "pending"
         },
         "src/Modules/Infrastructure/Checks/ModuleActivationCheck.php": {
-            "blob": "d27eb70879caf2b63ba2c5e139db4aef244e8ad7",
+            "blob": "cef4311fbaa552c7dca60a79af992acd9a202091",
             "state": "pending"
         },
         "src/Modules/Infrastructure/Providers/ModuleServiceProvider.php": {
@@ -2606,11 +2830,11 @@
             "state": "pending"
         },
         "src/Theme/Application/Services/ThemeManager.php": {
-            "blob": "577bd3742eb55f5422ad5fec6e38f41b56250e9c",
+            "blob": "94b001e96e9d2b98d5735a8ef7d08d6fd9566a57",
             "state": "pending"
         },
         "src/Theme/Application/Services/ThemeRegistrar.php": {
-            "blob": "3d85dd25aef29b9db38a61d8839d0ce9b2cdb6fe",
+            "blob": "70babd660ebe586c8f64945d999d2dced94d03b3",
             "state": "pending"
         },
         "src/Theme/Domain/Contracts/ContainerInterface.php": {
