@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Pollora\RedisObjectCache\Infrastructure\Laravel;
 
 use Illuminate\Contracts\Config\Repository;
+use Pollora\Support\Domain\Value;
 
 /**
  * The prefix that tells this site's keys from any other site's on a shared Redis.
@@ -34,13 +35,13 @@ final class SitePrefix
             return $salt;
         }
 
-        $connection = $config->get('database.connections.'.$config->get('database.default'), []);
+        $connection = $config->get('database.connections.'.Value::string($config->get('database.default')), []);
         $connection = is_array($connection) ? $connection : [];
 
         return 'pollora-'.substr(sha1(implode('|', [
-            (string) $config->get('app.url', ''),
-            (string) ($connection['database'] ?? ''),
-            (string) ($connection['prefix'] ?? ''),
+            Value::string($config->get('app.url', '')),
+            Value::string($connection['database'] ?? ''),
+            Value::string($connection['prefix'] ?? ''),
         ])), 0, 12);
     }
 }

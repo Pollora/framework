@@ -13,6 +13,7 @@ trait HasPluginSupport
 {
     use ResolvesSourceDirectory;
 
+    /** @var non-empty-string */
     const PLUGIN_OPTION = 'plugin';
 
     /**

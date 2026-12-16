@@ -13,6 +13,7 @@ use Pollora\Hook\Async\Async;
 use Pollora\Hook\Async\Exceptions\DriverUnavailable;
 use Pollora\Hook\Async\QueuedHandler;
 use Pollora\Hook\Infrastructure\Services\AsyncInspector;
+use Pollora\Support\Domain\Value;
 
 /**
  * Asynchronous actions reach a driver, and something runs what they queue.
@@ -100,7 +101,7 @@ final readonly class AsyncActionsCheck implements CheckInterface
 
         $warnings = [...$warnings, ...$this->connectionProblems(), ...$this->unprocessed(array_values(array_unique($used)))];
 
-        $lines = static fn (array $problems): array => array_values(array_map(static fn (array $problem): string => $problem[0], $problems));
+        $lines = static fn (array $problems): array => array_values(array_map(static fn (mixed $problem): string => Value::string(Value::array($problem)[0] ?? ''), $problems));
 
         if ($errors !== []) {
             return CheckResult::error(sprintf('%d asynchronous action problem(s) that change how handlers run.', count($errors)), [...$lines($errors), ...$lines($warnings)], $errors[0][1]);
@@ -161,6 +162,7 @@ final readonly class AsyncActionsCheck implements CheckInterface
             return [];
         }
 
+        $connection = Value::string($connection);
         $driver = $this->config->get(sprintf('queue.connections.%s.driver', $connection));
 
         if (! is_string($driver)) {
@@ -206,7 +208,7 @@ final readonly class AsyncActionsCheck implements CheckInterface
         }
 
         if (in_array('queue', $drivers, true)) {
-            $connection = (string) ($this->config->get('hooks.async.queue.connection') ?? $this->config->get('queue.default'));
+            $connection = Value::string($this->config->get('hooks.async.queue.connection') ?? $this->config->get('queue.default'));
             $waiting = $this->inspector->waitingJobs($connection, self::QUEUE_GRACE);
 
             if ($waiting !== null && $waiting['count'] > 0) {

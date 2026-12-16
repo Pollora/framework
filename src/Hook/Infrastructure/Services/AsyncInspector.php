@@ -11,6 +11,7 @@ use Pollora\Hook\Async\AsyncPayload;
 use Pollora\Hook\Async\PayloadStore;
 use Pollora\Hook\Async\QueuedHandler;
 use Pollora\Hook\Async\UniqueLock;
+use Pollora\Support\Domain\Value;
 
 /**
  * Reads what asynchronous actions leave behind: the registrations, the
@@ -43,8 +44,10 @@ class AsyncInspector
         foreach ((array) $wp_filter as $hook) {
             foreach (is_object($hook) && isset($hook->callbacks) ? (array) $hook->callbacks : [] as $callbacks) {
                 foreach ((array) $callbacks as $callback) {
-                    if (($callback['function'] ?? null) instanceof QueuedHandler) {
-                        $registrations[] = $callback['function'];
+                    $function = Value::array($callback)['function'] ?? null;
+
+                    if ($function instanceof QueuedHandler) {
+                        $registrations[] = $function;
                     }
                 }
             }
@@ -143,14 +146,14 @@ class AsyncInspector
             return null;
         }
 
-        $jobs = $this->databases->connection($settings['connection'] ?? null)
-            ->table($settings['table'] ?? 'jobs')
+        $jobs = $this->databases->connection(Value::nullableString($settings['connection'] ?? null))
+            ->table(Value::string($settings['table'] ?? 'jobs', 'jobs'))
             ->whereNull('reserved_at')
             ->where('available_at', '<', time() - $seconds);
 
         $count = (clone $jobs)->count();
 
-        return ['count' => $count, 'oldest' => $count > 0 ? (int) $jobs->min('available_at') : null];
+        return ['count' => $count, 'oldest' => $count > 0 ? Value::int($jobs->min('available_at')) : null];
     }
 
     /**
@@ -174,7 +177,8 @@ class AsyncInspector
 
         $options = [];
         foreach ((array) $rows as $row) {
-            $options[(string) $row['option_name']] = (string) $row['option_value'];
+            $row = Value::array($row);
+            $options[Value::string($row['option_name'] ?? '')] = Value::string($row['option_value'] ?? '');
         }
 
         return $options;

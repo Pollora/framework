@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Pollora\Schedule\Infrastructure\Services;
 
+use Pollora\Support\Domain\Value;
+
 /**
  * Events of the "laravel" driver that failed for good, kept for a week so
  * pollora:doctor can say so: the job is in failed_jobs, but a single event is
@@ -37,7 +39,7 @@ final class ScheduleFailures
 
         foreach (is_array($stored) ? $stored : [] as $failure) {
             if (is_array($failure) && is_string($failure['hook'] ?? null) && is_int($failure['time'] ?? null) && $failure['time'] > time() - self::WEEK) {
-                $recent[] = ['hook' => $failure['hook'], 'time' => $failure['time'], 'message' => (string) ($failure['message'] ?? '')];
+                $recent[] = ['hook' => $failure['hook'], 'time' => $failure['time'], 'message' => Value::string($failure['message'] ?? '')];
             }
         }
 

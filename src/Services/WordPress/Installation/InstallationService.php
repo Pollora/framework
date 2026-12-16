@@ -6,6 +6,7 @@ namespace Pollora\Services\WordPress\Installation;
 
 use DB;
 use Pollora\Services\WordPress\Installation\DTO\InstallationConfig;
+use Pollora\Support\Domain\Value;
 
 use function Laravel\Prompts\info;
 use function Laravel\Prompts\spin;
@@ -76,7 +77,7 @@ class InstallationService
         );
 
         if (is_wp_error($result)) {
-            throw new WordPressInstallationException($result->get_error_message());
+            throw new WordPressInstallationException(Value::string($result->get_error_message()));
         }
 
         $this->configureInstallation($config);
@@ -106,6 +107,7 @@ class InstallationService
             remove_all_filters('pre_option_permalink_structure');
 
             // Reinitialize WP_Rewrite with the correct permalink structure
+            /** @var \WP_Rewrite $wp_rewrite */
             global $wp_rewrite;
             $wp_rewrite->init();
 

@@ -15,6 +15,7 @@ use Pollora\Hook\Infrastructure\Async\EloquentModelReference;
 use Pollora\Hook\Infrastructure\Async\QueueDriver;
 use Pollora\Hook\Infrastructure\Checks\AsyncActionsCheck;
 use Pollora\Hook\UI\Console\AsyncListCommand;
+use Pollora\Support\Domain\Value;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -65,8 +66,8 @@ class AsyncServiceProvider extends ServiceProvider
         Async::setDefaultDriver(is_string($default) && $default !== '' && $default !== 'auto' ? $default : null);
 
         Async::setDefaults(
-            tries: (int) $config->get('hooks.async.tries', 1),
-            backoff: array_values(array_map(intval(...), (array) $config->get('hooks.async.backoff', [10, 60, 300]))),
+            tries: Value::int($config->get('hooks.async.tries', 1), 1),
+            backoff: array_values(array_map(Value::int(...), (array) $config->get('hooks.async.backoff', [10, 60, 300]))),
             asUser: (bool) $config->get('hooks.async.as_user', false),
         );
 

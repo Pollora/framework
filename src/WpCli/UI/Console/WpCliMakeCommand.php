@@ -9,6 +9,7 @@ use Illuminate\Console\Attributes\Description;
 use Illuminate\Support\Str;
 use Pollora\Console\AbstractGeneratorCommand;
 use Pollora\Console\Exceptions\StubNotReadableException;
+use Pollora\Support\Domain\Value;
 use Symfony\Component\Console\Input\InputOption;
 
 /**
@@ -101,7 +102,7 @@ class WpCliMakeCommand extends AbstractGeneratorCommand
      */
     protected function makeReplacements(string $stub): string
     {
-        $description = $this->getDefaultOption('description');
+        $description = Value::string($this->getDefaultOption('description'));
 
         return str_replace(
             ['{{ attribute }}', '{{ description }}'],
@@ -176,7 +177,7 @@ class WpCliMakeCommand extends AbstractGeneratorCommand
     {
         // Validate command name format
         $commandName = $this->getDefaultOption('command');
-        if (! preg_match('/^[a-z0-9-]+$/D', (string) $commandName)) {
+        if (! preg_match('/^[a-z0-9-]+$/D', Value::string($commandName))) {
             $this->components->error('Command name must only contain lowercase letters, numbers, and hyphens.');
 
             return false;

@@ -53,7 +53,9 @@ final readonly class LaravelDiscoveryCacheManagerFactory
         }
 
         try {
-            return $this->container->make($driverClass);
+            $driver = $this->container->make($driverClass);
+
+            return $driver instanceof DiscoverCacheDriver ? $driver : new LaravelDiscoverCacheDriver(prefix: 'pollora', store: $store);
         } catch (\Throwable) {
             return new LaravelDiscoverCacheDriver(prefix: 'pollora', store: $store);
         }

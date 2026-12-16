@@ -19,6 +19,7 @@ use Pollora\Discovery\Domain\Services\IsDiscovery;
 use Pollora\Entity\Adapter\Out\WordPress\PostTypeRegistryAdapter;
 use Pollora\Entity\Domain\Model\PostType as EntityPostType;
 use Pollora\PostType\Domain\Contracts\PostTypeServiceInterface;
+use Pollora\Support\Domain\Value;
 use Pollora\Translation\Infrastructure\Adapters\TranslatingEntityRegistry;
 use Psr\Log\LoggerInterface;
 use ReflectionClass;
@@ -130,16 +131,16 @@ final class PostTypeDiscovery implements ConfigurableDiscoveryInterface, Discove
     public function apply(): void
     {
         foreach ($this->getItems() as $discoveredItem) {
-            [
-                'class' => $className,
-                'attribute' => $postTypeAttribute,
-                'structure' => $structure
-            ] = $discoveredItem;
+            if (! is_array($discoveredItem) || ! is_string($discoveredItem['class'] ?? null)) {
+                continue;
+            }
+
+            $className = $discoveredItem['class'];
 
             try {
                 // Process the complete post type configuration
                 $reflectionCache = $discoveredItem['reflection_cache'] ?? null;
-                $this->processPostType($className, $reflectionCache);
+                $this->processPostType($className, $reflectionCache instanceof ReflectionCacheInterface ? $reflectionCache : null);
             } catch (\Throwable $e) {
                 // Log the error but continue with other post types
                 $this->logger?->error(sprintf('Failed to register PostType from class %s', $className), ['exception' => $e]);
@@ -381,7 +382,7 @@ final class PostTypeDiscovery implements ConfigurableDiscoveryInterface, Discove
                     $additionalArgs = $instance->withArgs();
 
                     if (is_array($additionalArgs) && $additionalArgs !== []) {
-                        $config->mergeArgs($additionalArgs);
+                        $config->mergeArgs(Value::map($additionalArgs));
                     }
                 }
             }

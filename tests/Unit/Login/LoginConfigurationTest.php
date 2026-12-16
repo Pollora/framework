@@ -96,4 +96,10 @@ describe('LoginConfiguration', function (): void {
             ->toBe(['primary' => ['brand']])
             ->and(LoginConfiguration::fromArray(['tokens' => 'nope'])->tokens)->toBe([]);
     });
+
+    it('keeps the tokens that are a text or a list of texts, and drops the others', function (): void {
+        $tokens = LoginConfiguration::fromArray(['tokens' => ['text' => 'brand', 'list' => ['a', 1, 'b'], 'number' => 5]])->tokens;
+
+        expect($tokens)->toBe(['text' => 'brand', 'list' => ['a', 'b']]);
+    });
 });

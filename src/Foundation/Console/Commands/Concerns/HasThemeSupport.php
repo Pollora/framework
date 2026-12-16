@@ -6,6 +6,7 @@ namespace Pollora\Foundation\Console\Commands\Concerns;
 
 use InvalidArgumentException;
 use Pollora\Console\Support\ConsoleInput;
+use Pollora\Support\Domain\Value;
 use Pollora\Theme\Domain\Contracts\ThemeRegistrarInterface;
 use Symfony\Component\Console\Input\InputOption;
 
@@ -13,6 +14,7 @@ trait HasThemeSupport
 {
     use ResolvesSourceDirectory;
 
+    /** @var non-empty-string */
     const THEME_OPTION = 'theme';
 
     private ?ThemeRegistrarInterface $registrar = null;
@@ -82,7 +84,7 @@ trait HasThemeSupport
         // Default themes path, can be overridden
         $themesPath = config('theme.path', base_path('themes'));
 
-        return rtrim((string) $themesPath, '/').'/'.$themeName;
+        return rtrim(Value::string($themesPath), '/').'/'.$themeName;
     }
 
     /**

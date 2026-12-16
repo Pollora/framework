@@ -27,6 +27,7 @@ use Pollora\Meta\Infrastructure\Adapters\WordPressRestMetaValidation;
 use Pollora\Meta\Infrastructure\Laravel\Console\MetaAuditCommand;
 use Pollora\Meta\Infrastructure\Laravel\Console\MetaListCommand;
 use Pollora\Meta\Infrastructure\Services\MetaDiscovery;
+use Pollora\Support\Domain\Value;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -91,7 +92,7 @@ class MetaServiceProvider extends ServiceProvider
 
         $this->app->make(Filter::class)->add(
             'rest_request_before_callbacks',
-            fn (mixed $response, array $handler, \WP_REST_Request $request): mixed => $this->app->make(WordPressRestMetaValidation::class)->validate($response, $handler, $request),
+            fn (mixed $response, array $handler, \WP_REST_Request $request): mixed => $this->app->make(WordPressRestMetaValidation::class)->validate($response, Value::map($handler), $request),
             10,
             3
         );

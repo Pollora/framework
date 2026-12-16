@@ -1,0 +1,45 @@
+<?php
+
+declare(strict_types=1);
+
+namespace {{ namespace }};
+
+use Pollora\Abilities\Domain\Contracts\AbilityHandler;
+use Pollora\Abilities\Domain\Model\Behaviour;
+use Pollora\Abilities\Domain\Model\Input;
+use Pollora\Abilities\Domain\Schema\SchemaBuilder;
+use Pollora\Attributes\Ability;
+
+#[Ability(
+    name: {{ name }},
+    description: {{ description }},
+    category: {{ category }},
+    label: {{ label }},
+    behaviour: Behaviour::{{ behaviour }},
+)]
+final class {{ class }} implements AbilityHandler
+{
+    /**
+     * The input the ability accepts.
+     */
+    public function schema(SchemaBuilder $schema): void
+    {
+        // $schema->string('title', 'Title of the post.', required: true);
+    }
+
+    /**
+     * Who may run the ability.
+     */
+    public function authorize(Input $input): mixed
+    {
+        return current_user_can('manage_options');
+    }
+
+    /**
+     * What the ability does.
+     */
+    public function handle(Input $input): mixed
+    {
+        return [];
+    }
+}

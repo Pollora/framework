@@ -75,6 +75,26 @@ describe('ViteManager with several containers', function (): void {
         ]);
     });
 
+    it('leaves out an entry point the manifest describes without a file', function (): void {
+        file_put_contents(public_path($this->buildRoot.'/plugin/manifest.json'), json_encode([
+            'resources/assets/broken.js' => ['css' => ['assets/broken.css']],
+            'resources/assets/admin.js' => ['file' => 'assets/admin-123.js'],
+        ]));
+
+        $vite = (clone Vite::getFacadeRoot())->useBuildDirectory($this->buildRoot.'/plugin');
+        new ViteManager(new AssetContainer('theme', [
+            'hot_file' => $this->hotFile,
+            'build_directory' => $this->buildRoot.'/theme',
+            'manifest_path' => 'manifest.json',
+            'base_path' => 'resources/assets/',
+        ]));
+
+        expect($vite->getAssetUrls(['resources/assets/broken.js', 'resources/assets/admin.js']))->toBe([
+            'js' => [asset($this->buildRoot.'/plugin/assets/admin-123.js')],
+            'css' => [],
+        ]);
+    });
+
     it('renders the Vite client of its own dev server', function (): void {
         $theme = new ViteManager(new AssetContainer('theme', [
             'hot_file' => $this->hotFile,

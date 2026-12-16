@@ -179,6 +179,13 @@ describe('collections', function (): void {
             ->and($repository->collect()->active()->keys()->all())->toBe(['alpha'])
             ->and($repository->toCollection())->toBeInstanceOf(LaravelCollectionAdapter::class);
     });
+
+    it('lists the same plugins without a Laravel collection', function (): void {
+        $repository = pluginRepositoryOn($this->root, ['Alpha']);
+
+        expect($repository->pluginList()->all())->toBe($repository->all())
+            ->and(array_keys($repository->pluginList()->active()->all()))->toBe(['alpha']);
+    });
 });
 
 describe('filters', function (): void {

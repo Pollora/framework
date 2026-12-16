@@ -74,7 +74,11 @@ final class ServiceProviderDiscovery implements DiscoveryInterface
     public function apply(): void
     {
         foreach ($this->getItems() as $discoveredItem) {
-            ['class' => $className] = $discoveredItem;
+            if (! is_array($discoveredItem) || ! is_string($discoveredItem['class'] ?? null)) {
+                continue;
+            }
+
+            $className = $discoveredItem['class'];
 
             try {
                 $this->registerServiceProvider($className);

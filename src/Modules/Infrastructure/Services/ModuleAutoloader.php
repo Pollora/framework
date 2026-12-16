@@ -150,7 +150,10 @@ class ModuleAutoloader
             $this->app->instance(self::CLASS_LOADER, new ClassLoader);
         }
 
-        return $this->app->make(self::CLASS_LOADER);
+        /** @var ClassLoader $loader The loader this method bound */
+        $loader = $this->app->make(self::CLASS_LOADER);
+
+        return $loader;
     }
 
     /**

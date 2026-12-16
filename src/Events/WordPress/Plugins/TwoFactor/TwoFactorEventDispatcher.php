@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Pollora\Events\WordPress\Plugins\TwoFactor;
 
 use Pollora\Events\WordPress\AbstractEventDispatcher;
+use Pollora\Support\Domain\Value;
 use WP_Error;
 use WP_User;
 
@@ -46,7 +47,7 @@ class TwoFactorEventDispatcher extends AbstractEventDispatcher
      */
     public function handleTwoFactorUserAuthenticated(WP_User $user, ?object $provider = null): void
     {
-        $providerKey = $provider !== null && method_exists($provider, 'get_key') ? (string) $provider->get_key() : 'unknown';
+        $providerKey = $provider !== null && method_exists($provider, 'get_key') ? Value::string($provider->get_key(), 'unknown') : 'unknown';
 
         $this->dispatch(TwoFactorAuthenticated::class, [$user, $providerKey]);
     }
@@ -162,8 +163,8 @@ class TwoFactorEventDispatcher extends AbstractEventDispatcher
         }
 
         if ($action === 'providers') {
-            $oldProviders = (array) $oldValue;
-            $newProviders = (array) $newValue;
+            $oldProviders = Value::stringList((array) $oldValue);
+            $newProviders = Value::stringList((array) $newValue);
 
             $enabledProviders = array_diff($newProviders, $oldProviders);
             $disabledProviders = array_diff($oldProviders, $newProviders);

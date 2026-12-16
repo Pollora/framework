@@ -12,10 +12,13 @@ use Pollora\Collection\Domain\Contracts\CollectionInterface;
 use Pollora\Modules\Domain\Contracts\ModuleRepositoryInterface;
 use Pollora\Modules\Infrastructure\Services\ModuleAssetManager;
 use Pollora\Theme\Application\Services\ThemeManager;
+use Pollora\Theme\Domain\Contracts\ThemeAssetSetupInterface;
 use Pollora\Theme\Domain\Contracts\ThemeRegistrarInterface;
 use Pollora\Theme\Domain\Exceptions\ThemeException;
 use Pollora\Theme\Domain\Models\ThemeMetadata;
 use Pollora\Theme\Domain\Models\ThemeModule;
+use Pollora\Theme\Infrastructure\Services\ModuleThemeAssetSetup;
+use Psr\Log\LoggerInterface;
 
 function managerThemesRoot(): string
 {
@@ -64,6 +67,15 @@ afterEach(function (): void {
     Container::setInstance($this->previousContainer);
 });
 
+// Bare containers bind no port: keep the report of the unbound ones out of the test output
+beforeEach(function (): void {
+    $this->errorLog = ini_set('error_log', '/dev/null');
+});
+
+afterEach(function (): void {
+    ini_set('error_log', (string) $this->errorLog);
+});
+
 function managerMake(string $root, ?Container $app = null, ?Loader $loader = null, ?ModuleRepositoryInterface $repo = null, ?ThemeRegistrarInterface $registrar = null, bool $console = false): ThemeManager
 {
     $app ??= new ManagerTestContainer;
@@ -75,6 +87,33 @@ function managerMake(string $root, ?Container $app = null, ?Loader $loader = nul
 }
 
 describe('ThemeManager loading', function (): void {
+    it('reports the unbound view path port and still adds the theme views', function (): void {
+        $root = managerThemesRoot();
+        mkdir($root.'/solo');
+        file_put_contents($root.'/solo/theme.json', '{}');
+        $finder = Mockery::mock(ViewFinderInterface::class);
+        $finder->shouldReceive('addLocation')->once()->with($root.'/solo/resources/views');
+        $logger = Mockery::mock(LoggerInterface::class);
+        $logger->shouldReceive('error')->once()->with('Theme solo: '.ThemeAssetSetupInterface::class.' is not bound, so its views were added without priority over the other view paths. Register ThemeServiceProvider or bind the port.');
+        $app = new ManagerTestContainer;
+        $app->instance(LoggerInterface::class, $logger);
+        $app->instance('view', new class($finder)
+        {
+            public function __construct(private $finder) {}
+
+            public function getFinder()
+            {
+                return $this->finder;
+            }
+        });
+
+        try {
+            managerMake($root, $app)->load('solo');
+        } finally {
+            managerRemove($root);
+        }
+    });
+
     it('walks up the parent chain and registers every theme view path', function (): void {
         $root = managerThemesRoot();
         mkdir($root.'/child');
@@ -118,7 +157,7 @@ describe('ThemeManager loading', function (): void {
         $assets = Mockery::mock(ModuleAssetManager::class);
         $assets->shouldReceive('registerModuleViewPaths')->once()->with($root.'/solo', 'theme', 'solo');
         $app = new ManagerTestContainer;
-        $app->instance(ModuleAssetManager::class, $assets);
+        $app->instance(ThemeAssetSetupInterface::class, new ModuleThemeAssetSetup($assets));
 
         try {
             managerMake($root, $app)->load('solo');
@@ -142,7 +181,7 @@ describe('ThemeManager loading', function (): void {
         $assets = Mockery::mock(ModuleAssetManager::class);
         $assets->shouldReceive('registerModuleViewPaths')->once();
         $app = new ManagerTestContainer;
-        $app->instance(ModuleAssetManager::class, $assets);
+        $app->instance(ThemeAssetSetupInterface::class, new ModuleThemeAssetSetup($assets));
 
         try {
             $manager = managerMake($root, $app, null, null, null, true);

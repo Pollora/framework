@@ -6,6 +6,7 @@ namespace Pollora\Models;
 
 use Illuminate\Support\Arr;
 use Pollora\Colt\Model\Collection\MetaCollection;
+use Pollora\Support\Domain\Value;
 
 /**
  * Class Attachment
@@ -80,7 +81,7 @@ class Attachment extends \Pollora\Colt\Model\Attachment
     {
         $basePath = $this->getUploadPath($type);
 
-        return $basePath.DIRECTORY_SEPARATOR.$this->getMetaValue('_wp_attached_file');
+        return $basePath.DIRECTORY_SEPARATOR.Value::string($this->getMetaValue('_wp_attached_file'));
     }
 
     /**
@@ -90,7 +91,9 @@ class Attachment extends \Pollora\Colt\Model\Attachment
     {
         $metadata = $this->getAttachmentMetadata();
 
-        return $metadata['width'] ?? null;
+        $width = $metadata['width'] ?? null;
+
+        return is_numeric($width) ? (int) $width : null;
     }
 
     /**
@@ -100,7 +103,9 @@ class Attachment extends \Pollora\Colt\Model\Attachment
     {
         $metadata = $this->getAttachmentMetadata();
 
-        return $metadata['height'] ?? null;
+        $height = $metadata['height'] ?? null;
+
+        return is_numeric($height) ? (int) $height : null;
     }
 
     /**
@@ -121,7 +126,7 @@ class Attachment extends \Pollora\Colt\Model\Attachment
             return [];
         }
 
-        return $unserialized;
+        return Value::map($unserialized);
     }
 
     /**
@@ -133,7 +138,7 @@ class Attachment extends \Pollora\Colt\Model\Attachment
     {
         $metadata = $this->getAttachmentMetadata();
 
-        return Arr::get($metadata, 'sizes', []);
+        return Value::array(Arr::get($metadata, 'sizes', []));
     }
 
     /**
@@ -166,7 +171,7 @@ class Attachment extends \Pollora\Colt\Model\Attachment
         $relativeFilePath = $this->getFilePath();
         $dirName = dirname((string) $relativeFilePath);
 
-        return $dirName.'/'.$sizes[$size]['file'];
+        return $dirName.'/'.Value::string(Value::map($sizes[$size])['file'] ?? '');
     }
 
     protected function getUploadPath(string $type = 'basedir'): string

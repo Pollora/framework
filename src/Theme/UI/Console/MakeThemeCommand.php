@@ -692,7 +692,7 @@ class MakeThemeCommand extends BaseThemeCommand implements PromptsForMissingInpu
                         return 'Repository is required';
                     }
 
-                    if (! str_contains($value, '/')) {
+                    if (! str_contains(Value::string($value), '/')) {
                         return 'Repository must be in owner/repo format';
                     }
 

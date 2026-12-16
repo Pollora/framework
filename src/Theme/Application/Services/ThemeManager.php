@@ -12,13 +12,14 @@ use Pollora\Application\Application\Services\ConsoleDetectionService;
 use Pollora\Collection\Domain\Contracts\CollectionInterface;
 use Pollora\Foundation\Support\IncludesFiles;
 use Pollora\Modules\Domain\Contracts\ModuleRepositoryInterface;
-use Pollora\Modules\Infrastructure\Services\ModuleAssetManager;
 use Pollora\Support\Domain\Value;
+use Pollora\Theme\Domain\Contracts\ThemeAssetSetupInterface;
 use Pollora\Theme\Domain\Contracts\ThemeModuleInterface;
 use Pollora\Theme\Domain\Contracts\ThemeRegistrarInterface;
 use Pollora\Theme\Domain\Contracts\ThemeService;
 use Pollora\Theme\Domain\Exceptions\ThemeException;
 use Pollora\Theme\Domain\Models\ThemeMetadata;
+use Psr\Log\LoggerInterface;
 
 /**
  * Theme management service implementation.
@@ -57,7 +58,7 @@ class ThemeManager implements ThemeService
     /**
      * Collection of parent themes in the hierarchy.
      *
-     * @var array<ThemeMetadata>
+     * @var array<int, ThemeMetadata>
      */
     protected array $parentThemes = [];
 
@@ -160,20 +161,30 @@ class ThemeManager implements ThemeService
     protected function registerThemeDirectories(ThemeMetadata $theme): void
     {
         // Use the mutualized module asset manager for view registration
-        if ($this->app->bound(ModuleAssetManager::class)) {
-            $moduleAssetManager = $this->app->make(ModuleAssetManager::class);
-            $moduleAssetManager->registerModuleViewPaths(
-                $theme->getBasePath(),
-                'theme',
-                $theme->getName()
-            );
+        if ($this->app->bound(ThemeAssetSetupInterface::class)) {
+            $this->app->make(ThemeAssetSetupInterface::class)->registerViewPaths($theme->getName(), $theme->getBasePath());
         } else {
+            $this->reportUnboundViewPathPort($theme);
+
             // Fallback: resolve the finder from the view factory at call time
             // to ensure we get the same instance Laravel uses (not the one
             // captured at construction time, which may be a different instance)
             $finder = $this->app->make('view')->getFinder();
             $finder->addLocation($theme->getViewPath());
         }
+    }
+
+    private function reportUnboundViewPathPort(ThemeMetadata $theme): void
+    {
+        $message = sprintf('Theme %s: %s is not bound, so its views were added without priority over the other view paths. Register ThemeServiceProvider or bind the port.', $theme->getName(), ThemeAssetSetupInterface::class);
+
+        if ($this->app->bound(LoggerInterface::class)) {
+            $this->app->make(LoggerInterface::class)->error($message);
+
+            return;
+        }
+
+        error_log($message);
     }
 
     /**

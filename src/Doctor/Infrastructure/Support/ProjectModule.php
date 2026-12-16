@@ -62,6 +62,10 @@ final readonly class ProjectModule
         $files = [];
 
         foreach ($iterator as $file) {
+            if (! $file instanceof \SplFileInfo) {
+                continue;
+            }
+
             if (in_array(strtolower($file->getExtension()), $extensions, true)) {
                 $files[] = substr($file->getPathname(), strlen($this->root) + 1);
             }

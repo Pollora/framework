@@ -23,6 +23,14 @@ class WordPressPatternCategoryRegistrar implements PatternCategoryRegistrarInter
             return;
         }
 
-        \register_block_pattern_category($slug, $attributes);
+        $properties = [];
+
+        foreach (['label', 'description'] as $key) {
+            if (is_string($attributes[$key] ?? null)) {
+                $properties[$key] = $attributes[$key];
+            }
+        }
+
+        \register_block_pattern_category($slug, $properties);
     }
 }

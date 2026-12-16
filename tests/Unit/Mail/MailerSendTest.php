@@ -63,6 +63,18 @@ describe('Mailer::send', function (): void {
             ->and($this->email->getTo()[0]->getAddress())->toBe('other@example.test');
     });
 
+    it('keeps what was asked when a wp_mail filter answers a field with the wrong type', function (): void {
+        $this->filter->shouldReceive('apply')->with('wp_mail', Mockery::type('array'))->andReturn([
+            'to' => 42, 'subject' => ['x'], 'message' => null,
+        ]);
+
+        $this->mailer->send('jane@example.test', 'Welcome', '<p>Hi</p>');
+
+        expect($this->sentHtml)->toBe('<p>Hi</p>')
+            ->and($this->email->getSubject())->toBe('Welcome')
+            ->and($this->email->getTo()[0]->getAddress())->toBe('jane@example.test');
+    });
+
     it('applies the cc, bcc, from and reply-to headers and keeps any other as a text header', function (): void {
         $this->mailer->send(
             ['one@example.test', 'two@example.test'],

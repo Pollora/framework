@@ -10,6 +10,7 @@ use Pollora\Login\Domain\Models\LoginConfiguration;
 use Pollora\Login\Domain\Models\LoginPalette;
 use Pollora\Login\Domain\Models\LoginStylesheet;
 use Pollora\Login\Domain\Models\ResolvedLogo;
+use Pollora\Support\Domain\Value;
 
 /**
  * Dresses wp-login.php, and the screens that share it, in the theme's design.
@@ -146,7 +147,7 @@ final class LoginScreen
         $values = $this->filter->apply('pollora/login/palette', $palette->values());
 
         if (is_array($values)) {
-            $palette = LoginPalette::fromValues(array_filter($values, is_string(...)));
+            $palette = LoginPalette::fromValues(Value::stringMap($values));
         }
 
         $logo = $this->filter->apply('pollora/login/logo', $this->logo());

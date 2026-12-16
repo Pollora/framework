@@ -15,7 +15,12 @@ use Pollora\Hook\Domain\Contract\Filter;
 use Pollora\Modules\Application\Services\ModuleVersions;
 use Pollora\Modules\Application\UseCases\ApplyModulesUseCase;
 use Pollora\Modules\Application\UseCases\DiscoverModulesUseCase;
+use Pollora\Modules\Domain\Contracts\ModuleActivationInterface;
+use Pollora\Modules\Domain\Contracts\ModuleAssetManagerInterface;
+use Pollora\Modules\Domain\Contracts\ModuleConfigurationLoaderInterface;
 use Pollora\Modules\Domain\Contracts\ModuleDiscoveryOrchestratorInterface;
+use Pollora\Modules\Domain\Contracts\ModuleRouteLoaderInterface;
+use Pollora\Modules\Infrastructure\Activation\ActivatorModuleActivation;
 use Pollora\Modules\Infrastructure\Checks\ModuleActivationCheck;
 use Pollora\Modules\Infrastructure\Services\LaravelModuleAssets;
 use Pollora\Modules\Infrastructure\Services\LeanModuleMake;
@@ -32,6 +37,7 @@ use Pollora\Modules\UI\Console\ModuleFrontendCommand;
 use Pollora\Modules\UI\Console\ModuleOutdatedCommand;
 use Pollora\Modules\UI\Http\ModulesAdminPage;
 use Pollora\Modules\UI\Http\ModuleVersionsHealthCheck;
+use Pollora\Support\Domain\Value;
 use Pollora\VersionCheck\Domain\Contracts\VersionSourceResolver;
 use Pollora\VersionCheck\Infrastructure\Sources\HttpGet;
 use Pollora\VersionCheck\Infrastructure\Sources\VersionSources;
@@ -67,7 +73,7 @@ class ModuleServiceProvider extends ServiceProvider
         $this->app->singleton(VersionSources::class, fn (Container $app): VersionSources => new VersionSources(
             $app->make(HttpGet::class),
             base_path('composer.json'),
-            $app->make('config')->get('modules.versions.github_token'),
+            Value::nullableString($app->make('config')->get('modules.versions.github_token')),
         ));
 
         $this->app->bind(VersionSourceResolver::class, VersionSources::class);
@@ -117,10 +123,10 @@ class ModuleServiceProvider extends ServiceProvider
         $action->add('admin_menu', fn () => $this->app->make(ModulesAdminPage::class)->addMenuPage());
         $action->add('load-plugins_page_'.ModulesAdminPage::SLUG, fn () => $this->app->make(ModulesAdminPage::class)->handleRequest());
 
-        $filter->add('views_plugins', fn (array $views): array => $this->app->make(ModulesAdminPage::class)->addView($views));
+        $filter->add('views_plugins', fn (array $views): array => $this->app->make(ModulesAdminPage::class)->addView(Value::stringMap($views)));
 
         // Versions of the modules installed by Composer: fetched once a day, never on a front-end request
-        $filter->add('site_status_tests', fn (array $tests): array => $this->app->make(ModuleVersionsHealthCheck::class)->addTests($tests));
+        $filter->add('site_status_tests', fn (array $tests): array => $this->app->make(ModuleVersionsHealthCheck::class)->addTests(Value::map($tests)));
 
         $action->add(self::REFRESH_VERSIONS_EVENT, fn () => $this->app->make(ModuleVersions::class)->refresh());
         $action->add('admin_init', function (): void {
@@ -168,6 +174,12 @@ class ModuleServiceProvider extends ServiceProvider
 
         // Register alias for easier access
         $this->app->alias(ModuleDiscoveryOrchestrator::class, 'modules.discovery');
+
+        // Ports of the module services: resolving one resolves the concrete key, so a rebound class still wins
+        $this->app->bind(ModuleActivationInterface::class, ActivatorModuleActivation::class);
+        $this->app->bind(ModuleAssetManagerInterface::class, ModuleAssetManager::class);
+        $this->app->bind(ModuleConfigurationLoaderInterface::class, ModuleConfigurationLoader::class);
+        $this->app->bind(ModuleRouteLoaderInterface::class, ModuleRouteLoader::class);
     }
 
     /**
@@ -184,7 +196,7 @@ class ModuleServiceProvider extends ServiceProvider
             }
 
             return new DiscoverModulesUseCase(
-                $app->make(ModuleDiscoveryOrchestrator::class),
+                $app->make(ModuleDiscoveryOrchestratorInterface::class),
                 $logger
             );
         });
@@ -198,7 +210,7 @@ class ModuleServiceProvider extends ServiceProvider
             }
 
             return new ApplyModulesUseCase(
-                $app->make(ModuleDiscoveryOrchestrator::class),
+                $app->make(ModuleDiscoveryOrchestratorInterface::class),
                 $logger
             );
         });

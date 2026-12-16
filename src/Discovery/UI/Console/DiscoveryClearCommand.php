@@ -8,6 +8,7 @@ use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 use Pollora\Discovery\Application\Services\DiscoveryManager;
+use Pollora\Support\Domain\Value;
 use Spatie\StructureDiscoverer\Cache\NullDiscoverCacheDriver;
 
 /**
@@ -98,13 +99,18 @@ final class DiscoveryClearCommand extends Command
         $locations = $engine->getLocations();
         $cleared = 0;
 
-        foreach ($locations as $location) {
-            $cacheId = 'discovery_'.md5((string) $location->getPath());
+        foreach (is_iterable($locations) ? $locations : [] as $location) {
+            if (! is_object($location) || ! method_exists($location, 'getPath')) {
+                continue;
+            }
+
+            $path = Value::string($location->getPath());
+            $cacheId = 'discovery_'.md5($path);
             try {
                 $cacheDriver->forget($cacheId);
                 $cleared++;
             } catch (\Throwable) {
-                $this->line(sprintf('    <warning>Failed to clear cache for location: %s</warning>', $location->getPath()));
+                $this->line(sprintf('    <warning>Failed to clear cache for location: %s</warning>', $path));
             }
         }
 

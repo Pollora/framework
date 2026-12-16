@@ -204,6 +204,11 @@ describe('listing by state', function (): void {
             ->and($this->manager->collect()->active()->keys()->all())->toBe(['on']);
     });
 
+    it('lists every plugin without a Laravel collection', function (): void {
+        expect($this->manager->pluginList()->all())->toBe($this->manager->getAllPluginsAsArray())
+            ->and(array_keys($this->manager->pluginList()->active()->all()))->toBe(['on']);
+    });
+
     it('answers per plugin whether it is active', function (): void {
         expect($this->manager->isPluginActive('on'))->toBeTrue()
             ->and($this->manager->isPluginActive('off'))->toBeFalse()
