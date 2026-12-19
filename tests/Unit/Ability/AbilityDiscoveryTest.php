@@ -12,6 +12,7 @@ use Pollora\Abilities\Factory\AbilityFactory;
 use Pollora\Abilities\Port\Out\AbilityCategoryRegistrarPort;
 use Pollora\Abilities\Port\Out\AbilityRegistrarPort;
 use Pollora\Ability\Infrastructure\Services\AbilityDiscovery;
+use Pollora\Ability\Infrastructure\Services\AbilitySources;
 use Pollora\Attributes\Ability;
 use Pollora\Discovery\Domain\Models\DiscoveryLocation;
 use Pollora\Discovery\Infrastructure\Services\ReflectionCache;
@@ -62,7 +63,7 @@ abstract class AbilityDiscoveryAbstractFixture {}
 /**
  * @return array{0: AbilityDiscovery, 1: RegisterAbilityService, 2: object}
  */
-function abilityDiscoveryOnService(?LoggerInterface $logger = null, bool $categoryExists = false): array
+function abilityDiscoveryOnService(?LoggerInterface $logger = null, bool $categoryExists = false, ?AbilitySources $sources = null): array
 {
     $abilityRegistrar = new class implements AbilityRegistrarPort
     {
@@ -94,7 +95,7 @@ function abilityDiscoveryOnService(?LoggerInterface $logger = null, bool $catego
 
     $service = new RegisterAbilityService($abilityRegistrar, $categoryRegistrar);
 
-    return [new AbilityDiscovery(new AbilityFactory($service), $logger), $service, $categoryRegistrar];
+    return [new AbilityDiscovery(new AbilityFactory($service), $logger, $sources), $service, $categoryRegistrar];
 }
 
 function discoverAbilityClass(AbilityDiscovery $discovery, string $class): void
@@ -251,4 +252,26 @@ it('reports an ability it could not build and goes on with the others', function
     expect($logged)->toHaveCount(1)
         ->and($logged[0])->toContain('Failed to register ability from Not\\Existing\\Handler')
         ->and(array_map(fn (Pollora\Abilities\Domain\Model\Ability $ability): string => $ability->name, $service->pending()))->toBe(['fixture/read-things']);
+});
+
+it('records the class and behaviour of each ability it queues', function (): void {
+    $sources = new AbilitySources;
+    [$discovery] = abilityDiscoveryOnService(sources: $sources);
+
+    discoverAbilityClass($discovery, AbilityDiscoveryDeleterFixture::class);
+    $discovery->apply();
+
+    expect($sources->find('fixture/delete-things'))->toBe(['class' => AbilityDiscoveryDeleterFixture::class, 'behaviour' => Behaviour::Deletes])
+        ->and($sources->find('fixture/read-things'))->toBeNull();
+});
+
+it('records no source for a name already declared through the facade', function (): void {
+    $sources = new AbilitySources;
+    [$discovery, $service] = abilityDiscoveryOnService(sources: $sources);
+    (new AbilityFactory($service))->define('fixture/delete-things')->label('Mine')->description('Mine')->category('fixture-things')->using(fn (): array => []);
+
+    discoverAbilityClass($discovery, AbilityDiscoveryDeleterFixture::class);
+    $discovery->apply();
+
+    expect($sources->find('fixture/delete-things'))->toBeNull();
 });
