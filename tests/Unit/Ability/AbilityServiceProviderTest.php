@@ -3,6 +3,8 @@
 declare(strict_types=1);
 
 use Illuminate\Container\Container;
+use Illuminate\Events\Dispatcher;
+use Illuminate\Filesystem\Filesystem;
 use Illuminate\Foundation\Application;
 use Pollora\Abilities\Adapter\Out\WordPress\WordPressAbilityCategoryRegistrar;
 use Pollora\Abilities\Adapter\Out\WordPress\WordPressAbilityRegistrar;
@@ -17,6 +19,9 @@ use Pollora\Abilities\Port\Out\AbilityCategoryRegistrarPort;
 use Pollora\Abilities\Port\Out\AbilityRegistrarPort;
 use Pollora\Ability\Infrastructure\Providers\AbilityServiceProvider;
 use Pollora\Ability\Infrastructure\Services\AbilityDiscovery;
+use Pollora\Ability\Infrastructure\Services\AbilitySources;
+use Pollora\Ability\UI\Console\AbilityListCommand;
+use Pollora\Ability\UI\Console\AbilityMakeCommand;
 use Pollora\Hook\Domain\Contract\Action;
 use Pollora\Hook\Domain\Contract\HookInterface;
 
@@ -139,4 +144,15 @@ it('publishes categories and abilities each on the hook WordPress accepts them o
     $hooks['wp_abilities_api_init']();
 
     expect($publishedAbilities)->toBe(['fixture/do-things']);
+});
+
+it('registers the make and list commands in the console', function (): void {
+    $app = abilityProviderApp();
+    $app->instance('files', new Filesystem);
+
+    $console = new Illuminate\Console\Application($app, new Dispatcher($app), 'test');
+
+    expect($console->get('pollora:make:ability'))->toBeInstanceOf(AbilityMakeCommand::class)
+        ->and($console->get('pollora:abilities:list'))->toBeInstanceOf(AbilityListCommand::class)
+        ->and($app->make(AbilitySources::class))->toBe($app->make(AbilitySources::class));
 });

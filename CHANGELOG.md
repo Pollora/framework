@@ -5,7 +5,14 @@ All notable changes to the Pollora framework will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased](https://github.com/Pollora/framework/compare/v13.46.1...develop)
+## [Unreleased](https://github.com/Pollora/framework/compare/v13.47.0...develop)
+
+## [v13.47.0](https://github.com/Pollora/framework/compare/v13.46.1...v13.47.0) - 2026-12-18
+
+### Added
+
+- **`pollora:make:ability` creates an ability class and its Pest test.** The class goes to `app/Cms/Abilities`, or to a theme, plugin, module or path with `--theme`, `--plugin`, `--module` and `--path`, as with the other generators; it carries `#[Ability]` and implements `AbilityHandler`, and lets only administrators (`manage_options`) run it. `--ability`, `--label`, `--description`, `--category` and `--behaviour` fill the attribute. The test is written under the project's `tests/Feature`, where `php artisan test` finds it.
+- **`pollora:abilities:list` lists the abilities the project publishes**, declared by `#[Ability]` or the `Ability` facade: name, label, category, source class and behaviour, `--json` for scripts. The abilities of WordPress and of other plugins are left out. It needs WordPress 6.9 or later.
 
 ## [v13.46.1](https://github.com/Pollora/framework/compare/v13.46.0...v13.46.1) - 2026-12-15
 

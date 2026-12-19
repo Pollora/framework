@@ -13,6 +13,9 @@ use Pollora\Abilities\Factory\AbilityFactory;
 use Pollora\Abilities\Port\Out\AbilityCategoryRegistrarPort;
 use Pollora\Abilities\Port\Out\AbilityRegistrarPort;
 use Pollora\Ability\Infrastructure\Services\AbilityDiscovery;
+use Pollora\Ability\Infrastructure\Services\AbilitySources;
+use Pollora\Ability\UI\Console\AbilityListCommand;
+use Pollora\Ability\UI\Console\AbilityMakeCommand;
 use Pollora\Attributes\Ability;
 use Pollora\Hook\Domain\Contract\Action;
 use Psr\Log\LoggerInterface;
@@ -30,6 +33,9 @@ use Psr\Log\LoggerInterface;
  *  - {@see RegisterAbilityService} (singleton)
  *  - `wp.abilities` → {@see AbilityFactory} (singleton, used by the Ability facade)
  *  - {@see AbilityDiscovery} (singleton, picked up by the discovery engine)
+ *  - {@see AbilitySources} (singleton, the class behind each discovered ability)
+ *
+ * In the console it also registers `pollora:make:ability` and `pollora:abilities:list`.
  *
  * @see \Pollora\Support\Facades\Ability  The Laravel facade resolved via `wp.abilities`.
  * @see Ability                           The PHP attribute discovered by this provider.
@@ -53,12 +59,18 @@ class AbilityServiceProvider extends ServiceProvider
             $app->make(RegisterAbilityService::class)
         ));
 
+        $this->app->singleton(AbilitySources::class);
+
         $this->app->singleton(function (Application $app): AbilityDiscovery {
             /** @var AbilityFactory $abilities The factory bound above */
             $abilities = $app->make('wp.abilities');
 
-            return new AbilityDiscovery($abilities, $app->bound(LoggerInterface::class) ? $app->make(LoggerInterface::class) : null);
+            return new AbilityDiscovery($abilities, $app->bound(LoggerInterface::class) ? $app->make(LoggerInterface::class) : null, $app->make(AbilitySources::class));
         });
+
+        if ($this->app->runningInConsole()) {
+            $this->commands([AbilityMakeCommand::class, AbilityListCommand::class]);
+        }
     }
 
     /**
