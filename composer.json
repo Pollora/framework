@@ -120,7 +120,7 @@
     },
     "require-dev": {
         "driftingly/rector-laravel": "^2.6",
-        "laravel/pint": "^v1.32.3",
+        "laravel/pint": "^v1.33.0",
         "pestphp/pest": "^v3.8.2",
         "pestphp/pest-plugin-type-coverage": "^3.6.1",
         "phpstan/phpstan": "^2.4",
