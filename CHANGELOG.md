@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased](https://github.com/Pollora/framework/compare/v13.47.0...develop)
 
+### Changed
+
+- **Dependencies raised to the releases the project is tested with**: `pollora/abilities` ^1.2, `nwidart/laravel-modules` ^13.7, `spatie/php-structure-discoverer` ^2.5; development tools `orchestra/testbench` ^11.5.1, `laravel/pint` ^1.33, Prettier 3.10.3, Playwright 1.66.1 and `@wordpress/e2e-test-utils-playwright` 3.5.1.
+
 ## [v13.47.0](https://github.com/Pollora/framework/compare/v13.46.1...v13.47.0) - 2026-12-18
 
 ### Added
