@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **`pollora:doctor` says what is known about Laravel sessions on a network.** Tests now send requests with the Host headers of a main host, a subdomain and a mapped domain through the real session, cookie and CSRF middleware: the session cookie is host-only by default and each host keeps its own session. The `MultisiteCheck` no longer lists sessions as unverified, and warns when `SESSION_DOMAIN` is set: a site mapped to another domain cannot keep a Laravel session then (the browser rejects the cookie and forms answer 419).
 - **Dependencies raised to the releases the project is tested with**: `pollora/abilities` ^1.2, `nwidart/laravel-modules` ^13.7, `spatie/php-structure-discoverer` ^2.5; development tools `orchestra/testbench` ^11.5.1, `laravel/pint` ^1.33, Prettier 3.10.3, Playwright 1.66.1 and `@wordpress/e2e-test-utils-playwright` 3.5.1.
 
 ## [v13.47.0](https://github.com/Pollora/framework/compare/v13.46.1...v13.47.0) - 2026-12-18

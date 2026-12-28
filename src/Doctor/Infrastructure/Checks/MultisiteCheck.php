@@ -56,8 +56,12 @@ final readonly class MultisiteCheck implements CheckInterface
             "The front and the REST API of each site work; the main site's administration is /cms/wp-admin/.",
             "Laravel queries that read WordPress tables directly (the installed check, the allowed plugins of /api/ requests) always read the main site's tables, whichever site is served.",
             'The discovery cache is keyed by path, not by site: it is not verified for sites that activate different themes or plugins.',
-            'Not verified: subdomain networks, WP-CLI with --url, WooCommerce, Laravel sessions and cookies across sites.',
+            'Not verified: WP-CLI with --url, WooCommerce, a real browser across real hostnames. Laravel sessions and cookies are kept per host (a site mapped to another domain has its own session); tests cover them with several Host headers.',
         ];
+
+        if (config('wordpress.sessions', true) && is_string(config('session.domain')) && config('session.domain') !== '') {
+            $details[] = sprintf('SESSION_DOMAIN is "%s": a site mapped to another domain cannot keep a Laravel session (the browser rejects the cookie, forms answer 419). Leave SESSION_DOMAIN empty on a network with mapped domains.', config('session.domain'));
+        }
 
         $subdomains = $this->isSubdomainInstall instanceof Closure
             ? ($this->isSubdomainInstall)()
