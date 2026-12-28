@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased](https://github.com/Pollora/framework/compare/v13.49.0...develop)
 
+### Changed
+
+- **`pollora:doctor` says what is known about Laravel sessions on a network.** Tests now send requests with the Host headers of a main host, a subdomain and a mapped domain through the real session, cookie and CSRF middleware: the session cookie is host-only by default and each host keeps its own session. The `MultisiteCheck` no longer lists sessions as unverified, and warns when `SESSION_DOMAIN` is set: a site mapped to another domain cannot keep a Laravel session then (the browser rejects the cookie and forms answer 419).
+
 ## [v13.49.0](https://github.com/Pollora/framework/compare/v13.46.1...v13.49.0) - 2026-12-28
 
 ### Added
