@@ -207,7 +207,7 @@ When answering questions about framework features, consult the online documentat
 
 ## Versioning & Changelog
 
-- The project uses [Semantic Versioning](https://semver.org/) aligned with Laravel major versions (Pollora 13.x targets Laravel 13.x)
+- The project uses [Semantic Versioning](https://semver.org/) aligned with Laravel: the major version is Laravel's, and a release is numbered after the Laravel minor it requires (Pollora 13.49 requires Laravel 13.49), so minors Laravel shipped in between may never be released
 - **CHANGELOG.md** must be updated when tagging a new version: move `[Unreleased]` items into the new version section with the release date
 - Breaking changes must be documented with `**BREAKING**:` prefix in the changelog
 - The **documentation submodule** (`documentation/`) must also be updated when public-facing behavior changes (commands, directives, configuration)
