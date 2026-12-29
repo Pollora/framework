@@ -6,6 +6,7 @@ namespace Pollora\Foundation\Console\Commands\Concerns;
 
 use Illuminate\Container\Container;
 use Illuminate\Support\Str;
+use Nwidart\Modules\Contracts\RepositoryInterface;
 use Pollora\Console\Support\ConsoleInput;
 use Pollora\Support\Domain\Value;
 use Symfony\Component\Console\Input\InputOption;
@@ -101,6 +102,7 @@ trait HasModuleSupport
         }
 
         try {
+            /** @var RepositoryInterface $modules */
             $modules = $container->make('modules');
 
             return $modules->find($moduleName) ?? $modules->find(Str::studly($moduleName));

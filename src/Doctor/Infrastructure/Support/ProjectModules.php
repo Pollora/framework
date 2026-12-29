@@ -6,6 +6,7 @@ namespace Pollora\Doctor\Infrastructure\Support;
 
 use Illuminate\Contracts\Container\Container;
 use Illuminate\Support\Str;
+use Nwidart\Modules\Contracts\RepositoryInterface;
 use Pollora\Asset\Application\Services\AssetManager;
 use Pollora\Modules\Infrastructure\Services\ModuleAssetManager;
 use Pollora\Plugin\Application\Services\PluginRegistrar;
@@ -76,7 +77,10 @@ class ProjectModules
         $modules = [];
 
         try {
-            foreach ($this->app->make('modules')->allEnabled() as $module) {
+            /** @var RepositoryInterface $repository */
+            $repository = $this->app->make('modules');
+
+            foreach ($repository->allEnabled() as $module) {
                 $slug = Str::kebab((string) $module->getName());
                 $modules[] = $this->make('module', (string) $module->getName(), rtrim((string) $module->getPath(), '/'), $slug, 'module');
             }

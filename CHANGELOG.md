@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **`pollora:doctor` says what is known about Laravel sessions on a network.** Tests now send requests with the Host headers of a main host, a subdomain and a mapped domain through the real session, cookie and CSRF middleware: the session cookie is host-only by default and each host keeps its own session. The `MultisiteCheck` no longer lists sessions as unverified, and warns when `SESSION_DOMAIN` is set: a site mapped to another domain cannot keep a Laravel session then (the browser rejects the cookie and forms answer 419).
 
+### Fixed
+
+- **Static analysis no longer depends on the container's `modules` binding being resolved.** Eight places that call `make('modules')` now declare the Nwidart `RepositoryInterface` they get back, as the module discovery already did. Without it PHPStan saw `mixed` whenever Larastan could not boot the application, and the `Code Quality` job failed at random on unrelated changes. No runtime behaviour changes.
+
 ## [v13.49.0](https://github.com/Pollora/framework/compare/v13.46.1...v13.49.0) - 2026-12-28
 
 ### Added

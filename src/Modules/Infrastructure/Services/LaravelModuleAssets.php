@@ -6,6 +6,7 @@ namespace Pollora\Modules\Infrastructure\Services;
 
 use Illuminate\Contracts\Container\Container;
 use Illuminate\Support\Str;
+use Nwidart\Modules\Contracts\RepositoryInterface;
 use Pollora\Asset\Application\Services\AssetManager;
 use Throwable;
 
@@ -38,7 +39,9 @@ class LaravelModuleAssets
         }
 
         try {
-            $modules = $this->app->make('modules')->allEnabled();
+            /** @var RepositoryInterface $repository */
+            $repository = $this->app->make('modules');
+            $modules = $repository->allEnabled();
         } catch (Throwable) {
             return;
         }
