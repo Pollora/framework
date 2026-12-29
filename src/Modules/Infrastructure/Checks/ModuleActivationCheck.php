@@ -7,6 +7,7 @@ namespace Pollora\Modules\Infrastructure\Checks;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Support\Env;
 use Nwidart\Modules\Contracts\ActivatorInterface;
+use Nwidart\Modules\Contracts\RepositoryInterface;
 use Pollora\Doctor\Domain\Contracts\CheckInterface;
 use Pollora\Doctor\Domain\Enums\RunContext;
 use Pollora\Doctor\Domain\Models\CheckResult;
@@ -116,7 +117,9 @@ final readonly class ModuleActivationCheck implements CheckInterface
     private function moduleNames(): array
     {
         try {
-            $modules = $this->app->make('modules')->all();
+            /** @var RepositoryInterface $repository */
+            $repository = $this->app->make('modules');
+            $modules = $repository->all();
             $names = [];
 
             // A loop, not array_map(): CI has twice analysed the closure parameter as a bare object

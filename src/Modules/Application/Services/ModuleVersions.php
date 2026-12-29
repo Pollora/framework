@@ -6,6 +6,7 @@ namespace Pollora\Modules\Application\Services;
 
 use Composer\InstalledVersions;
 use Illuminate\Contracts\Container\Container;
+use Nwidart\Modules\Contracts\RepositoryInterface;
 use Pollora\VersionCheck\Application\Services\PackageVersionChecker;
 use Pollora\VersionCheck\Domain\Services\StableVersions;
 
@@ -102,7 +103,10 @@ class ModuleVersions
 
         $modules = [];
 
-        foreach ($this->app->make('modules')->all() as $module) {
+        /** @var RepositoryInterface $repository */
+        $repository = $this->app->make('modules');
+
+        foreach ($repository->all() as $module) {
             $package = $this->packageOf((string) $module->getPath());
 
             if ($package !== null) {
