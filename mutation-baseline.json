@@ -1,7 +1,7 @@
 {
     "format": 1,
-    "commit": "8ecc7e0aa3a9d016eef75fc4fcb2178666697bb0",
-    "updated_at": "2026-12-16T19:30:46+00:00",
+    "commit": "506230beca1399568bb601c136bb322cc9559b73",
+    "updated_at": "2026-12-30T19:56:38+00:00",
     "files": {
         "src/Ability/Infrastructure/Providers/AbilityServiceProvider.php": {
             "blob": "1ea77ce38be86d7079966df4fdcef52ecebde31c",
@@ -979,13 +979,13 @@
             "seconds": 271
         },
         "src/Doctor/Infrastructure/Checks/MultisiteCheck.php": {
-            "blob": "555afaaa2790687e2228a344e38c86cc4020f638",
+            "blob": "57a3f18e5f211e5a6b88f004f0a2ec649beca9b2",
             "state": "measured",
-            "score": 95.24,
-            "killed": 20,
-            "survived": 1,
-            "measured_at": "2026-12-16T03:49:38+00:00",
-            "seconds": 293
+            "score": 92.59,
+            "killed": 25,
+            "survived": 2,
+            "measured_at": "2026-12-30T18:01:23+00:00",
+            "seconds": 210
         },
         "src/Doctor/Infrastructure/Checks/ObjectCachePackageCheck.php": {
             "blob": "24b5bcd73ad7e5934aa8d6d26d9913f73156b1e2",
@@ -1114,13 +1114,13 @@
             "seconds": 257
         },
         "src/Doctor/Infrastructure/Support/ProjectModules.php": {
-            "blob": "dedc9cc2f1beb402efee1263a89eaa383ce12fce",
+            "blob": "2da43ef60dacecf2894ca7cc91018531d3bb7bfb",
             "state": "measured",
             "score": 80.56,
             "killed": 29,
             "survived": 7,
-            "measured_at": "2026-12-16T15:44:05+00:00",
-            "seconds": 437
+            "measured_at": "2026-12-30T18:05:09+00:00",
+            "seconds": 226
         },
         "src/Doctor/UI/Console/DoctorCommand.php": {
             "blob": "83210664191bd9d8c2a3bf501adffb108120095e",
@@ -1691,175 +1691,309 @@
         },
         "src/Events/WordPress/Plugins/GravityForms/Notification/NotificationUpdated.php": {
             "blob": "54b450ebba2ffa5dca7cda6e556b36dd5d8af91e",
-            "state": "pending"
+            "state": "empty",
+            "measured_at": "2026-12-30T18:07:33+00:00",
+            "seconds": 144
         },
         "src/Events/WordPress/Plugins/TwoFactor/TwoFactorAuthenticated.php": {
             "blob": "4b4735757b2a2f845addba8a93c92e4fc2e34505",
-            "state": "pending"
+            "state": "measured",
+            "score": 100,
+            "killed": 1,
+            "survived": 0,
+            "measured_at": "2026-12-30T18:10:03+00:00",
+            "seconds": 150
         },
         "src/Events/WordPress/Plugins/TwoFactor/TwoFactorAuthenticationFailed.php": {
             "blob": "23fea99ecb71225774ed835604a45c3a60918f16",
-            "state": "pending"
+            "state": "measured",
+            "score": 100,
+            "killed": 1,
+            "survived": 0,
+            "measured_at": "2026-12-30T18:12:34+00:00",
+            "seconds": 151
         },
         "src/Events/WordPress/Plugins/TwoFactor/TwoFactorConfigurationChanged.php": {
             "blob": "c8efe65b1c12d9f48aef678e7b3128aaeeb053c6",
-            "state": "pending"
+            "state": "measured",
+            "score": 100,
+            "killed": 1,
+            "survived": 0,
+            "measured_at": "2026-12-30T18:15:07+00:00",
+            "seconds": 152
         },
         "src/Events/WordPress/Plugins/TwoFactor/TwoFactorEvent.php": {
             "blob": "0df8e77008a13413bdba70154ebd21c5f8059f18",
-            "state": "pending"
+            "state": "empty",
+            "measured_at": "2026-12-30T18:17:35+00:00",
+            "seconds": 148
         },
         "src/Events/WordPress/Plugins/TwoFactor/TwoFactorEventDispatcher.php": {
             "blob": "6e27058b85d6814803c0131f806a94a35338af4f",
-            "state": "pending"
+            "state": "measured",
+            "score": 88.57,
+            "killed": 62,
+            "survived": 8,
+            "measured_at": "2026-12-30T18:21:49+00:00",
+            "seconds": 254
         },
         "src/Events/WordPress/Plugins/UserSwitching/UserSwitchedBack.php": {
             "blob": "9f3f1d910009b64edca760fea9a09629fa541c0a",
-            "state": "pending"
+            "state": "measured",
+            "score": 100,
+            "killed": 1,
+            "survived": 0,
+            "measured_at": "2026-12-30T18:24:23+00:00",
+            "seconds": 154
         },
         "src/Events/WordPress/Plugins/UserSwitching/UserSwitchedOff.php": {
             "blob": "919a2796196b54a69d3da81eb4cbc9c6cec7c3b3",
-            "state": "pending"
+            "state": "empty",
+            "measured_at": "2026-12-30T18:26:46+00:00",
+            "seconds": 143
         },
         "src/Events/WordPress/Plugins/UserSwitching/UserSwitchedTo.php": {
             "blob": "b8efa497d5fbd001a98f0ec853c1b6f14c224efa",
-            "state": "pending"
+            "state": "measured",
+            "score": 100,
+            "killed": 1,
+            "survived": 0,
+            "measured_at": "2026-12-30T18:29:15+00:00",
+            "seconds": 149
         },
         "src/Events/WordPress/Plugins/UserSwitching/UserSwitchingEvent.php": {
             "blob": "39e5cd1b3ef5cb8917f1d9c712fe1f2f5ef0eca5",
-            "state": "pending"
+            "state": "empty",
+            "measured_at": "2026-12-30T18:31:40+00:00",
+            "seconds": 145
         },
         "src/Events/WordPress/Plugins/UserSwitching/UserSwitchingEventDispatcher.php": {
             "blob": "043f062cff15d1b776c7755109a991cc05277385",
-            "state": "pending"
+            "state": "measured",
+            "score": 100,
+            "killed": 17,
+            "survived": 0,
+            "measured_at": "2026-12-30T18:34:32+00:00",
+            "seconds": 173
         },
         "src/Events/WordPress/Plugins/YoastSeo/FileUpdated.php": {
             "blob": "1aa2219bc16cb501fff2497b206f2d353ad0e00d",
-            "state": "pending"
+            "state": "empty",
+            "measured_at": "2026-12-30T18:37:00+00:00",
+            "seconds": 147
         },
         "src/Events/WordPress/Plugins/YoastSeo/MetaAdded.php": {
             "blob": "a00bc75faffed57ebec8f4381df5e38cf9128823",
-            "state": "pending"
+            "state": "empty",
+            "measured_at": "2026-12-30T18:39:23+00:00",
+            "seconds": 143
         },
         "src/Events/WordPress/Plugins/YoastSeo/MetaDeleted.php": {
             "blob": "5e4ceb64ae7a66ac04b0dc63a244f917643178f0",
-            "state": "pending"
+            "state": "empty",
+            "measured_at": "2026-12-30T18:41:47+00:00",
+            "seconds": 144
         },
         "src/Events/WordPress/Plugins/YoastSeo/MetaEvent.php": {
             "blob": "d745d3bc253f426eb704d3faecf52cf51edfa353",
-            "state": "pending"
+            "state": "empty",
+            "measured_at": "2026-12-30T18:44:15+00:00",
+            "seconds": 147
         },
         "src/Events/WordPress/Plugins/YoastSeo/MetaUpdated.php": {
             "blob": "0ca5b01c2dfc96c0b1a9628ac8cf4ce16de93c85",
-            "state": "pending"
+            "state": "empty",
+            "measured_at": "2026-12-30T18:46:40+00:00",
+            "seconds": 146
         },
         "src/Events/WordPress/Plugins/YoastSeo/SettingsExported.php": {
             "blob": "1f48aa65a1c070dd44cb34490dd892bc80da08ff",
-            "state": "pending"
+            "state": "empty",
+            "measured_at": "2026-12-30T18:49:10+00:00",
+            "seconds": 149
         },
         "src/Events/WordPress/Plugins/YoastSeo/SettingsImported.php": {
             "blob": "054ca4877ac3442ff62d229fd9094b473f85669f",
-            "state": "pending"
+            "state": "empty",
+            "measured_at": "2026-12-30T18:51:40+00:00",
+            "seconds": 150
         },
         "src/Events/WordPress/Plugins/YoastSeo/YoastSeoEvent.php": {
             "blob": "5cd16ca4f923d084b47955e6d3ad588678b34c31",
-            "state": "pending"
+            "state": "empty",
+            "measured_at": "2026-12-30T18:54:03+00:00",
+            "seconds": 144
         },
         "src/Events/WordPress/Plugins/YoastSeo/YoastSeoEventDispatcher.php": {
             "blob": "60a384c3e3ad256a7ae3085e1926f1a8f958987f",
-            "state": "pending"
+            "state": "measured",
+            "score": 100,
+            "killed": 52,
+            "survived": 0,
+            "measured_at": "2026-12-30T18:57:46+00:00",
+            "seconds": 222
         },
         "src/Events/WordPress/Post/PostCreated.php": {
             "blob": "8d1deed968ee1825b17026a69ac044b8c56dca27",
-            "state": "pending"
+            "state": "empty",
+            "measured_at": "2026-12-30T19:00:07+00:00",
+            "seconds": 141
         },
         "src/Events/WordPress/Post/PostDeleted.php": {
             "blob": "5d4c5b25aa485a3e96593d28dbf95626ae28eeeb",
-            "state": "pending"
+            "state": "empty",
+            "measured_at": "2026-12-30T19:02:27+00:00",
+            "seconds": 140
         },
         "src/Events/WordPress/Post/PostEvent.php": {
             "blob": "31d9d7aeeabeb97490d1c8848ee820a841727482",
-            "state": "pending"
+            "state": "empty",
+            "measured_at": "2026-12-30T19:04:51+00:00",
+            "seconds": 145
         },
         "src/Events/WordPress/Post/PostEventDispatcher.php": {
             "blob": "5fd76e0d5fddd78b0eca083fbd7255046f2fb79f",
-            "state": "pending"
+            "state": "measured",
+            "score": 95.12,
+            "killed": 39,
+            "survived": 2,
+            "measured_at": "2026-12-30T19:08:17+00:00",
+            "seconds": 206
         },
         "src/Events/WordPress/Post/PostPublished.php": {
             "blob": "32ce73c4fd152f6a6851e3cd77cf523e0cc800b3",
-            "state": "pending"
+            "state": "empty",
+            "measured_at": "2026-12-30T19:10:44+00:00",
+            "seconds": 146
         },
         "src/Events/WordPress/Post/PostRestored.php": {
             "blob": "7cb16487cbb85905658cd4acf86b8399b456f2fc",
-            "state": "pending"
+            "state": "empty",
+            "measured_at": "2026-12-30T19:13:08+00:00",
+            "seconds": 144
         },
         "src/Events/WordPress/Post/PostTrashed.php": {
             "blob": "73063422e8f49439f718f1a3681b5090e8e14171",
-            "state": "pending"
+            "state": "empty",
+            "measured_at": "2026-12-30T19:15:33+00:00",
+            "seconds": 145
         },
         "src/Events/WordPress/Post/PostUpdated.php": {
             "blob": "9bcb669a4c235305ce31053ab6c3bcbd8a407ce5",
-            "state": "pending"
+            "state": "measured",
+            "score": 100,
+            "killed": 1,
+            "survived": 0,
+            "measured_at": "2026-12-30T19:18:05+00:00",
+            "seconds": 151
         },
         "src/Events/WordPress/Taxonomy/TaxonomyEvent.php": {
             "blob": "b4e8c17497a80e8049153a35e15d20f746af9897",
-            "state": "pending"
+            "state": "empty",
+            "measured_at": "2026-12-30T19:20:34+00:00",
+            "seconds": 150
         },
         "src/Events/WordPress/Taxonomy/TaxonomyEventDispatcher.php": {
             "blob": "f6e9602a9d393c4cfd54a717f179ae81d8cc9c4a",
-            "state": "pending"
+            "state": "measured",
+            "score": 87.5,
+            "killed": 21,
+            "survived": 3,
+            "measured_at": "2026-12-30T19:23:38+00:00",
+            "seconds": 184
         },
         "src/Events/WordPress/Taxonomy/TermCreated.php": {
             "blob": "1f928636dddfc842f12f6845842e4e297a98fd1e",
-            "state": "pending"
+            "state": "empty",
+            "measured_at": "2026-12-30T19:26:02+00:00",
+            "seconds": 144
         },
         "src/Events/WordPress/Taxonomy/TermDeleted.php": {
             "blob": "61e8028f68c76517e95ba48f5785c84a16bd215e",
-            "state": "pending"
+            "state": "empty",
+            "measured_at": "2026-12-30T19:28:26+00:00",
+            "seconds": 144
         },
         "src/Events/WordPress/Taxonomy/TermUpdated.php": {
             "blob": "f003404fac90ad162ca8c7441a74a417899d4a52",
-            "state": "pending"
+            "state": "measured",
+            "score": 100,
+            "killed": 1,
+            "survived": 0,
+            "measured_at": "2026-12-30T19:30:57+00:00",
+            "seconds": 151
         },
         "src/Events/WordPress/User/UserCreated.php": {
             "blob": "aa3212bed80bf021cea73ee0164b4bd2259cbda9",
-            "state": "pending"
+            "state": "measured",
+            "score": 100,
+            "killed": 1,
+            "survived": 0,
+            "measured_at": "2026-12-30T19:33:28+00:00",
+            "seconds": 151
         },
         "src/Events/WordPress/User/UserDeleted.php": {
             "blob": "7596410ef57d92795659333db68d528f90bc2eda",
-            "state": "pending"
+            "state": "measured",
+            "score": 100,
+            "killed": 1,
+            "survived": 0,
+            "measured_at": "2026-12-30T19:35:57+00:00",
+            "seconds": 149
         },
         "src/Events/WordPress/User/UserEvent.php": {
             "blob": "7dd88acd1a637524c06ae2fa85a60bd403ac2795",
-            "state": "pending"
+            "state": "empty",
+            "measured_at": "2026-12-30T19:38:25+00:00",
+            "seconds": 148
         },
         "src/Events/WordPress/User/UserEventDispatcher.php": {
             "blob": "e0e7123c1532f56214142db53d5b512c9d004545",
-            "state": "pending"
+            "state": "measured",
+            "score": 100,
+            "killed": 41,
+            "survived": 0,
+            "measured_at": "2026-12-30T19:41:58+00:00",
+            "seconds": 213
         },
         "src/Events/WordPress/User/UserLoggedIn.php": {
             "blob": "e1b6095565cf7631857d48bf6dfbc9fe17f0e1d9",
-            "state": "pending"
+            "state": "empty",
+            "measured_at": "2026-12-30T19:44:25+00:00",
+            "seconds": 148
         },
         "src/Events/WordPress/User/UserLoggedOut.php": {
             "blob": "8f4a7329968847c5b8dc0c54d32dcc5730c9d76d",
-            "state": "pending"
+            "state": "empty",
+            "measured_at": "2026-12-30T19:46:52+00:00",
+            "seconds": 147
         },
         "src/Events/WordPress/User/UserPasswordRequested.php": {
             "blob": "14d3675a79fd1418b54b7fe941348511849d3165",
-            "state": "pending"
+            "state": "empty",
+            "measured_at": "2026-12-30T19:49:18+00:00",
+            "seconds": 146
         },
         "src/Events/WordPress/User/UserPasswordReset.php": {
             "blob": "92cbd17d9dbd030401899ae4010f667ae18ecc5c",
-            "state": "pending"
+            "state": "empty",
+            "measured_at": "2026-12-30T19:51:43+00:00",
+            "seconds": 144
         },
         "src/Events/WordPress/User/UserRoleChanged.php": {
             "blob": "b53b828290fdbd7ed5bee205f44395abf8d61ef9",
-            "state": "pending"
+            "state": "measured",
+            "score": 100,
+            "killed": 1,
+            "survived": 0,
+            "measured_at": "2026-12-30T19:54:14+00:00",
+            "seconds": 152
         },
         "src/Events/WordPress/User/UserUpdated.php": {
             "blob": "48187a0221a46ac961c3d9198a14d7323d02ecf9",
-            "state": "pending"
+            "state": "empty",
+            "measured_at": "2026-12-30T19:56:38+00:00",
+            "seconds": 144
         },
         "src/Events/WordPress/Widget/WidgetAdded.php": {
             "blob": "5ed9864dc5dbdedc66478daaa771edc14fd6c73d",
@@ -1914,7 +2048,7 @@
             "state": "pending"
         },
         "src/Foundation/Console/Commands/Concerns/HasModuleSupport.php": {
-            "blob": "9cf3c8502b43f2afc9f5de0d9c80d9c9ae4ca917",
+            "blob": "5568c15c80f77d4cabb2842cf0b8fecff961492f",
             "state": "pending"
         },
         "src/Foundation/Console/Commands/Concerns/HasNameSupport.php": {
@@ -2282,11 +2416,11 @@
             "state": "pending"
         },
         "src/Modules/Application/Services/ModuleStates.php": {
-            "blob": "6dadd786a2a3f717613fa891af81d896934e143f",
+            "blob": "fabbc6e9f47048a0ec24fb2be32549db98950b15",
             "state": "pending"
         },
         "src/Modules/Application/Services/ModuleVersions.php": {
-            "blob": "71e7029eae03340c56477578d0c91a8af303b729",
+            "blob": "01ab67e30fb435ae7dce9a46fd3a8e193044e20e",
             "state": "pending"
         },
         "src/Modules/Application/UseCases/ApplyModulesUseCase.php": {
@@ -2402,7 +2536,7 @@
             "state": "pending"
         },
         "src/Modules/Infrastructure/Checks/ModuleActivationCheck.php": {
-            "blob": "cef4311fbaa552c7dca60a79af992acd9a202091",
+            "blob": "9e7c6cb4146ba00c3e9f83ed4d67fe7475fa1b75",
             "state": "pending"
         },
         "src/Modules/Infrastructure/Providers/ModuleServiceProvider.php": {
@@ -2414,7 +2548,7 @@
             "state": "pending"
         },
         "src/Modules/Infrastructure/Services/LaravelModuleAssets.php": {
-            "blob": "0e770ab6195c78b6f87dba62cf71857402550a10",
+            "blob": "2097bc15e0f83c7d12fd49faa7e2f1617e1ee382",
             "state": "pending"
         },
         "src/Modules/Infrastructure/Services/LaravelModuleDiscovery.php": {
@@ -2466,7 +2600,7 @@
             "state": "pending"
         },
         "src/Modules/UI/Console/MakeModuleCommand.php": {
-            "blob": "b9737f42873cb9a3644223d8441afbd6223769fe",
+            "blob": "6132907404e2a0032b0f9545bfbb4628187725d5",
             "state": "pending"
         },
         "src/Modules/UI/Console/ModuleConnectorCommand.php": {
@@ -2474,7 +2608,7 @@
             "state": "pending"
         },
         "src/Modules/UI/Console/ModuleFrontendCommand.php": {
-            "blob": "51e2cef9f47b777acfdb2870dbddca4857759421",
+            "blob": "5523febe35a8782bc20afff3e0d9453605374d47",
             "state": "pending"
         },
         "src/Modules/UI/Console/ModuleOutdatedCommand.php": {
