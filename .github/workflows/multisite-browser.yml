@@ -2,6 +2,11 @@ name: Multisite browser (optional)
 
 on:
   workflow_dispatch:
+    inputs:
+      skeleton_ref:
+        description: Optional stable skeleton tag (defaults to the latest stable tag)
+        required: false
+        type: string
   schedule:
     - cron: '17 5 * * 1'
 
@@ -23,11 +28,11 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Checkout pinned skeleton
+      - name: Checkout skeleton and release tags
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: Pollora/pollora
-          ref: 321882689bc9c0e2198853113e70942fae806a87
+          fetch-depth: 0
           path: .multisite-skeleton
           persist-credentials: false
 
@@ -51,6 +56,8 @@ jobs:
           npx playwright install --with-deps chromium
 
       - name: Run disposable multisite check
+        env:
+          POLLORA_SKELETON_REF: ${{ inputs.skeleton_ref || '' }}
         run: |
           export PATH="/usr/sbin:$PATH"
           mysqld --version

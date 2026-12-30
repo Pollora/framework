@@ -47,12 +47,18 @@ define('DISABLE_WP_CRON', true);
 define('AUTOMATIC_UPDATER_DISABLED', true);
 define('WP_ENVIRONMENT_TYPE', 'local');
 if (! $install) {
-    define('MULTISITE', true);
-    define('SUBDOMAIN_INSTALL', true);
-    define('DOMAIN_CURRENT_SITE', $host);
-    define('PATH_CURRENT_SITE', '/');
-    define('BLOG_ID_CURRENT_SITE', 1);
-    define('SITE_ID_CURRENT_SITE', 1);
+    // Do not give Rector a global compile-time type for WordPress constants
+    // that the application's own runtime configuration determines.
+    foreach ([
+        'MULTISITE' => true,
+        'SUBDOMAIN_INSTALL' => true,
+        'DOMAIN_CURRENT_SITE' => $host,
+        'PATH_CURRENT_SITE' => '/',
+        'BLOG_ID_CURRENT_SITE' => 1,
+        'SITE_ID_CURRENT_SITE' => 1,
+    ] as $name => $value) {
+        define($name, $value);
+    }
 }
 $table_prefix = 'pf_';
 $_SERVER['HTTP_HOST'] = $_SERVER['SERVER_NAME'] = $host;

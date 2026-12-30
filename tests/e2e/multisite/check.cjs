@@ -3,7 +3,7 @@
 // The runner supplies a loopback port and generated passwords. No live URLs.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
-const { chromium } = require('playwright');
+const { chromium } = require('@playwright/test');
 const port = Number(process.argv[2]);
 assert(Number.isInteger(port) && port > 1023 && port < 65536);
 const credentials = JSON.parse(fs.readFileSync(0, 'utf8'));
@@ -34,7 +34,8 @@ async function open(browser) {
 }
 async function visit(page, host, path, status = 200, final = path) {
     const response = await page.goto(address(host, path), {waitUntil: 'domcontentloaded'});
-    assert.equal(response.status(), status, host + path);
+    const statuses = Array.isArray(status) ? status : [status];
+    assert(statuses.includes(response.status()), host + path + ': expected ' + statuses.join(' or ') + ', got ' + response.status());
     const url = new URL(page.url());
     assert.equal(url.origin, 'https://' + host);
     assert.equal(url.pathname, final.split('?')[0]);
@@ -76,12 +77,12 @@ async function checkNetwork(page, allowed) {
         // In WP 7.2 these three screens call wp_die without an explicit status.
         // Require the permission message as well. An arbitrary 500 is a failure.
         const implicit = /^site-(info|themes|settings)\.php/.test(screen);
-        await visit(page, main, network + screen, allowed ? 200 : (implicit ? 500 : 403));
+        const response = await visit(page, main, network + screen, allowed ? 200 : (implicit ? [403, 500] : 403));
         if (!allowed) {
             assert.equal(await page.locator('#wpadminbar, #edit-site, #wpbody-content').count(), 0);
             const denial = await page.locator('body').innerText();
             assert.match(denial, /Sorry, you are not allowed to /i);
-            if (implicit) console.log('NOTE WordPress denial with HTTP 500 on ' + screen.split('?')[0]);
+            if (implicit) console.log('NOTE WordPress denial with HTTP ' + response.status() + ' on ' + screen.split('?')[0]);
             continue;
         }
         assert.match(await page.title(), /Network Admin/);

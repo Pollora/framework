@@ -28,10 +28,22 @@ SESSION_DRIVER=file
 """
     (app/'.env').write_text(env)
     config = app / 'config/wordpress.php'
-    src = config.read_text()
-    assert src.count("'sessions' => false,") == 1
-    config.write_text(src.replace("'sessions' => false,", """'sessions' => false,
-    'constants' => [
+    # Keep existing configuration and merge only this disposable lab's overrides.
+    # The original stays beside the wrapper so __DIR__ is unchanged, but Laravel
+    # does not discover it as a second PHP config file.
+    original = config.with_name('wordpress.php.original')
+    if original.exists():
+        raise RuntimeError('Unexpected pre-existing lab config backup')
+    config.rename(original)
+    config.write_text("""<?php
+declare(strict_types=1);
+
+$config = require __DIR__.'/wordpress.php.original';
+if (! is_array($config)) {
+    throw new RuntimeException('Expected the skeleton WordPress configuration array');
+}
+$config['sessions'] = false;
+$config['constants'] = array_replace((array) ($config['constants'] ?? []), [
         'MULTISITE' => true,
         'SUBDOMAIN_INSTALL' => true,
         'DOMAIN_CURRENT_SITE' => 'network.test',
@@ -40,8 +52,14 @@ SESSION_DRIVER=file
         'BLOG_ID_CURRENT_SITE' => 1,
         'WP_HTTP_BLOCK_EXTERNAL' => true,
         'AUTOMATIC_UPDATER_DISABLED' => true,
-        ...((getenv('BENCH_HOST_ONLY') === '1') ? ['COOKIE_DOMAIN' => ''] : []),
-    ],"""))
+    ]);
+unset($config['constants']['COOKIE_DOMAIN']);
+if (getenv('BENCH_HOST_ONLY') === '1') {
+    $config['constants']['COOKIE_DOMAIN'] = '';
+}
+
+return $config;
+""")
     for host in HOSTS:
         slug = host.split('.')[0]
         theme = app/'themes'/slug
@@ -64,7 +82,10 @@ def launch(root, test, host_only, passwords):
             if (self.headers.get('Host') not in HOSTS or not self.path.startswith('/')
                 or (self.command == 'POST' and self.path.split('?', 1)[0] != '/cms/wp-login.php')):
                 return self.send_error(400)
-            size = int(self.headers.get('Content-Length',0))
+            try:
+                size = int(self.headers.get('Content-Length', 0))
+            except ValueError:
+                return self.send_error(400)
             if not 0 <= size <= 500000:
                 return self.send_error(400)
             backend = http.client.HTTPConnection('127.0.0.1', port,timeout=25)

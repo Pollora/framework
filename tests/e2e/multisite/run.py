@@ -2,6 +2,7 @@
 import json
 import os
 from pathlib import Path
+import re
 import secrets
 import shutil
 import subprocess
@@ -11,15 +12,33 @@ import time
 
 from bench import HERE, configure, launch
 
-REV = '321882689bc9c0e2198853113e70942fae806a87'
+STABLE_TAG = re.compile(r'v([0-9]+)\.([0-9]+)\.([0-9]+)')
+
+
+def skeleton_revision(checkout):
+    """Select a stable release tag; an explicit tag makes a past run reproducible."""
+    ref = os.environ.get('POLLORA_SKELETON_REF', '').strip()
+    if not ref:
+        tags = subprocess.check_output(['git', '-C', checkout, 'tag', '--list'], text=True).splitlines()
+        releases = [(tuple(map(int, match.groups())), tag) for tag in tags
+                    if (match := STABLE_TAG.fullmatch(tag))]
+        if not releases:
+            raise RuntimeError('No stable skeleton tags; fetch tags before running')
+        ref = max(releases)[1]
+    if not STABLE_TAG.fullmatch(ref):
+        raise ValueError('POLLORA_SKELETON_REF must be a stable release tag such as v13.50.1')
+    rev = subprocess.check_output(
+        ['git', '-C', checkout, 'rev-parse', '--verify', 'refs/tags/'+ref+'^{commit}'], text=True).strip()
+    return ref, rev
 
 
 def prepare(root, checkout, framework):
-    """Export only tracked files at REV, never the user's working tree or .env."""
+    """Export only tracked files at the resolved tag, never the working tree or .env."""
+    tag, rev = skeleton_revision(checkout)
     app = root / 'clean'
     app.mkdir()
     archive = root / 'source.tar'
-    subprocess.run(['git', '-C', checkout, 'archive', '-o', archive, REV], check=True)
+    subprocess.run(['git', '-C', checkout, 'archive', '-o', archive, rev], check=True)
     subprocess.run(['tar', 'xf', archive, '-C', app], check=True)
     if (app/'.env').exists() or (app/'vendor').exists():
         raise RuntimeError('Expected a clean skeleton')
@@ -43,7 +62,7 @@ def prepare(root, checkout, framework):
     print('Framework checkout', framework_rev, flush=True)
     configure(root)
     (root/'.pollora-bench').touch()
-    print('Pollora skeleton', REV, flush=True)
+    print('Pollora skeleton', tag, rev, flush=True)
     packages = json.loads((app/'composer.lock').read_text())['packages']
     for lib in packages:
         if lib['name'] in ('pollora/framework','laravel/framework','johnpbloch/wordpress-core'):
@@ -86,7 +105,7 @@ if __name__ == '__main__':
     for exe in ['php','node','composer','mysqld','openssl','tar','git']:
         if not shutil.which(exe):
             sys.exit('Missing executable: '+exe)
-    subprocess.run(['node','-e',"require('playwright').chromium"],cwd=HERE,check=True)
+    subprocess.run(['node','-e',"require('@playwright/test').chromium"],cwd=HERE,check=True)
     with tempfile.TemporaryDirectory(prefix='ms270-',dir='/tmp') as scratch:
         root = Path(scratch).resolve()
         prepare(root, Path(sys.argv[1]).resolve(), Path(sys.argv[2]).resolve())
