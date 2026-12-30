@@ -10,6 +10,7 @@ use Illuminate\Console\Command;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
+use Nwidart\Modules\Contracts\RepositoryInterface;
 use Pollora\Console\Support\ConsoleInput;
 use Pollora\Modules\Infrastructure\Services\ModuleScaffolderService;
 use Pollora\Modules\Infrastructure\Services\ModuleTemplate;
@@ -186,7 +187,9 @@ class MakeModuleCommand extends Command
         }
 
         if ($this->laravel->bound('modules')) {
-            $this->laravel->make('modules')->resetModules();
+            /** @var RepositoryInterface $repository */
+            $repository = $this->laravel->make('modules');
+            $repository->resetModules();
         }
 
         $this->callSilently('module:enable', ['module' => [$name]]);

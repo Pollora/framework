@@ -6,6 +6,7 @@ namespace Pollora\Modules\Application\Services;
 
 use Illuminate\Contracts\Config\Repository;
 use Illuminate\Contracts\Container\Container;
+use Nwidart\Modules\Contracts\RepositoryInterface;
 use Pollora\Modules\Domain\Contracts\ModuleActivationInterface;
 use Pollora\Modules\Domain\Contracts\ModuleStateConnector;
 use Pollora\Modules\Domain\Exceptions\ModuleLockedException;
@@ -64,6 +65,7 @@ class ModuleStates
             return [];
         }
 
+        /** @var RepositoryInterface $repository */
         $repository = $this->app->make('modules');
         $locks = $this->activation()->locks();
         $writable = $this->connector()->writable();
@@ -107,7 +109,13 @@ class ModuleStates
      */
     public function switch(string $name, bool $enable): void
     {
-        $module = $this->available() ? $this->app->make('modules')->find($name) : null;
+        $module = null;
+
+        if ($this->available()) {
+            /** @var RepositoryInterface $repository */
+            $repository = $this->app->make('modules');
+            $module = $repository->find($name);
+        }
 
         if ($module === null) {
             throw ModuleStateException::because(sprintf(__('Module %s does not exist.', 'pollora'), $name));

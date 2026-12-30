@@ -52,6 +52,26 @@ describe('Multisite check', function (): void {
         expect($result->details[0])->toContain('Sub-directory network');
     });
 
+    test('warns that a SESSION_DOMAIN breaks the Laravel session of a mapped domain', function (): void {
+        config(['session.domain' => '.network.test']);
+
+        $result = (new MultisiteCheck(fn (): bool => true, fn (): bool => true))->run(RunContext::Console);
+
+        expect($result->details)->toHaveCount(5)
+            ->and($result->details[4])->toContain('.network.test')->toContain('419')
+            ->and(implode("\n", $result->details))->toContain('Laravel sessions and cookies are kept per host');
+    });
+
+    test('stays quiet about SESSION_DOMAIN when it is empty or the route sessions are off', function (): void {
+        config(['session.domain' => null]);
+        $empty = (new MultisiteCheck(fn (): bool => true, fn (): bool => true))->run(RunContext::Console);
+
+        config(['session.domain' => '.network.test', 'wordpress.sessions' => false]);
+        $off = (new MultisiteCheck(fn (): bool => true, fn (): bool => true))->run(RunContext::Console);
+
+        expect($empty->details)->toHaveCount(4)->and($off->details)->toHaveCount(4);
+    });
+
     test('runs in the console and in Site Health', function (): void {
         expect((new MultisiteCheck)->runsIn())->toBe([RunContext::Console, RunContext::Http])
             ->and((new MultisiteCheck)->id())->toBe('multisite')
