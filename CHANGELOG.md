@@ -5,10 +5,13 @@ All notable changes to the Pollora framework will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased](https://github.com/Pollora/framework/compare/v13.49.0...develop)
+## [Unreleased](https://github.com/Pollora/framework/compare/v13.50.0...develop)
+
+## [v13.50.0](https://github.com/Pollora/framework/compare/v13.49.0...v13.50.0) - 2026-12-30
 
 ### Changed
 
+- **Requires Laravel 13.50**: the `illuminate/*` packages are required at `^13.50` (they were `^13.49`), like every minor before it. A project on an older Laravel 13 updates Laravel with the framework. The diff of Laravel v13.49.0 to v13.50.0 was read for what the framework extends or overrides (`Vite`, the exception `Handler`, the application and the kernels): nothing it relies on changed.
 - **`pollora:doctor` says what is known about Laravel sessions on a network.** Tests now send requests with the Host headers of a main host, a subdomain and a mapped domain through the real session, cookie and CSRF middleware: the session cookie is host-only by default and each host keeps its own session. The `MultisiteCheck` no longer lists sessions as unverified, and warns when `SESSION_DOMAIN` is set: a site mapped to another domain cannot keep a Laravel session then (the browser rejects the cookie and forms answer 419).
 
 ### Fixed
