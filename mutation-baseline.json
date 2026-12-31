@@ -1,7 +1,8 @@
 {
     "format": 1,
-    "commit": "506230beca1399568bb601c136bb322cc9559b73",
-    "updated_at": "2026-12-30T19:56:38+00:00",
+    "commit": "df7e7c8c957ce4688400f929abadfdbf41a62939",
+    "updated_at": "2026-12-31T15:58:07+00:00",
+    "started_at": "2026-12-31T15:35:21+00:00",
     "files": {
         "src/Ability/Infrastructure/Providers/AbilityServiceProvider.php": {
             "blob": "1ea77ce38be86d7079966df4fdcef52ecebde31c",
@@ -817,13 +818,13 @@
             "seconds": 230
         },
         "src/Discovery/Infrastructure/Providers/DiscoveryServiceProvider.php": {
-            "blob": "74b92a5c8386d3facc8de77f19b3d840d9e80969",
+            "blob": "5f2f7d46024bb8af4c9f32bf3402b95a613a4544",
             "state": "measured",
-            "score": 42.86,
-            "killed": 18,
-            "survived": 24,
-            "measured_at": "2026-12-16T01:53:17+00:00",
-            "seconds": 374
+            "score": 43.18,
+            "killed": 19,
+            "survived": 25,
+            "measured_at": "2026-12-31T15:40:58+00:00",
+            "seconds": 338
         },
         "src/Discovery/Infrastructure/Services/DiscoveryRegistrar.php": {
             "blob": "40763f2b23cbd637c76a52b7fb48cd9faa4d14de",
@@ -1997,19 +1998,33 @@
         },
         "src/Events/WordPress/Widget/WidgetAdded.php": {
             "blob": "5ed9864dc5dbdedc66478daaa771edc14fd6c73d",
-            "state": "pending"
+            "state": "empty",
+            "measured_at": "2026-12-31T15:44:10+00:00",
+            "seconds": 192
         },
         "src/Events/WordPress/Widget/WidgetEvent.php": {
             "blob": "051adf6d8e549c0d6982cd8f45a34c9f34a03492",
-            "state": "pending"
+            "state": "empty",
+            "measured_at": "2026-12-31T15:47:27+00:00",
+            "seconds": 197
         },
         "src/Events/WordPress/Widget/WidgetEventDispatcher.php": {
             "blob": "d5111090c15e28f09d8e62f3d93523df600f7519",
-            "state": "pending"
+            "state": "measured",
+            "score": 91.53,
+            "killed": 108,
+            "survived": 10,
+            "measured_at": "2026-12-31T15:54:44+00:00",
+            "seconds": 437
         },
         "src/Events/WordPress/Widget/WidgetMoved.php": {
             "blob": "192e002b700ed552611273b7cf927058a8ace989",
-            "state": "pending"
+            "state": "measured",
+            "score": 100,
+            "killed": 1,
+            "survived": 0,
+            "measured_at": "2026-12-31T15:58:07+00:00",
+            "seconds": 202
         },
         "src/Events/WordPress/Widget/WidgetRemoved.php": {
             "blob": "fc4df7a7e27cbe032ffb5e19f1c3dd4c95814368",
@@ -3628,7 +3643,7 @@
             "state": "pending"
         },
         "src/WordPress/Bootstrap.php": {
-            "blob": "ca11a74a16b13bd089daebc535ca7c4308645c08",
+            "blob": "c8b73141a88cba8bdfbc0afd4e86bdbbd1f97819",
             "state": "pending"
         },
         "src/WordPress/Commands/LaunchPadInstallCommand.php": {
@@ -3655,6 +3670,10 @@
             "blob": "7c2e08e611750360478c7b46eaa21c8f60ca1937",
             "state": "pending"
         },
+        "src/WordPress/Domain/Services/ThirdPartyErrorPolicy.php": {
+            "blob": "1e70853aa344db8c9c7b3c675afebc731830f96f",
+            "state": "pending"
+        },
         "src/WordPress/Events/WordPressBooting.php": {
             "blob": "bca0fdfefbccee2f5b89883962128905c411bda7",
             "state": "pending"
@@ -3677,6 +3696,10 @@
         },
         "src/WordPress/Infrastructure/Services/OptionsInterface.php": {
             "blob": "abf0ae965b567b6be838454eb354d3f1017b85aa",
+            "state": "pending"
+        },
+        "src/WordPress/Infrastructure/Services/ThirdPartyErrorHandler.php": {
+            "blob": "0792c59608a934f2ef8952d5924de0b5ad0a9e82",
             "state": "pending"
         },
         "src/WordPress/Multisite.php": {
