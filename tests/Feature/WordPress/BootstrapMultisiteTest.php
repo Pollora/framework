@@ -28,11 +28,11 @@ final class NetworkRecordingConstantManager extends ConstantManager
     public function apply(): void {}
 }
 
-function networkBootstrap(bool $console = false): Bootstrap
+function networkBootstrap(bool $console = false, bool $wpCli = false): Bootstrap
 {
     $detector = Mockery::mock(ConsoleDetectionService::class);
     $detector->shouldReceive('isConsole')->andReturn($console);
-    $detector->shouldReceive('isWpCli')->andReturn(false);
+    $detector->shouldReceive('isWpCli')->andReturn($wpCli);
 
     $debugDetector = Mockery::mock(DebugDetectorInterface::class);
     $debugDetector->shouldReceive('isDebugMode')->andReturn(false);
@@ -155,6 +155,68 @@ describe('Bootstrap in a network', function (): void {
             $current = $_SERVER;
 
             expect($current['REQUEST_URI'])->toBe('/site2/');
+        } finally {
+            $_SERVER = $server;
+        }
+    });
+
+    it('keeps the site URL selected by WP-CLI before wp-config loads', function (string $host, string $uri): void {
+        networkDeclare(true);
+        config()->set('app.url', 'https://multi.test');
+        $server = $_SERVER;
+        $_SERVER['HTTP_HOST'] = $host;
+        $_SERVER['REQUEST_URI'] = $uri;
+
+        try {
+            networkInvoke(networkBootstrap(console: true, wpCli: true), 'setConsoleServerVariables');
+
+            $current = $_SERVER;
+
+            expect($current['HTTP_HOST'])->toBe($host)
+                ->and($current['REQUEST_URI'])->toBe($uri);
+        } finally {
+            $_SERVER = $server;
+        }
+    })->with([
+        'subdomain' => ['blue.multi.test', '/'],
+        'mapped domain' => ['orange.test', '/'],
+        'subdirectory' => ['multi.test', '/site2/'],
+        'port and path' => ['blue.multi.test:8081', '/network/site2/'],
+        'unknown host' => ['unknown.test', '/'],
+    ]);
+
+    it('uses the application URL when WP-CLI has no selected host or path', function (): void {
+        networkDeclare(true);
+        config()->set('app.url', 'http://multi.test:8081/network');
+        $server = $_SERVER;
+        unset($_SERVER['HTTP_HOST'], $_SERVER['REQUEST_URI']);
+
+        try {
+            networkInvoke(networkBootstrap(console: true, wpCli: true), 'setConsoleServerVariables');
+
+            $current = $_SERVER;
+
+            expect($current['HTTP_HOST'])->toBe('multi.test:8081')
+                ->and($current['REQUEST_URI'])->toBe('/network/');
+        } finally {
+            $_SERVER = $server;
+        }
+    });
+
+    it('does not use an existing host in the ordinary Laravel console', function (): void {
+        networkDeclare(true);
+        config()->set('app.url', 'https://multi.test');
+        $server = $_SERVER;
+        $_SERVER['HTTP_HOST'] = 'another.test';
+        unset($_SERVER['REQUEST_URI']);
+
+        try {
+            networkInvoke(networkBootstrap(console: true), 'setConsoleServerVariables');
+
+            $current = $_SERVER;
+
+            expect($current['HTTP_HOST'])->toBe('multi.test')
+                ->and($current['REQUEST_URI'])->toBe('/');
         } finally {
             $_SERVER = $server;
         }
