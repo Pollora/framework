@@ -1,7 +1,7 @@
 {
     "format": 1,
     "commit": "df7e7c8c957ce4688400f929abadfdbf41a62939",
-    "updated_at": "2026-12-31T15:58:07+00:00",
+    "updated_at": "2026-12-31T16:19:30+00:00",
     "started_at": "2026-12-31T15:35:21+00:00",
     "files": {
         "src/Ability/Infrastructure/Providers/AbilityServiceProvider.php": {
@@ -2028,23 +2028,45 @@
         },
         "src/Events/WordPress/Widget/WidgetRemoved.php": {
             "blob": "fc4df7a7e27cbe032ffb5e19f1c3dd4c95814368",
-            "state": "pending"
+            "state": "empty",
+            "measured_at": "2026-12-31T16:01:20+00:00",
+            "seconds": 191
         },
         "src/Events/WordPress/Widget/WidgetReordered.php": {
             "blob": "33385bbe646497ddf0e8e63676e2cc19d3cfb7ea",
-            "state": "pending"
+            "state": "measured",
+            "score": 100,
+            "killed": 2,
+            "survived": 0,
+            "measured_at": "2026-12-31T16:04:44+00:00",
+            "seconds": 205
         },
         "src/Events/WordPress/Widget/WidgetUpdated.php": {
             "blob": "096cb4422b8c44b5c1c30e898e94f48c6ff16424",
-            "state": "pending"
+            "state": "measured",
+            "score": 100,
+            "killed": 1,
+            "survived": 0,
+            "measured_at": "2026-12-31T16:08:08+00:00",
+            "seconds": 203
         },
         "src/Events/WordPress/WordPressEventServiceProvider.php": {
             "blob": "9d23850e2f5114d627d16a26857dc94b4f572ea1",
-            "state": "pending"
+            "state": "measured",
+            "score": 31.82,
+            "killed": 14,
+            "survived": 30,
+            "measured_at": "2026-12-31T16:12:59+00:00",
+            "seconds": 292
         },
         "src/Exceptions/Infrastructure/Handlers/ModuleAwareExceptionHandler.php": {
             "blob": "0d7d59cbd71d7bcfd2b2928a30414a68274c1bce",
-            "state": "pending"
+            "state": "measured",
+            "score": 89.89,
+            "killed": 80,
+            "survived": 9,
+            "measured_at": "2026-12-31T16:19:30+00:00",
+            "seconds": 390
         },
         "src/Exceptions/Infrastructure/Providers/ExceptionServiceProvider.php": {
             "blob": "e29152631212ec1dce50fd88f400aec3c1be2048",
