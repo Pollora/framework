@@ -10,7 +10,6 @@ use Illuminate\Routing\RouteCollection;
 use Illuminate\Routing\Router;
 use Illuminate\Support\Facades\Http;
 use Pollora\Discovery\Application\Services\DiscoveryManager;
-use Pollora\Discovery\Domain\Contracts\DiscoveryLocationInterface;
 use Pollora\Discovery\Infrastructure\Services\DiscoveryCacheManager;
 use Pollora\Doctor\Application\Services\Doctor;
 use Pollora\Doctor\Domain\Contracts\CheckInterface;
@@ -193,14 +192,11 @@ describe('Routes over block templates (no conflict)', function (): void {
 describe('Discovery cache (details)', function (): void {
     function covDiscoveryCheck(bool $enabled, array $missing): DiscoveryCacheCheck
     {
-        $location = Mockery::mock(DiscoveryLocationInterface::class);
+        [$cache, $location] = realDiscoveryCacheManagerReporting($enabled, $missing);
         $engine = new FakeDiscoveryEngine;
         $engine->locations = [$location];
 
         $manager = realDiscoveryManager($engine);
-        $cache = Mockery::mock(DiscoveryCacheManager::class);
-        $cache->shouldReceive('isCacheEnabled')->andReturn($enabled);
-        $cache->shouldReceive('classesMissingFromCache')->with($location)->andReturn($missing);
 
         return new DiscoveryCacheCheck($manager, $cache);
     }
@@ -464,7 +460,7 @@ describe('Asset builds (dev server probe)', function (): void {
 describe('DoctorServiceProvider', function (): void {
     it('tags the checks in reading order and builds the doctor from them', function (): void {
         $this->app->instance(DiscoveryManager::class, realDiscoveryManager());
-        $this->app->instance(DiscoveryCacheManager::class, Mockery::mock(DiscoveryCacheManager::class));
+        $this->app->instance(DiscoveryCacheManager::class, new DiscoveryCacheManager);
 
         $provider = new DoctorServiceProvider($this->app);
         $provider->register();
