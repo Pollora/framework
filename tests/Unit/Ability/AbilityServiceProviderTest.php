@@ -156,3 +156,16 @@ it('registers the make and list commands in the console', function (): void {
         ->and($console->get('pollora:abilities:list'))->toBeInstanceOf(AbilityListCommand::class)
         ->and($app->make(AbilitySources::class))->toBe($app->make(AbilitySources::class));
 });
+
+it('builds nothing of pollora/abilities while Laravel boots, so a newer bundled copy can still win', function (): void {
+    $app = abilityProviderApp();
+    $action = Mockery::mock(Action::class);
+    $action->shouldReceive('add')->andReturn(Mockery::mock(HookInterface::class));
+    $app->instance(Action::class, $action);
+
+    (new AbilityServiceProvider($app))->boot();
+    $app->make(AbilityDiscovery::class);
+
+    expect($app->resolved(RegisterAbilityService::class))->toBeFalse()
+        ->and($app->resolved('wp.abilities'))->toBeFalse();
+});

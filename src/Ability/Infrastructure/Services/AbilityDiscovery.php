@@ -38,15 +38,21 @@ final class AbilityDiscovery implements DiscoveryInterface
     use HasInstancePool;
     use IsDiscovery;
 
+    /** Whether apply() is already waiting for `plugins_loaded`. */
+    private bool $waiting = false;
+
     /**
-     * @param  AbilityFactory  $abilityFactory  The factory that queues abilities for registration.
+     * @param  AbilityFactory|\Closure(): AbilityFactory  $abilityFactory  The factory that queues abilities for
+     *                                                                     registration, or what builds it.
      * @param  LoggerInterface|null  $logger  Optional logger for error reporting during the apply phase.
      * @param  AbilitySources|null  $sources  Told which class declared each ability that was queued.
+     * @param  AfterPluginsLoaded|null  $afterPlugins  Holds apply() back while the plugins are still to come.
      */
     public function __construct(
-        private readonly AbilityFactory $abilityFactory,
+        private readonly AbilityFactory|\Closure $abilityFactory,
         private readonly ?LoggerInterface $logger = null,
         private readonly ?AbilitySources $sources = null,
+        private readonly ?AfterPluginsLoaded $afterPlugins = null,
     ) {}
 
     /**
@@ -95,9 +101,35 @@ final class AbilityDiscovery implements DiscoveryInterface
      * {@see AbilityHandler} is reported rather than skipped silently: the
      * attribute is an explicit statement of intent, so failing to honour it is a
      * mistake worth surfacing.
+     *
+     * The discovery engine runs while Laravel boots, before WordPress has loaded
+     * the plugins. Building the factory there would load this project's copy of
+     * `pollora/abilities` before a plugin bundling a newer one could offer it, so
+     * the queueing waits for `plugins_loaded`, just after the package has chosen.
      */
     public function apply(): void
     {
+        if ($this->waiting) {
+            return;
+        }
+
+        if ($this->afterPlugins instanceof AfterPluginsLoaded && ($this->afterPlugins)($this->queue(...))) {
+            $this->waiting = true;
+
+            return;
+        }
+
+        $this->queue();
+    }
+
+    /**
+     * Queue what was discovered.
+     */
+    private function queue(): void
+    {
+        $this->waiting = false;
+        $factory = $this->abilityFactory instanceof \Closure ? ($this->abilityFactory)() : $this->abilityFactory;
+
         foreach ($this->getItems() as $discoveredItem) {
             if (! is_array($discoveredItem)
                 || ! is_string($discoveredItem['class'] ?? null)
@@ -128,9 +160,9 @@ final class AbilityDiscovery implements DiscoveryInterface
                 // An ability naming a category nobody declared fails to register
                 // silently. Declaring a fallback here means the attribute alone
                 // is enough; an explicit Ability::category() still wins.
-                $this->abilityFactory->ensureCategory($ability->category);
+                $factory->ensureCategory($ability->category);
 
-                $queued = $this->abilityFactory->handle(
+                $queued = $factory->handle(
                     name: $ability->name,
                     handler: $instance,
                     category: $ability->category,
@@ -140,7 +172,7 @@ final class AbilityDiscovery implements DiscoveryInterface
                 );
 
                 // A name declared before keeps its first declaration: this class is then not its source
-                if (in_array($queued, $this->abilityFactory->service()->pending(), true)) {
+                if (in_array($queued, $factory->service()->pending(), true)) {
                     $this->sources?->record($queued->name, $instance::class, $ability->behaviour);
                 }
             } catch (\Throwable $e) {

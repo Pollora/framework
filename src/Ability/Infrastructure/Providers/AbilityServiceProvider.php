@@ -14,6 +14,7 @@ use Pollora\Abilities\Port\Out\AbilityCategoryRegistrarPort;
 use Pollora\Abilities\Port\Out\AbilityRegistrarPort;
 use Pollora\Ability\Infrastructure\Services\AbilityDiscovery;
 use Pollora\Ability\Infrastructure\Services\AbilitySources;
+use Pollora\Ability\Infrastructure\Services\AfterPluginsLoaded;
 use Pollora\Ability\UI\Console\AbilityListCommand;
 use Pollora\Ability\UI\Console\AbilityMakeCommand;
 use Pollora\Attributes\Ability;
@@ -62,10 +63,15 @@ class AbilityServiceProvider extends ServiceProvider
         $this->app->singleton(AbilitySources::class);
 
         $this->app->singleton(function (Application $app): AbilityDiscovery {
-            /** @var AbilityFactory $abilities The factory bound above */
-            $abilities = $app->make('wp.abilities');
+            // Built when first needed: see AbilityDiscovery::apply()
+            $abilities = static function () use ($app): AbilityFactory {
+                /** @var AbilityFactory $factory The factory bound above */
+                $factory = $app->make('wp.abilities');
 
-            return new AbilityDiscovery($abilities, $app->bound(LoggerInterface::class) ? $app->make(LoggerInterface::class) : null, $app->make(AbilitySources::class));
+                return $factory;
+            };
+
+            return new AbilityDiscovery($abilities, $app->bound(LoggerInterface::class) ? $app->make(LoggerInterface::class) : null, $app->make(AbilitySources::class), new AfterPluginsLoaded);
         });
 
         if ($this->app->runningInConsole()) {
@@ -79,18 +85,21 @@ class AbilityServiceProvider extends ServiceProvider
      * Categories go first and on their own hook: WordPress initialises the
      * category registry earlier, and an ability naming a category that does not
      * exist yet fails to register.
+     *
+     * The service is resolved inside each hook, not here: this runs while Laravel
+     * boots, before the plugins that may bundle a newer `pollora/abilities`.
      */
     public function boot(): void
     {
         $action = $this->app->get(Action::class);
-        $service = $this->app->make(RegisterAbilityService::class);
+        $app = $this->app;
 
-        $action->add('wp_abilities_api_categories_init', static function () use ($service): void {
-            $service->flushCategories();
+        $action->add('wp_abilities_api_categories_init', static function () use ($app): void {
+            $app->make(RegisterAbilityService::class)->flushCategories();
         });
 
-        $action->add('wp_abilities_api_init', static function () use ($service): void {
-            $service->flushAbilities();
+        $action->add('wp_abilities_api_init', static function () use ($app): void {
+            $app->make(RegisterAbilityService::class)->flushAbilities();
         });
     }
 }
