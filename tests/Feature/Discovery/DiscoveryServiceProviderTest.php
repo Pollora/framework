@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 use Pollora\Application\Domain\Contracts\DebugDetectorInterface;
 use Pollora\Discovery\Application\Services\DiscoveryManager;
+use Pollora\Discovery\Domain\Contracts\DiscoveryCacheManagerInterface;
 use Pollora\Discovery\Domain\Contracts\DiscoveryEngineInterface;
 use Pollora\Discovery\Domain\Contracts\InstanceResolverInterface;
 use Pollora\Discovery\Domain\Contracts\ReflectionCacheInterface;
 use Pollora\Discovery\Infrastructure\Adapters\LaravelInstanceResolver;
 use Pollora\Discovery\Infrastructure\Providers\DiscoveryServiceProvider;
-use Pollora\Discovery\Domain\Contracts\DiscoveryCacheManagerInterface;
 use Pollora\Discovery\Infrastructure\Services\DiscoveryCacheManager;
 use Pollora\Discovery\Infrastructure\Services\DiscoveryEngine;
 use Pollora\Discovery\Infrastructure\Services\InstancePool;

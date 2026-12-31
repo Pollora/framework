@@ -10,7 +10,6 @@ use Illuminate\Routing\RouteCollection;
 use Illuminate\Routing\Router;
 use Illuminate\Support\Facades\Http;
 use Pollora\Discovery\Application\Services\DiscoveryManager;
-use Pollora\Discovery\Domain\Contracts\DiscoveryCacheManagerInterface;
 use Pollora\Discovery\Infrastructure\Services\DiscoveryCacheManager;
 use Pollora\Doctor\Application\Services\Doctor;
 use Pollora\Doctor\Domain\Contracts\CheckInterface;
@@ -461,7 +460,7 @@ describe('Asset builds (dev server probe)', function (): void {
 describe('DoctorServiceProvider', function (): void {
     it('tags the checks in reading order and builds the doctor from them', function (): void {
         $this->app->instance(DiscoveryManager::class, realDiscoveryManager());
-        $this->app->instance(DiscoveryCacheManagerInterface::class, new DiscoveryCacheManager);
+        $this->app->instance(DiscoveryCacheManager::class, new DiscoveryCacheManager);
 
         $provider = new DoctorServiceProvider($this->app);
         $provider->register();

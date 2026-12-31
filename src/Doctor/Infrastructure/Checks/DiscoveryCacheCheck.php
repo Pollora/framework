@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Pollora\Doctor\Infrastructure\Checks;
 
 use Pollora\Discovery\Application\Services\DiscoveryManager;
-use Pollora\Discovery\Domain\Contracts\DiscoveryCacheManagerInterface;
+use Pollora\Discovery\Infrastructure\Services\DiscoveryCacheManager;
 use Pollora\Doctor\Domain\Contracts\CheckInterface;
 use Pollora\Doctor\Domain\Enums\RunContext;
 use Pollora\Doctor\Domain\Models\CheckResult;
@@ -22,7 +22,7 @@ final readonly class DiscoveryCacheCheck implements CheckInterface
 {
     public function __construct(
         private DiscoveryManager $discovery,
-        private DiscoveryCacheManagerInterface $cache,
+        private DiscoveryCacheManager $cache,
     ) {}
 
     public function id(): string
