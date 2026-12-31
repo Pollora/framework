@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased](https://github.com/Pollora/framework/compare/v13.50.1...develop)
 
+### Security
+
+- **Error views of a module no longer receive the exception itself outside debug mode.** `$exception` keeps the status, the headers and a message written with `abort()`; the message of a converted exception (a missing model, a refused policy) is replaced by the neutral one, and there is no file, line, trace or previous exception. With `app.debug` on, nothing changes (#683).
+
 ## [v13.50.1](https://github.com/Pollora/framework/compare/v13.50.0...v13.50.1) - 2026-12-31
 
 ### Changed
