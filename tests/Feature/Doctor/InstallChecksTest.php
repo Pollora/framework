@@ -6,7 +6,6 @@ use Composer\InstalledVersions;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Facades\Http;
 use Pollora\Application\Domain\Contracts\DebugDetectorInterface;
-use Pollora\Discovery\Domain\Contracts\DiscoveryLocationInterface;
 use Pollora\Discovery\Domain\Models\DiscoveryLocation;
 use Pollora\Discovery\Infrastructure\Adapters\LaravelDiscoveryCacheManagerFactory;
 use Pollora\Discovery\Infrastructure\Services\DiscoveryCacheManager;
@@ -223,14 +222,11 @@ describe('Document root', function (): void {
 describe('Discovery cache', function (): void {
     function discoveryCheck(bool $cacheEnabled, array $missing): DiscoveryCacheCheck
     {
-        $location = Mockery::mock(DiscoveryLocationInterface::class);
+        [$cache, $location] = realDiscoveryCacheManagerReporting($cacheEnabled, $missing);
         $engine = new FakeDiscoveryEngine;
         $engine->locations = [$location];
 
         $manager = realDiscoveryManager($engine);
-        $cache = Mockery::mock(DiscoveryCacheManager::class);
-        $cache->shouldReceive('isCacheEnabled')->andReturn($cacheEnabled);
-        $cache->shouldReceive('classesMissingFromCache')->with($location)->andReturn($missing);
 
         return new DiscoveryCacheCheck($manager, $cache);
     }

@@ -6,6 +6,7 @@ namespace Pollora\WordPress;
 
 use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Request;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Str;
@@ -17,6 +18,7 @@ use Pollora\Support\Facades\Constant;
 use Pollora\Support\WordPress;
 use Pollora\Testing\WordPressLoadRecorder;
 use Pollora\WordPress\Events\WordPressBooting;
+use Pollora\WordPress\Infrastructure\Services\ThirdPartyErrorHandler;
 
 class Bootstrap
 {
@@ -74,6 +76,14 @@ class Bootstrap
         $this->db = Value::array(DB::getConfig());
         $this->setDatabaseConstants();
 
+        // Before WordPress loads: its own warnings and those of plugins must not end the request
+        ThirdPartyErrorHandler::register(
+            $this->thirdPartyDirectories(...),
+            static function (string $message, array $context): void {
+                Log::channel('wordpress')->warning($message, $context);
+            },
+        );
+
         if ($this->isDatabaseConfigured()) {
             $this->withWordPressErrorHandling(function (): void {
                 $this->loadWordPressSettings();
@@ -92,6 +102,27 @@ class Bootstrap
         }
 
         $this->setupActionHooks();
+    }
+
+    /**
+     * Where the code the project did not write lives. Read at each error: WordPress
+     * defines the plugin directories while it loads.
+     *
+     * @return list<string>
+     */
+    private function thirdPartyDirectories(): array
+    {
+        $directories = [];
+
+        foreach (['ABSPATH', 'WP_PLUGIN_DIR', 'WPMU_PLUGIN_DIR'] as $constant) {
+            $directory = defined($constant) ? constant($constant) : null;
+
+            if (is_string($directory)) {
+                $directories[] = $directory;
+            }
+        }
+
+        return $directories;
     }
 
     /**

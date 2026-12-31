@@ -8,6 +8,12 @@ use Pollora\Asset\Domain\Services\AssetContainerManager;
 use Pollora\Asset\Infrastructure\Repositories\InMemoryAssetRepository;
 use Pollora\Discovery\Application\Services\DiscoveryManager;
 use Pollora\Discovery\Domain\Contracts\DiscoveryEngineInterface;
+use Pollora\Discovery\Domain\Contracts\DiscoveryLocationInterface;
+use Pollora\Discovery\Domain\Models\DirectoryLocation;
+use Pollora\Discovery\Domain\Models\DiscoveryContext;
+use Pollora\Discovery\Infrastructure\Services\DiscoveryCacheManager;
+use Pollora\Discovery\Infrastructure\Services\ReflectionCache;
+use Tests\Support\ArrayDiscoverCacheDriver;
 use Tests\Support\FakeDiscoveryEngine;
 use Tests\TestCase;
 
@@ -87,4 +93,45 @@ function realAssetManager(): AssetManager
 function realDiscoveryManager(?DiscoveryEngineInterface $engine = null): DiscoveryManager
 {
     return new DiscoveryManager($engine ?? new FakeDiscoveryEngine);
+}
+
+/**
+ * A real discovery cache manager that reports what a test asks for, and the location it reports on.
+ *
+ * The cache manager is final in recent pollora/discovery versions, so a test
+ * builds one instead of mocking it. With a cache, it has scanned the location
+ * while empty, then the classes named in $missing were added to the disk: they
+ * are the classes on disk that the cache does not list. Without a cache it
+ * reads the disk and reports nothing.
+ *
+ * @param  list<class-string|string>  $missing  Fully qualified names of the classes missing from the cache
+ * @return array{0: DiscoveryCacheManager, 1: DiscoveryLocationInterface}
+ */
+function realDiscoveryCacheManagerReporting(bool $enabled, array $missing): array
+{
+    $dir = sys_get_temp_dir().'/pollora-cache-report-'.bin2hex(random_bytes(6));
+    mkdir($dir, 0o777, true);
+    register_shutdown_function(static function () use ($dir): void {
+        foreach (glob($dir.'/*.php') ?: [] as $file) {
+            unlink($file);
+        }
+
+        rmdir($dir);
+    });
+
+    $location = new DirectoryLocation($dir);
+    $manager = new DiscoveryCacheManager($enabled ? new ArrayDiscoverCacheDriver : null);
+    $manager->getStructuresForLocation($location, new DiscoveryContext(new ReflectionCache));
+
+    foreach ($missing as $name) {
+        $namespace = substr($name, 0, (int) strrpos($name, '\\'));
+        $class = substr($name, strlen($namespace) + 1);
+
+        file_put_contents(
+            $dir.'/'.$class.'.php',
+            sprintf("<?php\nnamespace %s;\nfinal class %s {}\n", $namespace, $class),
+        );
+    }
+
+    return [$manager, $location];
 }

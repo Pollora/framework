@@ -22,7 +22,8 @@
         "scope": "added",
         "min": 80,
         "baseline": {
-            "branch": "develop"
+            "branch": "develop",
+            "minutes": 120
         }
     }
 }

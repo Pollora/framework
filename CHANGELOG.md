@@ -5,7 +5,17 @@ All notable changes to the Pollora framework will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased](https://github.com/Pollora/framework/compare/v13.50.0...develop)
+## [Unreleased](https://github.com/Pollora/framework/compare/v13.50.1...develop)
+
+## [v13.50.1](https://github.com/Pollora/framework/compare/v13.50.0...v13.50.1) - 2026-12-31
+
+### Changed
+
+- **`DiscoveryCacheManagerInterface` is bound when `pollora/discovery` 0.4 is installed.** `pollora/discovery` 0.4 makes its cache manager `final` behind that interface. The provider aliases the interface to the one cache manager it builds, so a project, a package or a test depends on the contract; with `pollora/discovery` 0.3 the alias is inert and nothing changes. The doctor's discovery check keeps the implementation as its constructor type (changing it would break the published signature in a minor version; 14.0).
+
+### Fixed
+
+- **A warning or a notice from WordPress or a plugin no longer answers 500.** Laravel turned it into an exception, so a missing array key in a plugin, or an update check that could not reach WordPress.org, ended the request, in production too, where a WordPress site carries on. Warnings and notices raised from files under WordPress core, the plugins and the must-use plugins are now logged to the `wordpress` channel (`storage/logs/wordpress.log` by default), each distinct message once per place and request, and nothing is printed. Errors from the application, the themes and `vendor/` still throw, and so do exceptions and fatal errors. A plugin of your own under the plugins directory follows the plugin rule.
 
 ## [v13.50.0](https://github.com/Pollora/framework/compare/v13.49.0...v13.50.0) - 2026-12-30
 
