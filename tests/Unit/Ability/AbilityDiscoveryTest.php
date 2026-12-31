@@ -13,6 +13,7 @@ use Pollora\Abilities\Port\Out\AbilityCategoryRegistrarPort;
 use Pollora\Abilities\Port\Out\AbilityRegistrarPort;
 use Pollora\Ability\Infrastructure\Services\AbilityDiscovery;
 use Pollora\Ability\Infrastructure\Services\AbilitySources;
+use Pollora\Ability\Infrastructure\Services\AfterPluginsLoaded;
 use Pollora\Attributes\Ability;
 use Pollora\Discovery\Domain\Models\DiscoveryLocation;
 use Pollora\Discovery\Infrastructure\Services\ReflectionCache;
@@ -274,4 +275,50 @@ it('records no source for a name already declared through the facade', function 
     $discovery->apply();
 
     expect($sources->find('fixture/delete-things'))->toBeNull();
+});
+
+it('waits for plugins_loaded before building the factory, then queues once', function (): void {
+    Brain\Monkey\setUp();
+    $hooked = [];
+    Brain\Monkey\Functions\when('did_action')->justReturn(0);
+    Brain\Monkey\Functions\when('add_action')->alias(function (string $hook, callable $callback, int $priority) use (&$hooked): void {
+        $hooked[] = [$hook, $callback, $priority];
+    });
+    [, $service] = abilityDiscoveryOnService();
+    $built = 0;
+    // Any existing function stands for the hook API: the hooks of WordPress are there, the plugins are not
+    $discovery = new AbilityDiscovery(function () use (&$built, $service): AbilityFactory {
+        $built++;
+
+        return new AbilityFactory($service);
+    }, afterPlugins: new AfterPluginsLoaded('strlen'));
+
+    discoverAbilityClass($discovery, AbilityDiscoveryHandlerFixture::class);
+    $discovery->apply();
+    $discovery->apply();
+
+    expect($built)->toBe(0)
+        ->and($service->pending())->toBe([])
+        ->and($hooked)->toHaveCount(1)
+        ->and([$hooked[0][0], $hooked[0][2]])->toBe(['plugins_loaded', PHP_INT_MIN + 1]);
+
+    $hooked[0][1]();
+
+    expect($built)->toBe(1)
+        ->and($service->pending())->toHaveCount(1);
+    Brain\Monkey\tearDown();
+});
+
+it('holds nothing back once the plugins are loaded, or without WordPress', function (): void {
+    Brain\Monkey\setUp();
+    Brain\Monkey\Functions\when('did_action')->justReturn(1);
+    $ran = 0;
+    $work = function () use (&$ran): void {
+        $ran++;
+    };
+
+    expect((new AfterPluginsLoaded('strlen'))($work))->toBeFalse()
+        ->and((new AfterPluginsLoaded('pollora_not_loaded'))($work))->toBeFalse()
+        ->and($ran)->toBe(0);
+    Brain\Monkey\tearDown();
 });

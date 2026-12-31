@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased](https://github.com/Pollora/framework/compare/v13.50.1...develop)
 
+### Fixed
+
+- **A newer `pollora/abilities` bundled by a plugin is used again.** The framework built the abilities services while Laravel booted, before the plugins loaded, so the project's copy always served. It now builds them from `plugins_loaded` on. A project that declares abilities of its own (`#[Ability]` classes, or `Ability::` calls in a provider) still loads its copy first: keep it up to date (#876).
+
 ## [v13.50.1](https://github.com/Pollora/framework/compare/v13.50.0...v13.50.1) - 2026-12-31
 
 ### Changed
