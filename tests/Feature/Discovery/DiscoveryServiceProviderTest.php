@@ -9,6 +9,7 @@ use Pollora\Discovery\Domain\Contracts\InstanceResolverInterface;
 use Pollora\Discovery\Domain\Contracts\ReflectionCacheInterface;
 use Pollora\Discovery\Infrastructure\Adapters\LaravelInstanceResolver;
 use Pollora\Discovery\Infrastructure\Providers\DiscoveryServiceProvider;
+use Pollora\Discovery\Domain\Contracts\DiscoveryCacheManagerInterface;
 use Pollora\Discovery\Infrastructure\Services\DiscoveryCacheManager;
 use Pollora\Discovery\Infrastructure\Services\DiscoveryEngine;
 use Pollora\Discovery\Infrastructure\Services\InstancePool;
@@ -74,7 +75,8 @@ describe('DiscoveryServiceProvider', function (): void {
     it('shares one cache manager between the engine and its other readers', function (): void {
         $engine = $this->app->make(DiscoveryEngineInterface::class);
 
-        expect($engine->getCacheManager())->toBe($this->app->make(DiscoveryCacheManager::class));
+        expect($engine->getCacheManager())->toBe($this->app->make(DiscoveryCacheManager::class))
+            ->and($this->app->make(DiscoveryCacheManagerInterface::class))->toBe($engine->getCacheManager());
     });
 
     it('turns the persistent cache off in debug mode', function (): void {

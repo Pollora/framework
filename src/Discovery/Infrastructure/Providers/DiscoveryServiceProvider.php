@@ -14,6 +14,7 @@ use Pollora\Discovery\Domain\Contracts\ReflectionCacheInterface;
 use Pollora\Discovery\Domain\Models\DirectoryLocation;
 use Pollora\Discovery\Infrastructure\Adapters\LaravelDiscoveryCacheManagerFactory;
 use Pollora\Discovery\Infrastructure\Adapters\LaravelInstanceResolver;
+use Pollora\Discovery\Domain\Contracts\DiscoveryCacheManagerInterface;
 use Pollora\Discovery\Infrastructure\Services\DiscoveryCacheManager;
 use Pollora\Discovery\Infrastructure\Services\DiscoveryEngine;
 use Pollora\Discovery\Infrastructure\Services\DiscoveryRegistrar;
@@ -74,6 +75,7 @@ final class DiscoveryServiceProvider extends ServiceProvider
             InstanceResolverInterface::class,
             InstancePool::class,
             DiscoveryCacheManager::class,
+            DiscoveryCacheManagerInterface::class,
             DiscoveryCommand::class,
             DiscoveryClearCommand::class,
         ];
@@ -103,6 +105,9 @@ final class DiscoveryServiceProvider extends ServiceProvider
             $app->make(DebugDetectorInterface::class)
         ))->make());
 
+        // Depend on the contract: the implementation is final
+        $this->app->alias(DiscoveryCacheManager::class, DiscoveryCacheManagerInterface::class);
+
         // Register ServiceProviderDiscovery so the DiscoveryRegistrar can find it
         $this->app->singleton(ServiceProviderDiscovery::class);
     }
@@ -120,7 +125,7 @@ final class DiscoveryServiceProvider extends ServiceProvider
                 resolver: $app->make(InstanceResolverInterface::class),
                 reflectionCache: $app->make(ReflectionCacheInterface::class),
                 instancePool: $app->make(InstancePool::class),
-                cacheManager: $app->make(DiscoveryCacheManager::class),
+                cacheManager: $app->make(DiscoveryCacheManagerInterface::class),
                 registrar: new DiscoveryRegistrar($app),
                 skipClasses: $skipClasses,
                 skipPaths: Value::stringList((array) config('discovery.skip_paths', [])),
