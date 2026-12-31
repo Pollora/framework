@@ -1,0 +1,64 @@
+name: Multisite browser (optional)
+
+on:
+  workflow_dispatch:
+    inputs:
+      skeleton_ref:
+        description: Optional stable skeleton tag (defaults to the latest stable tag)
+        required: false
+        type: string
+  schedule:
+    - cron: '17 5 * * 1'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: multisite-browser-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  multisite-browser:
+    name: Multisite cookies and Network Admin (Chromium)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - name: Checkout framework
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Checkout skeleton and release tags
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: Pollora/pollora
+          fetch-depth: 0
+          path: .multisite-skeleton
+          persist-credentials: false
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
+        with:
+          php-version: '8.4'
+          extensions: dom, curl, libxml, mbstring, zip, mysqli, pdo_mysql
+          coverage: none
+
+      - name: Setup Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22'
+          package-manager-cache: false
+
+      - name: Install browser dependencies
+        working-directory: tests/e2e
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+
+      - name: Run disposable multisite check
+        env:
+          POLLORA_SKELETON_REF: ${{ inputs.skeleton_ref || '' }}
+        run: |
+          export PATH="/usr/sbin:$PATH"
+          mysqld --version
+          python3 -B tests/e2e/multisite/run.py .multisite-skeleton .
