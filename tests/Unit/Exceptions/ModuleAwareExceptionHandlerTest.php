@@ -78,7 +78,8 @@ describe('ModuleAwareExceptionHandler rendering', function (): void {
             ->and($response->getContent())->toBe('<h1>Module 404</h1>')
             ->and($response->headers->get('X-Reason'))->toBe('module')
             ->and($rendered['view'])->toBe('errors.404')
-            ->and($rendered['data']['exception'])->toBe($exception)
+            ->and($rendered['data']['exception']->getStatusCode())->toBe(404)
+            ->and($rendered['data']['exception']->getMessage())->toBe('No such page')
             ->and($rendered['data']['statusCode'])->toBe(404)
             ->and($rendered['data']['request'])->toBe([
                 'url' => 'http://localhost/missing',
@@ -377,3 +378,33 @@ describe('ModuleAwareExceptionHandler debug information', function (): void {
             ->and($info['resolved_view'])->toBeNull();
     });
 });
+
+it('gives a module view nothing of the application outside debug mode, and the exception itself in it', function (bool $debug): void {
+    $app = pollora_handler_app(['app' => ['debug' => $debug]]);
+    $app->instance('request', pollora_html_request());
+
+    $data = [];
+    $app->make('view')->shouldReceive('exists')->andReturn(true);
+    $app->make('view')->shouldReceive('getFinder')->andReturn(new FileViewFinder(new Filesystem, []));
+    $app->make('view')->shouldReceive('make')->andReturnUsing(function (string $view, array $given) use (&$data): View {
+        $data = $given;
+
+        return Mockery::mock(View::class, ['render' => 'x']);
+    });
+    $exception = new NotFoundHttpException('No query results for model [App\\Models\\Secret]', new RuntimeException('/var/www/secret'), 0, ['X-Reason' => 'module']);
+
+    (new ModuleAwareExceptionHandler($app))->render(pollora_html_request(), $exception);
+    $given = $data['exception'];
+
+    if ($debug) {
+        expect($given)->toBe($exception);
+
+        return;
+    }
+
+    expect($given->getMessage())->toBe('The requested page could not be found.')
+        ->and($given->getPrevious())->toBeNull()
+        ->and([$given->getFile(), $given->getLine(), $given->getTrace()])->toBe(['', 0, []])
+        ->and($given->getHeaders())->toBe(['X-Reason' => 'module'])
+        ->and((string) $given)->not->toContain('/var/www')->not->toContain('Secret');
+})->with([true, false]);

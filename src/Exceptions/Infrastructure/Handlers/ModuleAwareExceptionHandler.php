@@ -162,10 +162,13 @@ class ModuleAwareExceptionHandler extends Handler
      */
     protected function prepareErrorViewData(HttpExceptionInterface $exception, Request $request, int $statusCode): array
     {
+        $message = $this->getErrorMessage($exception, $statusCode);
+
+        // A view that prints the exception must not tell a visitor about the application
         $data = [
-            'exception' => $exception,
+            'exception' => config('app.debug', false) ? $exception : new RedactedHttpException($exception, $message),
             'statusCode' => $statusCode,
-            'message' => $this->getErrorMessage($exception, $statusCode),
+            'message' => $message,
         ];
 
         // Add debug information in development environment
