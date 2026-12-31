@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Brain\Monkey\Functions;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\URL;
 use Pollora\Application\Application\Services\ConsoleDetectionService;
 use Pollora\Application\Domain\Contracts\DebugDetectorInterface;
@@ -12,6 +13,8 @@ use Pollora\Hook\Domain\Contract\Action;
 use Pollora\Support\Facades\Constant;
 use Pollora\WordPress\Bootstrap;
 use Pollora\WordPress\Config\ConstantManager;
+use Pollora\WordPress\Infrastructure\Services\ThirdPartyErrorHandler;
+use Psr\Log\LoggerInterface;
 
 /**
  * A constant manager that records what Bootstrap queues instead of defining
@@ -308,6 +311,19 @@ describe('Bootstrap lightweight requests', function (): void {
 });
 
 describe('Bootstrap error handling', function (): void {
+    it('counts WordPress and its plugin directories as third-party code, never the project', function (): void {
+        $directories = contentInvoke(contentBootstrap(), 'thirdPartyDirectories');
+
+        expect($directories)->each->toBeString()
+            ->and($directories)->not->toContain(base_path());
+
+        foreach (['ABSPATH', 'WP_PLUGIN_DIR', 'WPMU_PLUGIN_DIR'] as $constant) {
+            if (defined($constant)) {
+                expect($directories)->toContain(constant($constant));
+            }
+        }
+    });
+
     it('swallows deprecations raised by WordPress and forwards every other error', function (): void {
         $forwarded = [];
         set_error_handler(function (int $level, string $message) use (&$forwarded): bool {
@@ -497,6 +513,31 @@ describe('Bootstrap register', function (): void {
 });
 
 describe('Bootstrap boot', function (): void {
+    it('puts the third-party error handler in place, writing to the wordpress channel', function (): void {
+        DB::shouldReceive('getConfig')->andReturn(['driver' => 'sqlite', 'prefix' => '']);
+        DB::shouldReceive('connection->getConfig')->andReturn(['driver' => 'sqlite']);
+        $action = Mockery::mock(Action::class);
+        $action->shouldReceive('add');
+
+        $channel = Mockery::mock(LoggerInterface::class);
+        $channel->shouldReceive('warning')->once()->with('broken', ['file' => '/plugin.php', 'line' => 3, 'level' => E_USER_WARNING]);
+        Log::shouldReceive('channel')->once()->with('wordpress')->andReturn($channel);
+        set_error_handler(static fn (): bool => true);
+
+        try {
+            contentBootstrap(action: $action)->boot();
+            $handler = set_error_handler(static fn (): bool => true);
+            restore_error_handler();
+            $log = (new ReflectionProperty($handler, 'log'))->getValue($handler);
+            $log('broken', ['file' => '/plugin.php', 'line' => 3, 'level' => E_USER_WARNING]);
+        } finally {
+            restore_error_handler();
+            restore_error_handler();
+        }
+
+        expect($handler)->toBeInstanceOf(ThirdPartyErrorHandler::class);
+    });
+
     it('hands WordPress the database settings and applies them', function (): void {
         DB::shouldReceive('getConfig')->andReturn(['driver' => 'sqlite', 'database' => 'site', 'prefix' => 'wp_']);
         DB::shouldReceive('connection->getConfig')->andReturn(['driver' => 'sqlite']);
