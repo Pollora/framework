@@ -1,7 +1,7 @@
 {
     "format": 1,
     "commit": "df7e7c8c957ce4688400f929abadfdbf41a62939",
-    "updated_at": "2026-12-31T16:19:30+00:00",
+    "updated_at": "2026-12-31T16:44:29+00:00",
     "started_at": "2026-12-31T15:35:21+00:00",
     "files": {
         "src/Ability/Infrastructure/Providers/AbilityServiceProvider.php": {
@@ -2070,23 +2070,46 @@
         },
         "src/Exceptions/Infrastructure/Providers/ExceptionServiceProvider.php": {
             "blob": "e29152631212ec1dce50fd88f400aec3c1be2048",
-            "state": "pending"
+            "state": "measured",
+            "score": 100,
+            "killed": 20,
+            "survived": 0,
+            "measured_at": "2026-12-31T16:23:31+00:00",
+            "seconds": 239
         },
         "src/Exceptions/Infrastructure/Services/ModuleAwareErrorViewResolver.php": {
             "blob": "2a0e7c2f6592b594d4e47d654c2a053c1a9d2457",
-            "state": "pending"
+            "state": "measured",
+            "score": 89.58,
+            "killed": 86,
+            "survived": 10,
+            "measured_at": "2026-12-31T16:30:15+00:00",
+            "seconds": 404
         },
         "src/Exceptions/Infrastructure/config/exceptions.php": {
             "blob": "33109cf84cf46bf098a2347cba4f951a07abc35f",
-            "state": "pending"
+            "state": "unmeasured",
+            "why": "All 12 mutants survived and none was caught: that is what a run whose mutants never ran looks like (Patchwork replacing the stream wrapper, tests not loading the mutated file), not a measure. Check that the tests of this file run under `pest --mutate`.",
+            "measured_at": "2026-12-31T16:33:57+00:00",
+            "seconds": 222
         },
         "src/Filesystem/Filesystem.php": {
             "blob": "9ce7db5325f4f81aa5dc40d02446dd4e754c46ec",
-            "state": "pending"
+            "state": "measured",
+            "score": 92.68,
+            "killed": 38,
+            "survived": 3,
+            "measured_at": "2026-12-31T16:38:37+00:00",
+            "seconds": 279
         },
         "src/Foundation/Console/Commands/Concerns/HasModuleSupport.php": {
             "blob": "5568c15c80f77d4cabb2842cf0b8fecff961492f",
-            "state": "pending"
+            "state": "measured",
+            "score": 87.32,
+            "killed": 62,
+            "survived": 9,
+            "measured_at": "2026-12-31T16:44:29+00:00",
+            "seconds": 353
         },
         "src/Foundation/Console/Commands/Concerns/HasNameSupport.php": {
             "blob": "3e6bf80409030d85753b70a6fb476e67a2bb69ac",
