@@ -5,7 +5,19 @@ All notable changes to the Pollora framework will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased](https://github.com/Pollora/framework/compare/v13.50.0...develop)
+## [Unreleased](https://github.com/Pollora/framework/compare/v13.50.1...develop)
+
+## [v13.50.1](https://github.com/Pollora/framework/compare/v13.50.0...v13.50.1) - 2026-12-31
+
+No change to the code that ships: this release carries two changes to the repository's own checks.
+
+### Added
+
+- **An optional browser check of the multisite cookies and Network Admin.** The `Multisite browser (optional)` workflow runs on demand and every Monday: it installs the latest stable skeleton tag (or the one given as `skeleton_ref`) on a throwaway MySQL, serves three sites (a main host, a subdomain and a mapped domain) in both cookie modes, and drives Chromium through the login and the Network Admin. It never runs on a pull request. Contributed by @bpmore (#906).
+
+### Changed
+
+- **The mutation cache job stops after 120 minutes** (`mutation.baseline.minutes`), so the nightly run of `mutation-baseline` ends instead of being cut by the platform (#907).
 
 ## [v13.50.0](https://github.com/Pollora/framework/compare/v13.49.0...v13.50.0) - 2026-12-30
 
