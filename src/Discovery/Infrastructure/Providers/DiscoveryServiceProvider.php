@@ -125,7 +125,7 @@ final class DiscoveryServiceProvider extends ServiceProvider
                 resolver: $app->make(InstanceResolverInterface::class),
                 reflectionCache: $app->make(ReflectionCacheInterface::class),
                 instancePool: $app->make(InstancePool::class),
-                cacheManager: $app->make(DiscoveryCacheManagerInterface::class),
+                cacheManager: $app->make(DiscoveryCacheManager::class),
                 registrar: new DiscoveryRegistrar($app),
                 skipClasses: $skipClasses,
                 skipPaths: Value::stringList((array) config('discovery.skip_paths', [])),

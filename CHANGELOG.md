@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- **Requires `pollora/discovery` 0.4**: its cache manager is now `final` behind `DiscoveryCacheManagerInterface`. The framework binds the interface to the one cache manager it builds, and the discovery engine takes the interface. The doctor's discovery check keeps the implementation as its constructor type (changing it would break the published signature in a minor version; 14.0). Code that type-hints `Pollora\Discovery\Infrastructure\Services\DiscoveryCacheManager` still resolves it, but can no longer extend it or mock it: type-hint the interface.
+- **`DiscoveryCacheManagerInterface` is bound when `pollora/discovery` 0.4 is installed.** `pollora/discovery` 0.4 makes its cache manager `final` behind that interface. The provider aliases the interface to the one cache manager it builds, so a project, a package or a test depends on the contract; with `pollora/discovery` 0.3 the alias is inert and nothing changes. The doctor's discovery check keeps the implementation as its constructor type (changing it would break the published signature in a minor version; 14.0).
 
 ## [v13.50.0](https://github.com/Pollora/framework/compare/v13.49.0...v13.50.0) - 2026-12-30
 
