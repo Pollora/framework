@@ -382,6 +382,7 @@ describe('ModuleAwareExceptionHandler debug information', function (): void {
 it('gives a module view nothing of the application outside debug mode, and the exception itself in it', function (bool $debug): void {
     $app = pollora_handler_app(['app' => ['debug' => $debug]]);
     $app->instance('request', pollora_html_request());
+
     $data = [];
     $app->make('view')->shouldReceive('exists')->andReturn(true);
     $app->make('view')->shouldReceive('getFinder')->andReturn(new FileViewFinder(new Filesystem, []));
