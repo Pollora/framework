@@ -518,6 +518,7 @@ describe('Bootstrap boot', function (): void {
         DB::shouldReceive('connection->getConfig')->andReturn(['driver' => 'sqlite']);
         $action = Mockery::mock(Action::class);
         $action->shouldReceive('add');
+
         $channel = Mockery::mock(LoggerInterface::class);
         $channel->shouldReceive('warning')->once()->with('broken', ['file' => '/plugin.php', 'line' => 3, 'level' => E_USER_WARNING]);
         Log::shouldReceive('channel')->once()->with('wordpress')->andReturn($channel);

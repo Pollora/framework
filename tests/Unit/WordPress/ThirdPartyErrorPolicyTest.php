@@ -27,6 +27,14 @@ describe('ThirdPartyErrorPolicy', function (): void {
         expect((new ThirdPartyErrorPolicy)->tolerates(E_WARNING, '/site/app/a.php', ['', '/']))->toBeFalse();
     });
 
+    it('does not read an empty directory or file as the current directory', function (): void {
+        $policy = new ThirdPartyErrorPolicy;
+        $here = (string) getcwd();
+
+        expect($policy->tolerates(E_WARNING, $here.'/composer.json', ['']))->toBeFalse()
+            ->and($policy->tolerates(E_WARNING, '', [dirname($here)]))->toBeFalse();
+    });
+
     it('reads code run by eval() under the directory of the file that ran it', function (): void {
         $file = "/site/content/plugins/shop/shop.php(3) : eval()'d code";
 

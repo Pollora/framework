@@ -69,6 +69,50 @@ describe('ThirdPartyErrorHandler', function (): void {
         expect($result['logged'])->toBe(['themes', 'plugins']);
     });
 
+    it('logs the same message again from another file, line or level', function (): void {
+        $result = underThirdPartyHandler(function (callable $handler): void {
+            $handler(E_USER_WARNING, 'same', coreFile(), 10);
+            $handler(E_USER_WARNING, 'same', '/site/cms/other.php', 10);
+            $handler(E_USER_WARNING, 'same', coreFile(), 11);
+            $handler(E_USER_NOTICE, 'same', coreFile(), 10);
+        });
+
+        expect($result['logged'])->toHaveCount(4);
+    });
+
+    it('tells the logger where the warning was raised and its level', function (): void {
+        $contexts = [];
+
+        underThirdPartyHandler(
+            function (callable $handler): void {
+                $handler(E_WARNING, 'undefined key', coreFile(), 10);
+            },
+            function (string $message, array $context) use (&$contexts): void {
+                $contexts[] = $context;
+            },
+        );
+
+        expect($contexts)->toBe([['file' => coreFile(), 'line' => 10, 'level' => E_WARNING]]);
+    });
+
+    it('answers what the previous handler answers: only false leaves the error to PHP', function (mixed $answer, bool $expected): void {
+        set_error_handler(static fn (): mixed => $answer);
+        ThirdPartyErrorHandler::register(thirdParty(...), static function (): void {});
+        $handler = set_error_handler(static fn (): bool => true);
+        restore_error_handler();
+
+        try {
+            expect($handler(E_USER_WARNING, 'mine', '/site/app/a.php', 1))->toBe($expected);
+        } finally {
+            restore_error_handler();
+            restore_error_handler();
+        }
+    })->with([
+        'false' => [false, false],
+        'nothing' => [null, true],
+        'true' => [true, true],
+    ]);
+
     it('keeps and logs a warning of WordPress, once per place', function (): void {
         $result = underThirdPartyHandler(function (callable $handler): void {
             expect($handler(E_USER_WARNING, 'update check failed', coreFile(), 10))->toBeTrue()

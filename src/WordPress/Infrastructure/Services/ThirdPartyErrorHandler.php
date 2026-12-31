@@ -23,7 +23,7 @@ final class ThirdPartyErrorHandler
      * Errors already logged, so a warning raised in a loop is written once. The message is part of
      * the key: everything wp_trigger_error() raises comes from the same line of WordPress.
      *
-     * @var array<string, true>
+     * @var array<string, array<int, array<int, array<string, true>>>> By file, line, level and message
      */
     private array $logged = [];
 
@@ -75,14 +75,12 @@ final class ThirdPartyErrorHandler
 
     private function logOnce(int $level, string $message, string $file, int $line): void
     {
-        $key = $level.'|'.$file.'|'.$line.'|'.$message;
-
-        if (isset($this->logged[$key])) {
+        if (isset($this->logged[$file][$line][$level][$message])) {
             return;
         }
 
         // Marked before writing: a logger that raises the same warning does not come back here
-        $this->logged[$key] = true;
+        $this->logged[$file][$line][$level][$message] = true;
 
         try {
             ($this->log)($message, ['file' => $file, 'line' => $line, 'level' => $level]);
