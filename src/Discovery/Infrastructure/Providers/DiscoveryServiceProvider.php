@@ -8,6 +8,7 @@ use Illuminate\Container\Container;
 use Illuminate\Support\ServiceProvider;
 use Pollora\Application\Domain\Contracts\DebugDetectorInterface;
 use Pollora\Discovery\Application\Services\DiscoveryManager;
+use Pollora\Discovery\Domain\Contracts\DiscoveryCacheManagerInterface;
 use Pollora\Discovery\Domain\Contracts\DiscoveryEngineInterface;
 use Pollora\Discovery\Domain\Contracts\InstanceResolverInterface;
 use Pollora\Discovery\Domain\Contracts\ReflectionCacheInterface;
@@ -74,6 +75,7 @@ final class DiscoveryServiceProvider extends ServiceProvider
             InstanceResolverInterface::class,
             InstancePool::class,
             DiscoveryCacheManager::class,
+            DiscoveryCacheManagerInterface::class,
             DiscoveryCommand::class,
             DiscoveryClearCommand::class,
         ];
@@ -102,6 +104,9 @@ final class DiscoveryServiceProvider extends ServiceProvider
             $app,
             $app->make(DebugDetectorInterface::class)
         ))->make());
+
+        // Depend on the contract: the implementation is final
+        $this->app->alias(DiscoveryCacheManager::class, DiscoveryCacheManagerInterface::class);
 
         // Register ServiceProviderDiscovery so the DiscoveryRegistrar can find it
         $this->app->singleton(ServiceProviderDiscovery::class);
