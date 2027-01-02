@@ -567,7 +567,17 @@ class Bootstrap
             return;
         }
 
-        $_SERVER['HTTP_HOST'] = Multisite::consoleHost($appUrl);
+        // WP-CLI sets the selected host (including its port) and URI before
+        // it loads wp-config.php. On a network, replacing that host would
+        // silently select the main site for a subdomain or mapped domain.
+        $server = $_SERVER;
+        $wpCliHost = $this->consoleDetectionService->isWpCli()
+            ? Value::nullableString($server['HTTP_HOST'] ?? null)
+            : null;
+
+        $_SERVER['HTTP_HOST'] = $wpCliHost !== null && $wpCliHost !== ''
+            ? $wpCliHost
+            : Multisite::consoleHost($appUrl);
         $_SERVER['REQUEST_URI'] ??= Multisite::consoleRequestUri($appUrl);
 
         $this->explainSilentConsoleRedirect($this->serverString('HTTP_HOST'));
